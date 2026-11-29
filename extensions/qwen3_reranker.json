@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "qwen3_reranker",
+  "description": "Qwen3-Reranker-0.6B (official BF16 weights) through gufo serve rerank on Strix Halo: batch-independent, bit-reproducible scores",
+  "homepage": "https://github.com/headbouyJB/qwen3-reranker-gufo",
+  "license": "MIT",
+  "maintainers": [
+    "@headbouyJB"
+  ],
+  "source": "https://github.com/headbouyJB/qwen3-reranker-gufo",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "c9fe5fd27dac16c71814f0a7c40e5d6fda8a9706",
+      "digest": "sha256:305dcce732b7a99cef20699641401d857c7a0742d8a4030ee83bc6d7b174825f",
+      "api_version": ">= 0.3.57",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First registry release. Needs Gufo with extension API 0.3.57 (the rerank capability, gufo-org/gufo#1443): Gufo main from a07856bb on, not v0.37.0. Built and tested on Gufo main f79f98a0, in-tree and as an installed module."
+    }
+  ]
+}

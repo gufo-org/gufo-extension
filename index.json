@@ -342,6 +342,27 @@
       ],
       "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension"
     },
+    "qwen3_reranker": {
+      "description": "Qwen3-Reranker-0.6B (official BF16 weights) through gufo serve rerank on Strix Halo: batch-independent, bit-reproducible scores",
+      "homepage": "https://github.com/headbouyJB/qwen3-reranker-gufo",
+      "license": "MIT",
+      "maintainers": [
+        "@headbouyJB"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.57",
+          "digest": "sha256:305dcce732b7a99cef20699641401d857c7a0742d8a4030ee83bc6d7b174825f",
+          "notes": "First registry release. Needs Gufo with extension API 0.3.57 (the rerank capability, gufo-org/gufo#1443): Gufo main from a07856bb on, not v0.37.0. Built and tested on Gufo main f79f98a0, in-tree and as an installed module.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c9fe5fd27dac16c71814f0a7c40e5d6fda8a9706",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/headbouyJB/qwen3-reranker-gufo"
+    },
     "strycast_qwen35moe": {
       "description": "Qwen3.6-35B-A3B and Ornith 1.5 122B on Strix Halo with MTP and DFlash2 speculative decoding",
       "homepage": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
