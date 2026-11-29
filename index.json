@@ -81,14 +81,14 @@
       ],
       "releases": [
         {
-          "api_version": ">= 0.3.35",
-          "digest": "sha256:227872c7e2bd79a9af91bec1e0ad88f067aaf0180a7734716836f6f3ab6745d5",
-          "notes": "Provider flash-next-gyro-m for single-file Gyro-M TQ2_0 GGUFs; coexists with the built-in flash-next-q4 provider. Built on Gufo 029a1569 (extension API 0.3.35); needs gufo-org/gufo#1313 so a writer's split.count = 0 is read as one file. 26/26 ctest, 1510 tok/s prompt processing on an 11,789-token prompt, module-install and serving validated.",
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:38ed4a8153e49435dd21815b3a502e421156c3497e7e972c6c6437c23f409e23",
+          "notes": "Thin shared-runtime rebuild: depends on qwen38_flash_next and contributes only a TQ2_T WeightSource, routed-expert Linear/LinearGroup stages and trellis kernels; Gufo owns the engine, KV, MTP, vision and cache. Provider flash-next-gyro-m coexists with built-in flash-next-q4. Pinned and validated on Gufo 00fd89c: 3/3 ctest and a real-artifact serve with BF16 mmproj and the shared Q8_0 MTP draft (27/34 drafts accepted, zero HIP errors). gufo-org/gufo#1313 is merged, so split.count = 0 opens as one file. F16 KV and SSD expert streaming are not exposed by the shared runtime; use resident experts and mmproj-BF16.gguf.",
           "platforms": [
             "linux"
           ],
-          "revision": "4a4ea5d4b4b67f58f55b29a15dd4aa93900a371f",
-          "version": "0.1.0"
+          "revision": "d170eb900b68beeaf242e78e4301bac5a264bcea",
+          "version": "0.2.0"
         }
       ],
       "source": "https://github.com/smpurkis/gyro-gufo-extension"
