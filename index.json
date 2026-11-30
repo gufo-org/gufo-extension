@@ -353,7 +353,7 @@
         {
           "api_version": ">= 0.3.57",
           "digest": "sha256:305dcce732b7a99cef20699641401d857c7a0742d8a4030ee83bc6d7b174825f",
-          "notes": "First registry release. Needs Gufo with extension API 0.3.57 (the rerank capability, gufo-org/gufo#1443): Gufo main from a07856bb on, not v0.37.0. Built and tested on Gufo main f79f98a0, in-tree and as an installed module.",
+          "notes": "First registry release. Needs Gufo with extension API 0.3.57 or newer (the rerank capability, gufo-org/gufo#1443): Gufo v0.38.0 or newer. Built and tested on Gufo main f79f98a0 (extension API 0.3.58), in-tree and as an installed module.",
           "platforms": [
             "linux"
           ],
