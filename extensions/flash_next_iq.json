@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "flash_next_iq",
-  "description": "Qwen3.8-Flash-Next UD-IQ4_XS (Unsloth Dynamic 3.1 and the 2026-10 export) on Strix Halo with MTP drafting, vision and F16 matrix-core prefill for IQ experts",
+  "description": "Qwen3.8-Flash-Next UD-IQ4_XS (Unsloth Dynamic 3.1 and the 2026-10 export) on Strix Halo through Gufo's shared Flash-Next runtime, with MTP drafting and vision",
   "homepage": "https://github.com/storm1er/flash-next-iq-gufo-extension",
   "license": "MIT",
   "maintainers": [
@@ -9,6 +9,16 @@
   ],
   "source": "https://github.com/storm1er/flash-next-iq-gufo-extension",
   "releases": [
+    {
+      "version": "0.3.0",
+      "revision": "5b8a44267f32f7580f791b040fe5ee8bde93a5dc",
+      "digest": "sha256:c9f5754d5d05916423c796c3cac100a112b46e6d7442ecf610c69c239a2de451",
+      "api_version": ">= 0.3.46",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Runs on the shared Flash-Next runtime: depends on qwen38_flash_next and contributes a WeightSource for the Unsloth Dynamic encodings plus Linear/LinearGroup/MoeFfn stages and their IQ/Q6_K kernels; Gufo owns passes, KV, MTP, vision and the cache. Pinned and validated on Gufo v0.38.1 (builds and passes its operator tests on v0.37.0). On a UD-IQ4_XS export, greedy output is token-identical to 0.2.0 on Gufo 0.34 across ten HTTP cases (decode, 3.5K and 12.6K prompts, vision, two concurrent sessions), with ~8.6 GiB less device memory; decode at parity, prefill within 2% (8% on the Q6_K-trunk UD 3.1 file)."
+    },
     {
       "version": "0.2.0",
       "revision": "9ce08cef17151aca3751ea2528765902054c54c4",
