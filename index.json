@@ -311,6 +311,27 @@
       ],
       "source": "https://github.com/gufo-org/lfm3-gufo-extension"
     },
+    "ling32air": {
+      "description": "inclusionAI Ling-3.2-air (124B-A5.1B hybrid KDA + Gated MLA) on Strix Halo: native MTP (blk.42) drafting, ling3vl vision, tool calls and reasoning",
+      "homepage": "https://github.com/accemlcc/ling32-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.29",
+          "digest": "sha256:a58f8677b05b66f443b296b4f3dd7b6bd061c5d4c475228e7fce238412df8c3e",
+          "notes": "Ling-3.2-air (bailingmoe3) on gfx1151: hybrid KDA + Gated MLA with interleaved M-RoPE, FP16 WMMA Flash-MLA prefill across all 7 MLA + MTP blk.42 layers, 1x-KV batched split-K MLA verify (N=1..4), ling3vl vision with 3D M-RoPE, tool calls, reasoning, and KDA+MLA+MTP+Vision prefix cache continuation; loads bartowski/Xylolabs Q4_K_M/Q5_K_M GGUFs. Tested on Gufo f816a9bf (API 0.3.64) and 71440da3 (API 0.3.29).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "6c47b30a3f5d505dfb6032f0a5fca0d36bd9c44d",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/accemlcc/ling32-gufo-extension"
+    },
     "nemotron": {
       "description": "NVIDIA Nemotron 3.5 Bolt 74B-A9B on Strix Halo: LiLiCorr drafting, image input and Gufo's continuation cache",
       "homepage": "https://github.com/gufo-extensions/nemotron",
