@@ -246,6 +246,27 @@
       ],
       "source": "https://github.com/franzmoca/hy4-gufo-extension"
     },
+    "hymemory": {
+      "description": "Tencent Hy-Memory 30B-A3B on Strix Halo: original BF16 memory extraction and reconciliation",
+      "homepage": "https://github.com/mecattaf/hy-memory-gufo-extension",
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.65",
+          "digest": "sha256:16517350cd1bb31d4e357d371c24095632669cd48970802d4e05825dd563f3df",
+          "notes": "Original BF16 safetensors and FP32 routing on gfx1151; whole-prompt serial execution and native Gufo component caching. Qualified against Gufo 0.39.0 (API 0.3.65). Source includes numerical and HTTP evidence; no NPU is required.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "dd28380d6c4e7002432146b93995900e147d6bf8",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/hy-memory-gufo-extension"
+    },
     "lfm3": {
       "description": "LFM3 1.7B text, LFM3-VL 2B, LFM3-Audio 2B and d1-Omni 2B on Strix Halo",
       "homepage": "https://github.com/gufo-org/lfm3-gufo-extension",
