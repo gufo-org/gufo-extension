@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "gufo3d",
+  "description": "Image to 3D (TripoSG, TRELLIS.2, Hunyuan3D-2.1 shape), Hi3D mesh refinement and a print-ready step (watertight STL/GLB) on Strix Halo with HIP; library extension for a host 3D service",
+  "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@D3rPapst"
+  ],
+  "source": "https://github.com/D3rPapst/3d-gufo-extension",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "8feb958034c3110cf650180c5fafebc924c40543",
+      "digest": "sha256:b030a953e83f175223f2eb179333ac88914f0ac7602a7423d407390529088053",
+      "api_version": ">= 0.3.0",
+      "platforms": [
+        "windows"
+      ],
+      "notes": "First release, library kind (no provider: Gufo has no 3D capability yet, see gufo-org/gufo#1066). Builds the TripoSG, TRELLIS.2, Hunyuan3D-2.1 and Hi3D model libraries, CPU stub runners and 25 CPU tests without weights; HIP runners for gfx1151. CPU tests pass against Gufo v0.39.0. GPU-validated on Strix Halo (Windows): Hunyuan3D-2.1 bit-identical to the in-tree build of gufo-studio-windows, Hi3D same form (Chamfer 0.13 % of the diagonal). Weights are not bundled; Hunyuan3D-2.1 weights are licensed by Tencent and the licence does not apply in the EU, UK and South Korea. Written with AI assistance (Claude Code)."
+    }
+  ]
+}
