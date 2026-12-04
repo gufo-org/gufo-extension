@@ -43,6 +43,8 @@ def tree_digest(root: Path) -> str:
         subdirectories[:] = [d for d in subdirectories
                              if not (Path(directory) == root and d == ".git")]
         for name in names:
+            if Path(directory) == root and name == ".git":
+                continue
             path = Path(directory) / name
             if path.is_file():
                 files.append(path.relative_to(root))
