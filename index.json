@@ -256,13 +256,13 @@
       "releases": [
         {
           "api_version": ">= 0.3.65",
-          "digest": "sha256:16517350cd1bb31d4e357d371c24095632669cd48970802d4e05825dd563f3df",
-          "notes": "Original BF16 safetensors and FP32 routing on gfx1151; whole-prompt serial execution and native Gufo component caching. Qualified against Gufo 0.39.0 (API 0.3.65). Source includes numerical and HTTP evidence; no NPU is required.",
+          "digest": "sha256:b2cd9a9040440d2400e6ef161ad37663ceed20ac31c1232a542084734144499e",
+          "notes": "Original BF16 safetensors and FP32 routing on gfx1151. Cached attention follows the pinned Torch layout; numerical profile v2 excludes older frontiers. Native Gufo serial execution and component caching; qualified against Gufo 0.39.0 (API 0.3.65). Source and release evidence separate numerical fidelity, serving and memory quality. No NPU is required.",
           "platforms": [
             "linux"
           ],
-          "revision": "dd28380d6c4e7002432146b93995900e147d6bf8",
-          "version": "0.1.0"
+          "revision": "510621531346d37436ec277a2c2625134802a1cb",
+          "version": "0.1.1"
         }
       ],
       "source": "https://github.com/mecattaf/hy-memory-gufo-extension"
