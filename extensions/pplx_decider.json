@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "pplx_decider",
+  "description": "Perplexity's pplx-decider-v1.3 (27B) and pplx-decider-flash-v1.3 decision models (yes/no, choice, score, locate; text and pictures) on Strix Halo",
+  "homepage": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@TMcManus"
+  ],
+  "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
+  "releases": [
+    {
+      "version": "0.1.1",
+      "api_version": ">= 0.3.67",
+      "platforms": [
+        "linux"
+      ],
+      "revision": "ec304ff66d123e4a65353a1046555012a98ecbcf",
+      "digest": "sha256:a358a4c2fa89ee86e05c8f63a21018b37cafefd3840f75f0bbc4e9235c4a9994",
+      "notes": "First listed release. Decision provider for pplx-decider-v1.3 and pplx-decider-flash-v1.3 (GGUF Q8_0 on Hugging Face, installed with gufo model install). Tested on Linux gfx1151 only."
+    }
+  ]
+}
