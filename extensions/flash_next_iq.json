@@ -10,6 +10,16 @@
   "source": "https://github.com/storm1er/flash-next-iq-gufo-extension",
   "releases": [
     {
+      "version": "0.3.1",
+      "revision": "484f489d32f8090941ca1304506350afa8210fcf",
+      "digest": "sha256:ca877f617dbd58adc41aa651bec28a1c98e65268c95759d99ca60abc68dc3de7",
+      "api_version": ">= 0.3.46",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Pin bump only since 0.3.0: pinned to Gufo v0.40.0 (extension API 0.3.67); source unchanged beyond .upstream-rev, flake and the CI runtime image. Smoke-tested in production: 20 s restart, 13.2 s load, 55 tok/s single and 63 tok/s aggregate across two concurrent sessions with MTP drafting, no 5xx."
+    },
+    {
       "version": "0.3.0",
       "revision": "5b8a44267f32f7580f791b040fe5ee8bde93a5dc",
       "digest": "sha256:c9f5754d5d05916423c796c3cac100a112b46e6d7442ecf610c69c239a2de451",

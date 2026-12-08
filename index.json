@@ -103,6 +103,16 @@
       "releases": [
         {
           "api_version": ">= 0.3.46",
+          "digest": "sha256:ca877f617dbd58adc41aa651bec28a1c98e65268c95759d99ca60abc68dc3de7",
+          "notes": "Pin bump only since 0.3.0: pinned to Gufo v0.40.0 (extension API 0.3.67); source unchanged beyond .upstream-rev, flake and the CI runtime image. Smoke-tested in production: 20 s restart, 13.2 s load, 55 tok/s single and 63 tok/s aggregate across two concurrent sessions with MTP drafting, no 5xx.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "484f489d32f8090941ca1304506350afa8210fcf",
+          "version": "0.3.1"
+        },
+        {
+          "api_version": ">= 0.3.46",
           "digest": "sha256:c9f5754d5d05916423c796c3cac100a112b46e6d7442ecf610c69c239a2de451",
           "notes": "Runs on the shared Flash-Next runtime: depends on qwen38_flash_next and contributes a WeightSource for the Unsloth Dynamic encodings plus Linear/LinearGroup/MoeFfn stages and their IQ/Q6_K kernels; Gufo owns passes, KV, MTP, vision and the cache. Pinned and validated on Gufo v0.38.1 (builds and passes its operator tests on v0.37.0). On a UD-IQ4_XS export, greedy output is token-identical to 0.2.0 on Gufo 0.34 across ten HTTP cases (decode, 3.5K and 12.6K prompts, vision, two concurrent sessions), with ~8.6 GiB less device memory; decode at parity, prefill within 2% (8% on the Q6_K-trunk UD 3.1 file).",
           "platforms": [
