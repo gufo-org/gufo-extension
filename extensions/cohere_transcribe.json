@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "cohere_transcribe",
+  "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
+  "homepage": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mminggmmingg"
+  ],
+  "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+  "releases": [
+    {
+      "version": "0.1.1",
+      "revision": "2962a27b61bc5484703d51084a7e7cf10c52d68c",
+      "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Uploads through `gufo serve asr` and `gufo transcribe`; the encoder runs on the XDNA 2 NPU and the decoder on two CPU threads. `--clean` leaves out fillers. Built on Gufo 0.41.0."
+    }
+  ]
+}

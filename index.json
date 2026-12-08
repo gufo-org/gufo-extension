@@ -1,5 +1,26 @@
 {
   "extensions": {
+    "cohere_transcribe": {
+      "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
+      "homepage": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@mminggmmingg"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
+          "notes": "Uploads through `gufo serve asr` and `gufo transcribe`; the encoder runs on the XDNA 2 NPU and the decoder on two CPU threads. `--clean` leaves out fillers. Built on Gufo 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "2962a27b61bc5484703d51084a7e7cf10c52d68c",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension"
+    },
     "deepseek41flash": {
       "description": "DeepSeek V4.1 Flash on Strix Halo: DSpark drafting, vision, tool calls and SSD expert streaming",
       "homepage": "https://github.com/franzmoca/ds41-gufo-extension",
