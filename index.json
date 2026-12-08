@@ -528,6 +528,27 @@
       ],
       "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension"
     },
+    "qwen3_embedding": {
+      "description": "Qwen3-Embedding-0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
+      "homepage": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@twstagg"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:3a65868010e7e53e7c50ce475a0d5d24f0798ec90caab7c0acc5caec2696eed0",
+          "notes": "First release. HIP forward for gfx1151 with last-token pooling and L2 normalisation taken from the checkpoint's own 1_Pooling/config.json (pooling_mode_lasttoken true, all other modes false) and modules.json. Numerical gate: four vectors (two queries, two documents) at cosine 0.999990, 0.999988, 0.999989 and 0.999980 against a float32 sentence-transformers reference, gate 0.9999, token counts 27, 23, 8 and 31, each the reference count plus the appended pooling token. The golden test exits 77 when the weights or a ROCm device are absent so a missing model reports skipped rather than passed. Probe requires structural evidence, pooling metadata, config_sentence_transformers.json, a modules.json pooling entry, README marker or an embedding architecture; directory names are not evidence, and two probe test cases fail against a probe that accepts a name-only directory. Query prompt is read from config_sentence_transformers.json. Throughput in docs/BENCHMARKS.md is a single run on a host with other workloads resident and is not an isolated measurement. Windows inference is untested and is not a claimed platform. Requires the inert Sequence-wrapped byte-level tokenizer acceptance proposed in https://github.com/gufo-org/gufo/pull/1777; without it this checkpoint's tokenizer.json is refused, so this release needs an engine that carries that change.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "7cd4a733c17bb140cf2f9cd46b6facabebca2daa",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension"
+    },
     "qwen4moe_flavors": {
       "description": "AtomicChat Qwen4-35B-A3B IQ ladder (Uncensored and base repo publish the same four rungs, container-identical; codebook experts bound as-stored) on the qwen4_35b_a3b host, with embedded-nextn MTP",
       "homepage": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
