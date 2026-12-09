@@ -318,6 +318,16 @@
       "releases": [
         {
           "api_version": ">= 0.3.65",
+          "digest": "sha256:efaea043c5ae0ee6e447d68da8fa36e7632762fdc315fc1a2711d0b7962538b2",
+          "notes": "Review follow-ups to 0.1.1; model arithmetic unchanged. The tokenizer builds with Cargo --frozen after an explicit cargo fetch --locked step, and configure stops before compiling if the locked crates, cargo/rustc or the HIP/hipBLAS/hipBLASLt targets are missing. Drops the experimental hip_utils header. Qualified against Gufo 0.39.0 (API 0.3.65) with output identical to 0.1.1; also builds on Gufo 0.40.0 and builds and serves on 0.41.0. No NPU is required.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "8f420caeadf1fde50fc90b9438e0e11a84f7713b",
+          "version": "0.1.2"
+        },
+        {
+          "api_version": ">= 0.3.65",
           "digest": "sha256:b2cd9a9040440d2400e6ef161ad37663ceed20ac31c1232a542084734144499e",
           "notes": "Original BF16 safetensors and FP32 routing on gfx1151. Cached attention follows the pinned Torch layout; numerical profile v2 excludes older frontiers. Native Gufo serial execution and component caching; qualified against Gufo 0.39.0 (API 0.3.65). Source and release evidence separate numerical fidelity, serving and memory quality. No NPU is required.",
           "platforms": [
