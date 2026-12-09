@@ -1,5 +1,26 @@
 {
   "extensions": {
+    "cohere_transcribe": {
+      "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
+      "homepage": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@mminggmmingg"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
+          "notes": "Uploads through `gufo serve asr` and `gufo transcribe`; the encoder runs on the XDNA 2 NPU and the decoder on two CPU threads. `--clean` leaves out fillers. Built on Gufo 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "2962a27b61bc5484703d51084a7e7cf10c52d68c",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension"
+    },
     "deepseek41flash": {
       "description": "DeepSeek V4.1 Flash on Strix Halo: DSpark drafting, vision, tool calls and SSD expert streaming",
       "homepage": "https://github.com/franzmoca/ds41-gufo-extension",
@@ -101,6 +122,16 @@
         "@storm1er"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:ca877f617dbd58adc41aa651bec28a1c98e65268c95759d99ca60abc68dc3de7",
+          "notes": "Pin bump only since 0.3.0: pinned to Gufo v0.40.0 (extension API 0.3.67); source unchanged beyond .upstream-rev, flake and the CI runtime image. Smoke-tested in production: 20 s restart, 13.2 s load, 55 tok/s single and 63 tok/s aggregate across two concurrent sessions with MTP drafting, no 5xx.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "484f489d32f8090941ca1304506350afa8210fcf",
+          "version": "0.3.1"
+        },
         {
           "api_version": ">= 0.3.46",
           "digest": "sha256:c9f5754d5d05916423c796c3cac100a112b46e6d7442ecf610c69c239a2de451",
@@ -225,6 +256,27 @@
       ],
       "source": "https://github.com/franzmoca/gemma4-gufo-extension"
     },
+    "granite": {
+      "description": "IBM Granite Docling V2 2B with trained MTP and Granite Vision 5.0 4B, original BF16 image inference on Strix Halo",
+      "homepage": "https://github.com/mecattaf/granite-gufo-extension",
+      "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.65",
+          "digest": "sha256:95bf2dd5777a5869db1553cea057f0f6627def1c0991bdecf511f5cb2468d743",
+          "notes": "Original BF16 Docling V2 2B and Vision 5.0 4B; tested with Gufo 0.40.0 on Linux x86-64/gfx1151. Docling's trained MTP reduces selected p5 latency from 50.13 s to 28.57 s versus retained Transformers B1, with distinct pipeline timers; batched AR is better for bulk. On the selected Vision p3 table, BF16 has 1 partial keyed-position discrepancy versus 76 for Q4/F16 C1 Loom outputs; Loom remains faster. See the pinned benchmark and quality notes for precision, memory, source-accuracy counterexamples and monitoring limits.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "4b5233572ecf512d7f2e2c7c46d43c6c304bf12a",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/granite-gufo-extension"
+    },
     "hy4flash": {
       "description": "Tencent Hy4 Flash on Strix Halo: DFly2 drafting, vision, tool calls and reasoning",
       "homepage": "https://github.com/franzmoca/hy4-gufo-extension",
@@ -266,6 +318,27 @@
         }
       ],
       "source": "https://github.com/mecattaf/hy-memory-gufo-extension"
+    },
+    "kolibri1": {
+      "description": "Aleph Alpha Bienenelfe 1.1 / Kolibri 1.1 (75B-A3.44B hybrid SWA + 2-level sparse NoPE MoE, 256K) on Strix Halo: prompt-lookup drafting, tool calls, reasoning and continuation cache",
+      "homepage": "https://github.com/accemlcc/kolibri-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.29",
+          "digest": "sha256:494e5dc675c3744ec7d132f19860800c78bfee8016981c1bc40410e1df7bf87c",
+          "notes": "Aleph Alpha Kolibri 1.1 / Bienenelfe 1.1 (kolibri1) on gfx1151: 40 SWA (513-token ring, precomputed NeoX RoPE + fused QK, single-launch batched wraparound rollback) + 10 sparse global NoPE layers sharing 4 NVFP4-rounded KV stores with 2-level Lightning Indexer (coarse block-mean pool + deterministic 256-bin GPU radix top-2048 + sink/recent keys), 384-expert top-6 sigmoid MoE + shared expert, prompt-lookup speculative decode, tool calls, reasoning, and component-cache-v1 continuation. Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67), ctest 2/2 passed, and 32K/128K needle-in-a-haystack retrieval.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "67d8f339c816ef95fb113be81662768cb40ff6bd",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/accemlcc/kolibri-gufo-extension"
     },
     "lfm3": {
       "description": "LFM3 1.7B text, LFM3-VL 2B, LFM3-Audio 2B and d1-Omni 2B on Strix Halo",
@@ -331,6 +404,27 @@
         }
       ],
       "source": "https://github.com/gufo-org/lfm3-gufo-extension"
+    },
+    "ling32air": {
+      "description": "inclusionAI Ling-3.2-air (124B-A5.1B hybrid KDA + Gated MLA) on Strix Halo: native MTP (blk.42) drafting, ling3vl vision, tool calls and reasoning",
+      "homepage": "https://github.com/accemlcc/ling32-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.29",
+          "digest": "sha256:9105f1351ef3af3570dc53796c271f950a31c5e57d9e14f8ef0346379c4c954f",
+          "notes": "Ling-3.2-air (bailingmoe3) on gfx1151: hybrid KDA + Gated MLA with interleaved M-RoPE, FP16 WMMA Flash-MLA prefill across all 7 MLA + MTP blk.42 layers, KV-only MTP catch-up, zero-config 32K short-vocab MTP draft head with hysteresis fallback, adaptive confidence-gated MTP drafting (N=1..7), ling3vl vision with 3D M-RoPE, tool calls, reasoning, and KDA+MLA+MTP+Vision prefix cache continuation; includes serving/vision fixes (gufo_ext_cache link, unbounded image prompt counting, --speculative mtp gating). Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67) and 71440da3 (API 0.3.29).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "12c90e2cf648c111cd00c87668d083e6733e8311",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/accemlcc/ling32-gufo-extension"
     },
     "nemotron": {
       "description": "NVIDIA Nemotron 3.5 Bolt 74B-A9B on Strix Halo: LiLiCorr drafting, image input and Gufo's continuation cache",
@@ -445,6 +539,27 @@
       ],
       "source": "https://github.com/gufo-extensions/omnivoice"
     },
+    "pplx_decider": {
+      "description": "Perplexity's pplx-decider-v1.3 (27B) and pplx-decider-flash-v1.3 decision models (yes/no, choice, score, locate; text and pictures) on Strix Halo",
+      "homepage": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@TMcManus"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.67",
+          "digest": "sha256:a358a4c2fa89ee86e05c8f63a21018b37cafefd3840f75f0bbc4e9235c4a9994",
+          "notes": "First listed release. Decision provider for pplx-decider-v1.3 and pplx-decider-flash-v1.3 (GGUF Q8_0 on Hugging Face, installed with gufo model install). Tested on Linux gfx1151 only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ec304ff66d123e4a65353a1046555012a98ecbcf",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension"
+    },
     "qwen38_flash_next_exl3": {
       "description": "Qwen3.8 Flash-Next EXL3 4.05, 3.05 and 2.05 bpw checkpoints on Strix Halo with MTP speculative decoding",
       "homepage": "https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension",
@@ -491,9 +606,20 @@
       "homepage": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
       "license": "MIT",
       "maintainers": [
-        "@codibre"
+        "@codibre",
+        "@Farenheith"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:473be948e283ea60c9a12e37c6b85f073c6b6aa89fac554263e06d9237ea4e24",
+          "notes": "Host-module migration: flavor experts serve through the qwen38_flash_next shared runtime (depends: qwen38_flash_next, API >= 0.3.76) \u2014 the forked engine copy is dropped, catch-up passes serve the last row alone, and an env-gated GSQ_NAN probe ships for locating non-finite logits. Released now because the MTP+cache non-finite error that blocked flavor serving was fixed in gufo-org/gufo#1770 (keep expert counts fresh so routing-map blanking cannot overflow), which ships in gufo v0.41.0. Module build verified against Gufo 0988a930 (v0.41.0+1) on gfx1151 with ROCm core-10.1.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "db02fa22bef33c529d0026d0773de93cc83f42c7",
+          "version": "0.3.0"
+        },
         {
           "api_version": ">= 0.3.37",
           "digest": "sha256:028658fd6b160bbb145955ed735836f89b667ec0e2a65406975d83e8775e2d37",
@@ -506,6 +632,58 @@
         }
       ],
       "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension"
+    },
+    "qwen3_embedding": {
+      "description": "Qwen3-Embedding-0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
+      "homepage": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@twstagg"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:3a65868010e7e53e7c50ce475a0d5d24f0798ec90caab7c0acc5caec2696eed0",
+          "notes": "First release. HIP forward for gfx1151 with last-token pooling and L2 normalisation taken from the checkpoint's own 1_Pooling/config.json (pooling_mode_lasttoken true, all other modes false) and modules.json. Numerical gate: four vectors (two queries, two documents) at cosine 0.999990, 0.999988, 0.999989 and 0.999980 against a float32 sentence-transformers reference, gate 0.9999, token counts 27, 23, 8 and 31, each the reference count plus the appended pooling token. The golden test exits 77 when the weights or a ROCm device are absent so a missing model reports skipped rather than passed. Probe requires structural evidence, pooling metadata, config_sentence_transformers.json, a modules.json pooling entry, README marker or an embedding architecture; directory names are not evidence, and two probe test cases fail against a probe that accepts a name-only directory. Query prompt is read from config_sentence_transformers.json. Throughput in docs/BENCHMARKS.md is a single run on a host with other workloads resident and is not an isolated measurement. Windows inference is untested and is not a claimed platform. Requires the inert Sequence-wrapped byte-level tokenizer acceptance proposed in https://github.com/gufo-org/gufo/pull/1777; without it this checkpoint's tokenizer.json is refused, so this release needs an engine that carries that change.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "7cd4a733c17bb140cf2f9cd46b6facabebca2daa",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension"
+    },
+    "qwen4moe_flavors": {
+      "description": "AtomicChat Qwen4-35B-A3B IQ ladder (Uncensored and base repo publish the same four rungs, container-identical; codebook experts bound as-stored) on the qwen4_35b_a3b host, with embedded-nextn MTP",
+      "homepage": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
+      "license": "MIT",
+      "maintainers": [
+        "@Farenheith"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.67",
+          "digest": "sha256:1a93cae9a9601f9e635c5b37ef5c5ef452b1523b19e6336cf56f1ddb6f42fa52",
+          "notes": "Re-port onto gufo's shared-engine era (refactor #1628, released in v0.41.0) \u2014 closes codibre/qwen4moe_flavors_gufo_extension#1: 0.1.0's sources were era-pinned to the pre-refactor tree (src/models/qwen4_35b_a3b/*), so on v0.41.0+ hosts the install passed the api_version gate (0.41.0 is 0.3.76 >= the 0.3.67 floor) and then failed after minutes of compile on missing headers. Sources now target src/families/qwen/qwen4exp_{engine,model}/* and CreateQwen4expTextRunner(Traits(), rocm::Ops(), ...). Claim surface, bind lists and kernels unchanged; GGUF metadata literals untouched. 0.1.0 remains the release for pre-refactor gufo (v0.40.0 and earlier, API 0.3.67). The registry schema cannot express an upper api_version bound (gufo-org/gufo-extension#56), so extension.cmake carries a configure-time era probe: a GUFO_CHECKOUT without src/families/qwen/qwen4exp_engine/stages.hpp is refused immediately, pointing at 0.1.0. GUFO_CHECKOUT remains required (the SDK records no include directories for gufo::qwen4_35b_a3b) \u2014 point it at the gufo source the runtime was built from. Verified 2026-12-08/09: (1) container install from this revision under ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0 (image digest sha256:d7dd91fb0933... \u2014 the tag was re-pushed after the issue was filed): all 15 TUs compiled, dlopen closed, diagnose --section extensions reports the provider available; (2) host run cell on gufo main@4b577b51 (API 0.3.78): Uncensored AD-IQ4_XS served end-to-end through llama-swap with cache ON (32 GiB RAM tier, disk off) + embedded nextn MTP \u2014 128k cold prefill, 131,048 tokens at 1,637 t/s engine-measured (0.1.0 warm baselines 1,748-1,855 t/s; the delta is first-touch page faults; one cold sample), load 5.5 s, cache_reuse=none, draft 2/2, no non-finite values. Runtime-proven artifact remains AD-IQ4_XS only; IQ3_S bindable-but-unproven and the IQ2 pair bind-blocked exactly as in 0.1.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "4101ace3c615576891d71a825dee4b525cf4279a",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.67",
+          "digest": "sha256:ec26d01ddc3f3a9d04ef9973c4f33aea3437038ceb991702128382a09ec2800f",
+          "notes": "First release. Claim surface: the IQ ladder rungs (IQ2_XXS/IQ2_XS/IQ3_S/IQ4_XS) of AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF; the base repo (AtomicChat/Qwen4-35B-A3B-GGUF) publishes the same four rungs container-identically (912/912 tensors match on name+shape+type at the same file sizes, header-verified 2026-12-06), so the claim surface covers both; weights are bound AS-STORED (stored bytes + flavor format_state, in-kernel decode, no load-time conversion). Runtime-proven cell: Uncensored AD-IQ4_XS on Strix Halo (gfx1151, gufo Extension API 0.3.67) through llama-swap - load 5.0s, cold prefill 1,748-2,005 t/s at 8k-128k, decode ~40 t/s plain and 57-63 t/s with the artifact's own embedded nextn block (MTP, +43-57%). This is the only artifact ever runtime-tested; no base-repo file has been served. IQ2/IQ3 rungs are NOT runtime-proven; the IQ2 pair is additionally bind-blocked in 0.1.0 (IQ2_XXS/IQ2_XS sit outside the binder expert list and the kernel enum; the Q4_0 token_embd awaits an as-stored route). Q4_K_M/Q5_K_M builds stay upstream-blocked (in-tree PLE binder); the base repo's AD-IQ4_XS-v2 and AD-Q4_K_M-Compact-v2 refits are header-bindable (untested), and its AD-Q6-Quality is upstream-blocked (PLE Q5_1). Full per-artifact tables: repo README.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d4f12e7840c45f5737f2f35bd6da0339dc18f510",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension"
     },
     "strycast_qwen35moe": {
       "description": "Qwen3.6-35B-A3B and Ornith 1.5 122B on Strix Halo with MTP and DFlash2 speculative decoding",

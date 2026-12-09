@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "ling32air",
+  "description": "inclusionAI Ling-3.2-air (124B-A5.1B hybrid KDA + Gated MLA) on Strix Halo: native MTP (blk.42) drafting, ling3vl vision, tool calls and reasoning",
+  "homepage": "https://github.com/accemlcc/ling32-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@accemlcc"
+  ],
+  "source": "https://github.com/accemlcc/ling32-gufo-extension",
+  "releases": [
+    {
+      "version": "0.1.1",
+      "revision": "12c90e2cf648c111cd00c87668d083e6733e8311",
+      "digest": "sha256:9105f1351ef3af3570dc53796c271f950a31c5e57d9e14f8ef0346379c4c954f",
+      "api_version": ">= 0.3.29",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Ling-3.2-air (bailingmoe3) on gfx1151: hybrid KDA + Gated MLA with interleaved M-RoPE, FP16 WMMA Flash-MLA prefill across all 7 MLA + MTP blk.42 layers, KV-only MTP catch-up, zero-config 32K short-vocab MTP draft head with hysteresis fallback, adaptive confidence-gated MTP drafting (N=1..7), ling3vl vision with 3D M-RoPE, tool calls, reasoning, and KDA+MLA+MTP+Vision prefix cache continuation; includes serving/vision fixes (gufo_ext_cache link, unbounded image prompt counting, --speculative mtp gating). Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67) and 71440da3 (API 0.3.29)."
+    }
+  ]
+}

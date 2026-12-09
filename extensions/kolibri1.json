@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "kolibri1",
+  "description": "Aleph Alpha Bienenelfe 1.1 / Kolibri 1.1 (75B-A3.44B hybrid SWA + 2-level sparse NoPE MoE, 256K) on Strix Halo: prompt-lookup drafting, tool calls, reasoning and continuation cache",
+  "homepage": "https://github.com/accemlcc/kolibri-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@accemlcc"
+  ],
+  "source": "https://github.com/accemlcc/kolibri-gufo-extension",
+  "releases": [
+    {
+      "version": "0.1.1",
+      "revision": "67d8f339c816ef95fb113be81662768cb40ff6bd",
+      "digest": "sha256:494e5dc675c3744ec7d132f19860800c78bfee8016981c1bc40410e1df7bf87c",
+      "api_version": ">= 0.3.29",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Aleph Alpha Kolibri 1.1 / Bienenelfe 1.1 (kolibri1) on gfx1151: 40 SWA (513-token ring, precomputed NeoX RoPE + fused QK, single-launch batched wraparound rollback) + 10 sparse global NoPE layers sharing 4 NVFP4-rounded KV stores with 2-level Lightning Indexer (coarse block-mean pool + deterministic 256-bin GPU radix top-2048 + sink/recent keys), 384-expert top-6 sigmoid MoE + shared expert, prompt-lookup speculative decode, tool calls, reasoning, and component-cache-v1 continuation. Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67), ctest 2/2 passed, and 32K/128K needle-in-a-haystack retrieval."
+    }
+  ]
+}
