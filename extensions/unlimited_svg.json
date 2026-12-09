@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "unlimited_svg",
+  "description": "Baidu Unlimited-SVG on Strix Halo: one image in, editable SVG out, original BF16 weights",
+  "homepage": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
+  "license": "MIT AND BSD-3-Clause",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "0a487ba409bbf4d88b92149f6be6ca9df4b3f548",
+      "digest": "sha256:b2c157df0e8b5c20f5c586a0e77f36c6c54f021609b76e43d1d465b704507ff3",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Original BF16 on gfx1151 through gufo serve llm: one image per request, fixed prompt; the SVG comes back in the input's own size (--svg-canvas model keeps the model's 1024x1024 canvas). The decoder is bit-identical to PyTorch given its image embeddings; the vision tower is tolerance-checked, not bit-identical, so drawings differ from PyTorch's on some inputs, about as much as PyTorch's own differ between its attention backends; mean raster scores are level. Qualified against Gufo 0.41.0 (API 0.3.76). No NPU is required."
+    }
+  ]
+}
