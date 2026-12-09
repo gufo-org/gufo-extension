@@ -10,6 +10,16 @@
   "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
   "releases": [
     {
+      "version": "0.2.0",
+      "revision": "4101ace3c615576891d71a825dee4b525cf4279a",
+      "digest": "sha256:1a93cae9a9601f9e635c5b37ef5c5ef452b1523b19e6336cf56f1ddb6f42fa52",
+      "api_version": ">= 0.3.67",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Re-port onto gufo's shared-engine era (refactor #1628, released in v0.41.0) — closes codibre/qwen4moe_flavors_gufo_extension#1: 0.1.0's sources were era-pinned to the pre-refactor tree (src/models/qwen4_35b_a3b/*), so on v0.41.0+ hosts the install passed the api_version gate (0.41.0 is 0.3.76 >= the 0.3.67 floor) and then failed after minutes of compile on missing headers. Sources now target src/families/qwen/qwen4exp_{engine,model}/* and CreateQwen4expTextRunner(Traits(), rocm::Ops(), ...). Claim surface, bind lists and kernels unchanged; GGUF metadata literals untouched. 0.1.0 remains the release for pre-refactor gufo (v0.40.0 and earlier, API 0.3.67). The registry schema cannot express an upper api_version bound (gufo-org/gufo-extension#56), so extension.cmake carries a configure-time era probe: a GUFO_CHECKOUT without src/families/qwen/qwen4exp_engine/stages.hpp is refused immediately, pointing at 0.1.0. GUFO_CHECKOUT remains required (the SDK records no include directories for gufo::qwen4_35b_a3b) — point it at the gufo source the runtime was built from. Verified 2026-12-08/09: (1) container install from this revision under ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0 (image digest sha256:d7dd91fb0933... — the tag was re-pushed after the issue was filed): all 15 TUs compiled, dlopen closed, diagnose --section extensions reports the provider available; (2) host run cell on gufo main@4b577b51 (API 0.3.78): Uncensored AD-IQ4_XS served end-to-end through llama-swap with cache ON (32 GiB RAM tier, disk off) + embedded nextn MTP — 128k cold prefill, 131,048 tokens at 1,637 t/s engine-measured (0.1.0 warm baselines 1,748-1,855 t/s; the delta is first-touch page faults; one cold sample), load 5.5 s, cache_reuse=none, draft 2/2, no non-finite values. Runtime-proven artifact remains AD-IQ4_XS only; IQ3_S bindable-but-unproven and the IQ2 pair bind-blocked exactly as in 0.1.0."
+    },
+    {
       "version": "0.1.0",
       "revision": "d4f12e7840c45f5737f2f35bd6da0339dc18f510",
       "digest": "sha256:ec26d01ddc3f3a9d04ef9973c4f33aea3437038ceb991702128382a09ec2800f",
