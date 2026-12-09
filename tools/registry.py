@@ -24,7 +24,9 @@ NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
-API = re.compile(r"^>= (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+PART = r"(0|[1-9][0-9]*)"
+TRIPLE = rf"{PART}\.{PART}\.{PART}"
+API = re.compile(rf"^>= {TRIPLE}(?:, < {TRIPLE})?$")
 HANDLE = re.compile(r"^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 SOURCE = re.compile(r"^https://[^\s@]+$")
 PLATFORMS = {"linux", "windows"}
@@ -57,6 +59,25 @@ def tree_digest(root: Path) -> str:
 
 def version_key(version):
     return tuple(int(part) for part in version.split("."))
+
+
+def api_version_error(requirement):
+    """Why `requirement` is not a valid api_version, or None. It reads
+    '>= MAJOR.MINOR.REVISION', optionally followed by ', < MAJOR.MINOR.REVISION':
+    an exclusive upper bound in the same MAJOR.MINOR series, above the floor."""
+    match = API.match(requirement) if isinstance(requirement, str) else None
+    if not match:
+        return ("api_version must read '>= MAJOR.MINOR.REVISION' or "
+                "'>= MAJOR.MINOR.REVISION, < MAJOR.MINOR.REVISION'")
+    if match.group(4) is None:
+        return None
+    floor = tuple(int(part) for part in match.group(1, 2, 3))
+    ceiling = tuple(int(part) for part in match.group(4, 5, 6))
+    if ceiling[:2] != floor[:2]:
+        return "api_version upper bound must be in the same MAJOR.MINOR series as the floor"
+    if ceiling[2] <= floor[2]:
+        return "api_version upper bound must be above the floor"
+    return None
 
 
 def load(path: Path):
@@ -121,8 +142,9 @@ def validate(path: Path, entry, errors, warnings):
             fail(f"{where}: revision must be a full 40-character commit")
         if not isinstance(release["digest"], str) or not DIGEST.match(release["digest"]):
             fail(f"{where}: digest must be sha256:<64 hex>")
-        if not isinstance(release["api_version"], str) or not API.match(release["api_version"]):
-            fail(f"{where}: api_version must read '>= MAJOR.MINOR.REVISION'")
+        problem = api_version_error(release["api_version"])
+        if problem:
+            fail(f"{where}: {problem}")
         platforms = release["platforms"]
         if (not isinstance(platforms, list) or not platforms
                 or not set(platforms) <= PLATFORMS or len(set(platforms)) != len(platforms)):

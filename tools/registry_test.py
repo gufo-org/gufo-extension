@@ -1,10 +1,10 @@
-"""Small source-digest contracts; no network or extension builds."""
+"""Small source-digest and api_version contracts; no network or extension builds."""
 import hashlib
 from pathlib import Path
 import tempfile
 import unittest
 
-from registry import tree_digest
+from registry import api_version_error, tree_digest
 
 
 class TreeDigestTest(unittest.TestCase):
@@ -29,6 +29,27 @@ class TreeDigestTest(unittest.TestCase):
             (root / "nested" / ".git").write_bytes(b"nested content")
             expected = "sha256:" + hashlib.sha256(b"nested/.git\0nested content").hexdigest()
             self.assertEqual(tree_digest(root), expected)
+
+
+class ApiVersionTest(unittest.TestCase):
+    def test_accepts_a_floor_and_an_optional_upper_bound(self):
+        for requirement in (">= 0.3.67", ">= 0.3.67, < 0.3.68", ">= 1.0.0, < 1.0.12"):
+            with self.subTest(requirement=requirement):
+                self.assertIsNone(api_version_error(requirement))
+
+    def test_rejects_malformed_requirements(self):
+        for requirement in (None, 3, "", "0.3.67", ">=0.3.67", ">= 0.3", ">= 0.3.07",
+                            ">= 0.3.67,< 0.3.70", ">= 0.3.67, <= 0.3.70",
+                            ">= 0.3.67, < 0.3.70, < 0.3.71", "< 0.3.70",
+                            ">= 0.3.67 < 0.3.70", ">= 0.3.67, < 0.3.70 "):
+            with self.subTest(requirement=requirement):
+                self.assertIn("must read", api_version_error(requirement))
+
+    def test_upper_bound_stays_in_the_series_above_the_floor(self):
+        self.assertIn("same MAJOR.MINOR", api_version_error(">= 0.3.67, < 0.4.0"))
+        self.assertIn("same MAJOR.MINOR", api_version_error(">= 0.3.67, < 1.3.70"))
+        self.assertIn("above the floor", api_version_error(">= 0.3.67, < 0.3.67"))
+        self.assertIn("above the floor", api_version_error(">= 0.3.67, < 0.3.10"))
 
 
 if __name__ == "__main__":
