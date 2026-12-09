@@ -8,6 +8,14 @@
   "source": "https://github.com/mecattaf/granite-gufo-extension",
   "releases": [
     {
+      "version": "0.1.1",
+      "revision": "0d8dac8e03d4a5efb23e2cae04acdffad3bd7a41",
+      "digest": "sha256:487c82d65e3e1bb9a0d2b555e17adae33dbfabd3365ea5badd25fbdadd595d42",
+      "api_version": ">= 0.3.65",
+      "platforms": ["linux"],
+      "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. Uses Gufo's versioned image header and gufo_ext_core instead of the Qwen family, declares the Rust toolchain as pkg-config module granite-rust-toolchain, and checks the native packages and prepared crates at configure. MIOpen is built without user databases (with a small compile patch), so it writes no Find database or kernel cache under $HOME; the first Vision request per process takes about 3 s longer than with 0.1.0's warm database. Tested with Gufo 0.40.0 on Linux x86-64/gfx1151: Docling AR/MTP and Vision outputs, 52 source-MIOpen stages and 63 HTTP checks match 0.1.0. Also builds on Gufo 0.41.0."
+    },
+    {
       "version": "0.1.0",
       "revision": "4b5233572ecf512d7f2e2c7c46d43c6c304bf12a",
       "digest": "sha256:95bf2dd5777a5869db1553cea057f0f6627def1c0991bdecf511f5cb2468d743",
