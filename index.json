@@ -266,6 +266,16 @@
       "releases": [
         {
           "api_version": ">= 0.3.65",
+          "digest": "sha256:38b489385fed2c7f69ecbde9c53f2eb12539b08d0cbfd65f82175d6769499a56",
+          "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. Uses Gufo's versioned image header and gufo_ext_core instead of the Qwen family, declares the Rust toolchain as pkg-config module granite-rust-toolchain, and checks the native packages and prepared crates at configure. MIOpen is built as in 0.1.0; the README documents the files MIOpen and ROCm comgr keep under $HOME and the variables that move them. Tested with Gufo 0.40.0 on Linux x86-64/gfx1151: Docling AR/MTP and Vision outputs, 52 source-MIOpen stages and 63 HTTP checks match 0.1.0. Also builds on Gufo 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "bbb2157d8d72182dd72f59cc7f75ba39571609a0",
+          "version": "0.1.2"
+        },
+        {
+          "api_version": ">= 0.3.65",
           "digest": "sha256:487c82d65e3e1bb9a0d2b555e17adae33dbfabd3365ea5badd25fbdadd595d42",
           "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. Uses Gufo's versioned image header and gufo_ext_core instead of the Qwen family, declares the Rust toolchain as pkg-config module granite-rust-toolchain, and checks the native packages and prepared crates at configure. MIOpen is built without user databases (with a small compile patch), so it writes no Find database or kernel cache under $HOME; the first Vision request per process takes about 3 s longer than with 0.1.0's warm database. Tested with Gufo 0.40.0 on Linux x86-64/gfx1151: Docling AR/MTP and Vision outputs, 52 source-MIOpen stages and 63 HTTP checks match 0.1.0. Also builds on Gufo 0.41.0.",
           "platforms": [
