@@ -959,6 +959,34 @@
       "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
       "variant_of": "qwen4_35b_a3b"
     },
+    "reax": {
+      "base_model": "REAX-1.4",
+      "description": "REAX-1.4 decision ensemble on Strix Halo: three members resident in one process, official weights",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/reax-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "Q8_0",
+        "NVFP4"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:aee5e421eb95475229bfe9f0fcc5b75ce823bc289cfb6ea0109a1161c8eb5d91",
+          "notes": "First release. One provider (reax14, capability decision) and one model (reax-1.4) read from the official decisionmodels/REAX-1.4 files: Utopia and D3-Ultra quantized to Q8_0 at load, Karpo's NVFP4 used verbatim (W4A16). All three members stay resident in one process; Gemma shared-prefix reuse is on. Qualified on gfx1151 against Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ca57f0234a06433d8f9029a5e4dfdf949860f450",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/reax-gufo-extension"
+    },
     "strycast_qwen35moe": {
       "base_model": "Qwen3.6-35B-A3B",
       "description": "Qwen3.6-35B-A3B and Ornith 1.5 122B on Strix Halo with MTP and DFlash2 speculative decoding",
