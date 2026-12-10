@@ -10,14 +10,14 @@
   "source": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
   "releases": [
     {
-      "version": "0.1.0",
-      "revision": "0a487ba409bbf4d88b92149f6be6ca9df4b3f548",
-      "digest": "sha256:b2c157df0e8b5c20f5c586a0e77f36c6c54f021609b76e43d1d465b704507ff3",
+      "version": "0.2.0",
+      "revision": "8770ca921f5744f0486aec249f1b583ea9cb4efd",
+      "digest": "sha256:717c6885aef3bab18e9d20d1bd029cbd8feaab6b1ffa7783f241faa03c251210",
       "api_version": ">= 0.3.76",
       "platforms": [
         "linux"
       ],
-      "notes": "Original BF16 on gfx1151 through gufo serve llm: one image per request, fixed prompt; the SVG comes back in the input's own size (--svg-canvas model keeps the model's 1024x1024 canvas). The decoder is bit-identical to PyTorch given its image embeddings; the vision tower is tolerance-checked, not bit-identical, so drawings differ from PyTorch's on some inputs, about as much as PyTorch's own differ between its attention backends; mean raster scores are level. Qualified against Gufo 0.41.0 (API 0.3.76). No NPU is required."
+      "notes": "FP32 activations over the original BF16 weights by default (PyTorch's model.float()): on the makers' showcase +1.8 dB PSNR over the model card's BF16 run and token-identical to PyTorch FP32 on 8 short inputs; --svg-precision bf16 keeps 0.1.0's arithmetic. One image per request through gufo serve llm; temperature 0.5 by default; a stop-only loop guard is on. Known limit: a load from a cold page cache under heavy IO can hang (fix planned for 0.2.1). Qualified against Gufo 0.41.0 (API 0.3.76). No NPU is required."
     }
   ]
 }
