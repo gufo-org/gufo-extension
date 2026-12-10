@@ -8,6 +8,10 @@
     "@fedeizzo"
   ],
   "source": "https://github.com/gufo-org/lfm3-gufo-extension",
+  "base_model": "LFM3",
+  "quantization": ["Q8_0", "BF16"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
       "version": "0.7.0",

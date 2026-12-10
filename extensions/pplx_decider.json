@@ -8,6 +8,10 @@
     "@TMcManus"
   ],
   "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
+  "base_model": "pplx-decider v1.3",
+  "quantization": ["Q8_0"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
       "version": "0.1.1",

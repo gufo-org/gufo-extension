@@ -8,6 +8,10 @@
     "@D3rPapts"
   ],
   "source": "https://github.com/D3rPapts/upscale-gufo-extension",
+  "base_model": "Real-ESRGAN",
+  "quantization": ["FP32"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
       "version": "0.1.0",

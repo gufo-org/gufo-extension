@@ -6,6 +6,10 @@
   "license": "MIT",
   "maintainers": ["@slimsami"],
   "source": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
+  "base_model": "Qwen3.6-35B-A3B",
+  "quantization": ["UD-Q4_K_XL", "Q4_K_M", "Q8_0"],
+  "drafting": ["dflash2", "mtp"],
+  "image_input": false,
   "releases": [
     {
       "version": "0.4.0",

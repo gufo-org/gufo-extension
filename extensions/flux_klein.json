@@ -8,6 +8,10 @@
     "@accemlcc"
   ],
   "source": "https://github.com/accemlcc/flux-klein-gufo-extension",
+  "base_model": "FLUX.2 Klein",
+  "quantization": ["BF16", "INT8"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
       "version": "0.1.0",

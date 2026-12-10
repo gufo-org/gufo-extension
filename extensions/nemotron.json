@@ -8,6 +8,10 @@
     "@mduka"
   ],
   "source": "https://github.com/gufo-extensions/nemotron",
+  "base_model": "Nemotron 3.5 Bolt 74B-A9B",
+  "quantization": ["NVIDIA QAD (IQ2_XXS experts)"],
+  "drafting": ["dflash2"],
+  "image_input": true,
   "releases": [
     {
       "version": "0.4.0",

@@ -8,6 +8,10 @@
     "@mduka"
   ],
   "source": "https://github.com/gufo-extensions/nemotron_asr",
+  "base_model": "Nemotron 3.5 ASR Streaming 0.6B",
+  "quantization": ["FP32"],
+  "drafting": [],
+  "image_input": false,
   "releases": [
     {
       "version": "0.3.1",

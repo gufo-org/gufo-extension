@@ -8,6 +8,10 @@
     "@franzmoca"
   ],
   "source": "https://github.com/franzmoca/gemma4-gufo-extension",
+  "base_model": "Gemma 4",
+  "quantization": ["UD-Q4_K_XL", "UD-Q6_K_XL", "UD-Q8_K_XL", "Q4_0"],
+  "drafting": ["mtp", "prompt-lookup"],
+  "image_input": true,
   "releases": [
     {
       "version": "0.2.0",

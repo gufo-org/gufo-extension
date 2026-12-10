@@ -8,6 +8,10 @@
     "@mminggmmingg"
   ],
   "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+  "base_model": "Cohere Transcribe 2",
+  "quantization": ["BF16", "INT8"],
+  "drafting": [],
+  "image_input": false,
   "releases": [
     {
       "version": "0.1.1",

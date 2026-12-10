@@ -31,7 +31,15 @@ HANDLE = re.compile(r"^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 SOURCE = re.compile(r"^https://[^\s@]+$")
 PLATFORMS = {"linux", "windows"}
 FIELDS = {"schema", "name", "description", "homepage", "license", "maintainers",
-          "source", "releases"}
+          "source", "base_model", "quantization", "drafting", "image_input", "releases"}
+OPTIONAL_FIELDS = {"variant_of"}
+# Core extensions, from gufo's extensions.lock: valid variant_of targets.
+CORE = {"deepseek41flash", "embedding_gemma2", "inkling2", "loom", "minimax_h3",
+        "qwen", "qwen3_asr", "qwen3_reranker", "qwen3_tts", "qwen38_flash_next",
+        "qwen4_35b_a3b", "qwen_image_21"}
+# Speculative decoding methods: the provider ids gufo's --speculative accepts,
+# plus prompt-lookup, which needs no draft model.
+DRAFTING = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 RELEASE_FIELDS = {"version", "revision", "digest", "api_version", "platforms",
                   "notes"}
 
@@ -87,13 +95,49 @@ def load(path: Path):
         raise SystemExit(f"{path}: invalid JSON: {error}")
 
 
+def model_fields_error(entry):
+    """What the catalogue needs to group and compare builds of one model."""
+    if not isinstance(entry["base_model"], str) or not entry["base_model"].strip():
+        return "base_model must name the model the extension serves, such as \"Gemma 4\""
+    if "variant_of" in entry and (not isinstance(entry["variant_of"], str)
+                                  or not NAME.match(entry["variant_of"])
+                                  or (entry["variant_of"] == entry["name"]
+                                      and entry["name"] not in CORE)):
+        # A community build may share its name with the core extension it
+        # rebuilds (deepseek41flash predates the core one); otherwise a variant
+        # names another extension.
+        return "variant_of must name another extension, such as qwen38_flash_next"
+    quantization = entry["quantization"]
+    if (not isinstance(quantization, list) or not quantization
+            or not all(isinstance(q, str) and q.strip() for q in quantization)
+            or len(set(quantization)) != len(quantization)):
+        return "quantization must list the distinct weight formats served, such as [\"Q4_K_M\"] or [\"BF16\"]"
+    drafting = entry["drafting"]
+    if (not isinstance(drafting, list)
+            or not all(isinstance(d, str) and DRAFTING.match(d) for d in drafting)
+            or len(set(drafting)) != len(drafting)):
+        return "drafting must list distinct speculative decoding methods such as \"mtp\", or be []"
+    if not isinstance(entry["image_input"], bool):
+        return "image_input must be true or false"
+    return None
+
+
+def drafting_error(entry, manifest):
+    """The manifest's speculative providers must all be listed in drafting."""
+    declared = {s for p in manifest.get("providers", []) for s in p.get("speculative", [])}
+    missing = declared - set(entry.get("drafting", []))
+    if missing:
+        return f"extension.json declares speculative {sorted(missing)}, missing from drafting"
+    return None
+
+
 def validate(path: Path, entry, errors, warnings):
     def fail(message):
         errors.append(f"{path.relative_to(ROOT)}: {message}")
 
     if not isinstance(entry, dict):
         return fail("an entry is a JSON object")
-    unknown = set(entry) - FIELDS
+    unknown = set(entry) - FIELDS - OPTIONAL_FIELDS
     missing = FIELDS - set(entry)
     if unknown:
         fail(f"unknown fields {sorted(unknown)}")
@@ -112,6 +156,9 @@ def validate(path: Path, entry, errors, warnings):
     if entry["license"] == "NOASSERTION":
         warnings.append(f"{path.relative_to(ROOT)}: the source has no license; "
                         "review requires one before merging")
+    model_error = model_fields_error(entry)
+    if model_error:
+        fail(model_error)
     if not isinstance(entry["source"], str) or not SOURCE.match(entry["source"]):
         fail("source must be an https Git URL without a revision")
     maintainers = entry["maintainers"]
@@ -167,7 +214,10 @@ def build_index():
         entry = load(path)
         extensions[entry["name"]] = {
             key: entry[key] for key in ("description", "homepage", "license",
-                                        "maintainers", "source", "releases")}
+                                        "maintainers", "source", "base_model",
+                                        "variant_of", "quantization", "drafting",
+                                        "image_input", "releases")
+            if key in entry}
     return {"schema": SCHEMA, "extensions": extensions}
 
 
@@ -177,8 +227,21 @@ def render(index):
 
 def check():
     errors, warnings = [], []
+    names = set()
+    loaded = []
     for path in entries():
-        validate(path, load(path), errors, warnings)
+        entry = load(path)
+        validate(path, entry, errors, warnings)
+        loaded.append((path, entry))
+        if isinstance(entry, dict):
+            names.add(entry.get("name"))
+    # A variant of another registry entry must name one that exists; core
+    # extensions ship with gufo and are not listed here.
+    for path, entry in loaded:
+        parent = entry.get("variant_of") if isinstance(entry, dict) else None
+        if parent and parent not in names and parent not in CORE:
+            errors.append(f"{path.relative_to(ROOT)}: variant_of {parent!r} is neither "
+                          "a registry entry nor a core extension")
     if not errors:
         expected = render(build_index())
         if not INDEX.exists() or INDEX.read_text() != expected:
@@ -229,6 +292,11 @@ def verify(name, version=None):
                 if manifest.get(field) != expected:
                     problems.append(f"extension.json {field} is {manifest.get(field)!r}, "
                                     f"the entry says {expected!r}")
+            # Only the newest release must match today's drafting list.
+            if release is entry["releases"][0]:
+                problem = drafting_error(entry, manifest)
+                if problem:
+                    problems.append(problem)
             digest = tree_digest(source)
             if digest != release["digest"]:
                 problems.append(f"digest is {digest}, the entry says {release['digest']}")

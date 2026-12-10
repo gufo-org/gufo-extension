@@ -8,6 +8,10 @@
     "@twstagg"
   ],
   "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
+  "base_model": "Qwen3-Embedding 0.6B",
+  "quantization": ["BF16"],
+  "drafting": [],
+  "image_input": false,
   "releases": [
     {
       "version": "0.1.0",

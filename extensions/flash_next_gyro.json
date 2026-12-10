@@ -8,6 +8,11 @@
     "@smpurkis"
   ],
   "source": "https://github.com/smpurkis/gyro-gufo-extension",
+  "base_model": "Qwen3.8 Flash-Next",
+  "variant_of": "qwen38_flash_next",
+  "quantization": ["TQ2_T"],
+  "drafting": ["mtp"],
+  "image_input": true,
   "releases": [
     {
       "version": "0.2.0",

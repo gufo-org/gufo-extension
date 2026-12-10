@@ -31,12 +31,15 @@ whole tree for a new extension) and confirms:
 - **Truthful metadata.** `extension.json` providers, capabilities, keys and
   model IDs describe what the code serves; no claim on IDs owned by another
   extension.
+- **Truthful catalogue fields.** `base_model`, `variant_of`, `quantization`,
+  `drafting` and `image_input` match what the README and code serve.
 - **License.** A source license that allows redistribution and use. Model
   weights are not bundled without the right to do so.
 - **Accountability.** Listed maintainers are reachable.
 
 `tools/registry.py verify` covers the mechanical checks: the commit exists
-at `source`, the manifest fields match, and the digest matches. It does not
+at `source`, the manifest fields match, every `speculative` id of the newest
+release is listed in `drafting`, and the digest matches. It does not
 replace reading the code.
 
 ## Withdrawal

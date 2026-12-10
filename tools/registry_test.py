@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from registry import api_version_error, tree_digest
+from registry import api_version_error, drafting_error, model_fields_error, tree_digest
 
 
 class TreeDigestTest(unittest.TestCase):
@@ -50,6 +50,32 @@ class ApiVersionTest(unittest.TestCase):
         self.assertIn("same MAJOR.MINOR", api_version_error(">= 0.3.67, < 1.3.70"))
         self.assertIn("above the floor", api_version_error(">= 0.3.67, < 0.3.67"))
         self.assertIn("above the floor", api_version_error(">= 0.3.67, < 0.3.10"))
+
+
+MODEL = {"name": "demo", "base_model": "Gemma 4", "quantization": ["Q4_K_M"],
+         "drafting": ["mtp"], "image_input": True}
+
+
+class ModelFieldsTest(unittest.TestCase):
+    def test_accepts_complete_fields(self):
+        self.assertIsNone(model_fields_error(MODEL))
+        self.assertIsNone(model_fields_error({**MODEL, "drafting": [], "variant_of": "qwen"}))
+        self.assertIsNone(model_fields_error({**MODEL, "drafting": ["prompt-lookup"]}))
+        # A community build named like the core extension it rebuilds.
+        self.assertIsNone(model_fields_error({**MODEL, "name": "deepseek41flash", "variant_of": "deepseek41flash"}))
+
+    def test_rejects_incomplete_fields(self):
+        for change in ({"base_model": " "}, {"quantization": []}, {"quantization": ["Q8_0", "Q8_0"]},
+                       {"drafting": ["MTP"]}, {"drafting": "mtp"}, {"image_input": "yes"},
+                       {"variant_of": "demo"}, {"variant_of": "Not-A-Name"}):
+            with self.subTest(change=change):
+                self.assertIsNotNone(model_fields_error({**MODEL, **change}))
+
+    def test_drafting_covers_the_manifest(self):
+        manifest = {"providers": [{"speculative": ["mtp"]}, {"speculative": ["dflash2"]}]}
+        self.assertIn("dflash2", drafting_error(MODEL, manifest))
+        self.assertIsNone(drafting_error({**MODEL, "drafting": ["dflash2", "mtp"]}, manifest))
+        self.assertIsNone(drafting_error(MODEL, {"providers": [{}]}))
 
 
 if __name__ == "__main__":

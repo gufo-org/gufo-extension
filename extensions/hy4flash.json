@@ -8,6 +8,10 @@
     "@franzmoca"
   ],
   "source": "https://github.com/franzmoca/hy4-gufo-extension",
+  "base_model": "Hy4 Flash",
+  "quantization": ["Q4_K_M"],
+  "drafting": ["dfly"],
+  "image_input": true,
   "releases": [
     {
       "version": "0.3.1",

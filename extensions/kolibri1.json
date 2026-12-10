@@ -8,6 +8,10 @@
     "@accemlcc"
   ],
   "source": "https://github.com/accemlcc/kolibri-gufo-extension",
+  "base_model": "Kolibri 1.1",
+  "quantization": ["Q4_K_M"],
+  "drafting": ["prompt-lookup"],
+  "image_input": false,
   "releases": [
     {
       "version": "0.1.1",

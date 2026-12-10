@@ -8,6 +8,10 @@
     "@mecattaf"
   ],
   "source": "https://github.com/mecattaf/hy-memory-gufo-extension",
+  "base_model": "Hy-Memory 30B-A3B",
+  "quantization": ["BF16"],
+  "drafting": [],
+  "image_input": false,
   "releases": [
     {
       "version": "0.1.2",

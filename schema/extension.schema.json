@@ -5,7 +5,8 @@
   "description": "One reviewed extension: extensions/<name>.json. tools/registry.py check enforces the same rules.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "name", "description", "homepage", "license", "maintainers", "source", "releases"],
+  "required": ["schema", "name", "description", "homepage", "license", "maintainers", "source",
+               "base_model", "quantization", "drafting", "image_input", "releases"],
   "properties": {
     "schema": { "const": 1 },
     "name": {
@@ -30,6 +31,33 @@
       "description": "HTTPS Git URL that serves the release revisions.",
       "type": "string",
       "pattern": "^https://[^\\s@]+$"
+    },
+    "base_model": {
+      "description": "The model the extension serves, as people name it (\"Gemma 4\", \"Qwen3.8 Flash-Next\"). Builds of one model share it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "variant_of": {
+      "description": "The extension this one is a variant of, when it serves the same model another way: a core extension such as qwen38_flash_next, or another registry entry.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "quantization": {
+      "description": "Weight formats the extension serves, as its documentation names them (\"UD-IQ4_XS\", \"BF16\", \"EXL3 4.05 bpw\").",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "drafting": {
+      "description": "Speculative decoding methods: every speculative id in extension.json (tools/registry.py verify checks the newest release), plus ones it supports without a provider, such as prompt-lookup. Empty when there are none.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" }
+    },
+    "image_input": {
+      "description": "Whether requests can include images: vision, image editing or upscaling.",
+      "type": "boolean"
     },
     "releases": {
       "description": "Reviewed releases, newest first.",

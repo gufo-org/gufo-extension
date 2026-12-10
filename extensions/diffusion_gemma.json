@@ -8,6 +8,10 @@
     "@gabrielperales"
   ],
   "source": "https://github.com/gabrielperales/diffusiongemma-gufo-extension",
+  "base_model": "DiffusionGemma 26B-A4B",
+  "quantization": ["NVFP4", "Q8_0"],
+  "drafting": [],
+  "image_input": false,
   "releases": [
     {
       "version": "0.1.0",

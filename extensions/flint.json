@@ -8,6 +8,10 @@
     "@brunobarbosaux-ai"
   ],
   "source": "https://github.com/brunobarbosaux-ai/flint-gufo-extension",
+  "base_model": "Flint 40B",
+  "quantization": ["UD-Q4_K_XL"],
+  "drafting": ["dflash2"],
+  "image_input": false,
   "releases": [
     {
       "version": "0.5.0",

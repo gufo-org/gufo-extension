@@ -8,6 +8,10 @@
     "@mecattaf"
   ],
   "source": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
+  "base_model": "Unlimited-SVG",
+  "quantization": ["BF16"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
       "version": "0.2.0",

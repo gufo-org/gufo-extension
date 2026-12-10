@@ -39,6 +39,10 @@ installed extension runs native code with the user's permissions.
   "license": "MIT",
   "maintainers": ["@octocat"],
   "source": "https://github.com/gufo-org/lfm3-gufo-extension",
+  "base_model": "LFM3",
+  "quantization": ["Q8_0", "BF16"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
       "version": "0.4.0",
@@ -53,6 +57,15 @@ installed extension runs native code with the user's permissions.
 ```
 
 The schema is [schema/extension.schema.json](schema/extension.schema.json).
+
+`base_model`, `quantization`, `drafting` and `image_input` describe what the
+extension serves, so the [catalogue](https://gufo.blog/extensions) can group
+builds of one model and compare them; they are required. Add `variant_of`, the
+name of a core extension or another entry, when the extension serves the same
+model as that one in another way (another quantization, runtime or drafter).
+`drafting` lists every `speculative` id of the providers in `extension.json`,
+which `tools/registry.py verify` checks on the newest release, plus methods
+that need no provider such as `prompt-lookup`.
 Releases are listed newest first and never edited after merging: a fix is a
 new release, and a withdrawn release is removed in its own pull request that
 says why.
