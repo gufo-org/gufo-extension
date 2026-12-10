@@ -1,5 +1,26 @@
 {
   "extensions": {
+    "call_diarization": {
+      "description": "NVIDIA Nemotron 3.5 Transcribe 30B-A4B on Strix Halo: speaker-attributed transcription with word times and overlapping speakers, on Vulkan",
+      "homepage": "https://github.com/mecattaf/call-diarization-gufo-extension",
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.83",
+          "digest": "sha256:7cf436d57b8bf239d257a5fe25462efc4746d7a919d3523e29e203a920b93b58",
+          "notes": "One speech_recognition provider, nemotron-transcribe: NVIDIA Nemotron 3.5 Transcribe 30B-A4B (NVIDIA's IQ4_NL decoder and F16 encoder) in process through NeMo-Speech.cpp 0.3.1 on Vulkan, with that SDK built from its pinned commit plus this repository's C ABI 3 patch (README, Build requirements). One request returns the transcript, overlapping speaker activity and forced-aligned word times, each with an anonymous speaker slot. AMI ES2004a (1,049 s): DER 21.47% / 13.74% (zero / \u00b1250 ms collar), cpWER 11.08%; IS1009a holdout (600 s): 24.62% / 16.40%, cpWER 21.51%. At most one hour per request; English measured. Needs Gufo with gufo-org/gufo#1869 (API 0.3.83). Qualified on Linux x86-64, Radeon 8060S (gfx1151) with the RADV Vulkan driver. No NPU is required.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "658b0c91be09d73e39c9f346d24fa78c1226ef6e",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/call-diarization-gufo-extension"
+    },
     "cohere_transcribe": {
       "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
       "homepage": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
