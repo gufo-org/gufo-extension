@@ -755,6 +755,26 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:b9465479110e43ab7f1e37eb5e4e4f534b969762301746381d81635dfd4f8a11",
+          "notes": "Builds against Gufo v0.41.0 (extension API 0.3.76). Published by Strycast's CI from Strycast 00688c1d (v0.41.0 base). Ported to v0.41.0's shared qwen4exp engine: the extension now carries its own copy of the engine's MMQ library and the routed-MoE and MTP candidate kernels the 35B uses. On Strix Halo its greedy outputs are byte-identical to Strycast's own build for Qwen3.6-35B-A3B (Q8 AR, MTP, DFlash2 and 8-bit KV; Q4_K_M AR), at the same speed.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c1b890dad636daf810460b46c6d5def98a8fb5ee",
+          "version": "0.4.0"
+        },
+        {
+          "api_version": ">= 0.3.67",
+          "digest": "sha256:5ae38f44864d0a05e7a1ebdc981202a3511a5ba15de682f126bf4a9cbcd8cb20",
+          "notes": "Builds against Gufo v0.40.0 (extension API 0.3.67). Published by Strycast's CI from Strycast v0.40.0-strycast.2 (tags .3 and .4 carry the same tree). Gufo v0.41.0 hosts should use 0.4.0, built for that release's shared qwen4exp engine.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "1569f4efe8a3dfe8f3fc0fb80e292a593aeb6d45",
+          "version": "0.3.0"
+        },
+        {
           "api_version": ">= 0.2.21",
           "digest": "sha256:74827093e71d63cd1e170ac1ab6082ae59f792ab6db98161af2722560b93ab2e",
           "notes": "Builds against Gufo 0.33.0. Strycast's 35B-A3B and Ornith runner on the v0.33.0 base: Gufo's own KV-cache option, MTP prime chunk and layered prefill replace Strycast's earlier variants; the probe declines GGUFs whose expert formats the kernels cannot decode.",
