@@ -1,23 +1,27 @@
 {
   "schema": 1,
   "name": "gufo3d",
-  "description": "Image to 3D (TripoSG, TRELLIS.2, Hunyuan3D-2.1 shape), Hi3D mesh refinement and a print-ready step (watertight STL/GLB) on Strix Halo with HIP; library extension for a host 3D service",
+  "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D mesh refiner as object_generation providers, with a print step (watertight STL/GLB)",
   "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
   "license": "MIT",
   "maintainers": [
     "@D3rPapst"
   ],
   "source": "https://github.com/D3rPapst/3d-gufo-extension",
+  "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D",
+  "quantization": ["BF16", "FP32"],
+  "drafting": [],
+  "image_input": true,
   "releases": [
     {
-      "version": "0.1.0",
-      "revision": "8feb958034c3110cf650180c5fafebc924c40543",
-      "digest": "sha256:b030a953e83f175223f2eb179333ac88914f0ac7602a7423d407390529088053",
-      "api_version": ">= 0.3.0",
+      "version": "0.2.0",
+      "revision": "f1f2b220284b4aeb669a4900f626fccb1006590a",
+      "digest": "sha256:b1fb37a2f7f82afa819506e343883d982f1426b0bf3b34d6354097c90ed02780",
+      "api_version": ">= 0.3.82",
       "platforms": [
         "windows"
       ],
-      "notes": "First release, library kind (no provider: Gufo has no 3D capability yet, see gufo-org/gufo#1066). Builds the TripoSG, TRELLIS.2, Hunyuan3D-2.1 and Hi3D model libraries, CPU stub runners and 25 CPU tests without weights; HIP runners for gfx1151. CPU tests pass against Gufo v0.39.0. GPU-validated on Strix Halo (Windows): Hunyuan3D-2.1 bit-identical to the in-tree build of gufo-studio-windows, Hi3D same form (Chamfer 0.13 % of the diagonal). Weights are not bundled; Hunyuan3D-2.1 weights are licensed by Tencent and the licence does not apply in the EU, UK and South Korea. Written with AI assistance (Claude Code)."
+      "notes": "Providers of the experimental object_generation capability (gufo serve object-generation, POST /v1/3d/generations, gufo-org/gufo#1832): triposg, trellis2 (1-4 views, optional texture flow via --trellis2-texture), hunyuan3d (model ID hunyuan3d-2.1) and hi3d (refines a coarse GLB passed as gufo.mesh); gufo.print_ready or response_format stl returns the print step's watertight body in millimetres. Converted weights store matrices as BF16 and the rest as FP32; Hi3D reads the official files. The CPU part (25 model tests, provider request checks, probes, print step) builds and passes against upstream Gufo main without weights. GPU through the new route (gfx1151, Windows): TripoSG, TRELLIS.2 (model and print GLB) and Hunyuan3D-2.1 bit-identical to 0.1.0, Hi3D the same form (F-score@0.005 0.9998). Weights are not bundled; the Hunyuan3D-2.1 licence does not apply in the EU, UK and South Korea. Replaces the unreleased 0.1.0 library-kind entry."
     }
   ]
 }
