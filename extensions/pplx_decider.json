@@ -14,6 +14,16 @@
   "image_input": true,
   "releases": [
     {
+      "version": "0.1.2",
+      "api_version": ">= 0.3.67",
+      "platforms": [
+        "linux"
+      ],
+      "revision": "e03b0ad1a4778c3ad208364e9a359c723f016073",
+      "digest": "sha256:49e5690b4bb7f9761a822685c442eee3f81e953654f83f990b6f8f29e1ed1972",
+      "notes": "Less GPU memory, faster on short prompts, closer to Perplexity's answers on Q8_0 files; refuses a non-number locate score and a non-float32 output_norm. Tested on Linux gfx1151 with gufo 0.40.0."
+    },
+    {
       "version": "0.1.1",
       "api_version": ">= 0.3.67",
       "platforms": [

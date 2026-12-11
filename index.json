@@ -792,6 +792,16 @@
       "releases": [
         {
           "api_version": ">= 0.3.67",
+          "digest": "sha256:49e5690b4bb7f9761a822685c442eee3f81e953654f83f990b6f8f29e1ed1972",
+          "notes": "Less GPU memory, faster on short prompts, closer to Perplexity's answers on Q8_0 files; refuses a non-number locate score and a non-float32 output_norm. Tested on Linux gfx1151 with gufo 0.40.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "e03b0ad1a4778c3ad208364e9a359c723f016073",
+          "version": "0.1.2"
+        },
+        {
+          "api_version": ">= 0.3.67",
           "digest": "sha256:a358a4c2fa89ee86e05c8f63a21018b37cafefd3840f75f0bbc4e9235c4a9994",
           "notes": "First listed release. Decision provider for pplx-decider-v1.3 and pplx-decider-flash-v1.3 (GGUF Q8_0 on Hugging Face, installed with gufo model install). Tested on Linux gfx1151 only.",
           "platforms": [
