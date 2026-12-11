@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "ace_step",
+  "description": "ACE-Step 1.5 XL music generation (turbo, sft and base DiT with the 5 Hz planner) as a native HIP audio_generation provider",
+  "homepage": "https://github.com/D3rPapst/ace-step-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@D3rPapst"
+  ],
+  "source": "https://github.com/D3rPapst/ace-step-gufo-extension",
+  "base_model": "ACE-Step 1.5 XL",
+  "quantization": ["BF16"],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "9bef143dec85542d40fcb1dca010fa541becab9d",
+      "digest": "sha256:816ba6cca1321eb95f98277fb161086edf65782616c48614da4e96b699bc1f06",
+      "api_version": ">= 0.3.0",
+      "platforms": [
+        "windows"
+      ],
+      "notes": "Provider ace-step of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model IDs ace-step-1.5-xl-turbo, -sft and -base; options --ace-step-dit and --ace-step-lm (planner none/0.6b/1.7b/4b). Declares prompt, duration, lyrics, bpm/key/beats_per_bar, language, reference_audio, steps, seed, guidance (sft/base); everything else returns 400. Converted BF16 weights are not bundled (D3rPapst/ace-step-1.5-gufo on Hugging Face, MIT). Builds into gufo.exe only for now: Windows loadable modules cannot link the Qwen tokenizer library yet. GPU-validated on Strix Halo (gfx1151, Windows): a 10 s song in 5.8 s (turbo), 13.3 s (sft), 9.0 s (base); request checks and the job route pass; not byte-repeatable for a fixed seed, like the in-tree port of gufo-studio-windows."
+    }
+  ]
+}
