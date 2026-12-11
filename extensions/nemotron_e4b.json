@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "name": "nemotron_e4b",
+  "description": "NVIDIA Nemotron 3.5 Bolt E4B on Strix Halo: text and images with per-layer embeddings, shared KV, greedy prompt lookup and DFlash speculative decoding",
+  "homepage": "https://github.com/AE86takumi-ai/nemotron-e4b-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@AE86takumi-ai"
+  ],
+  "source": "https://github.com/AE86takumi-ai/nemotron-e4b-gufo-extension",
+  "base_model": "Nemotron 3.5 Bolt E4B",
+  "quantization": [
+    "UD-Q4_K_XL"
+  ],
+  "drafting": [
+    "dflash2",
+    "prompt-lookup"
+  ],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.4.1",
+      "revision": "d9566f76ab55bad16bc63b4249ebc6376210f11e",
+      "digest": "sha256:bca172238f80dd48a9a71cdb904c606594b23d88b04dbceb70b935f1c3572cd7",
+      "notes": "DFlash concurrent greedy requests use the serial plan instead of falling back to autoregressive decode; first-token advance primes the draft context. C1 copy decode +244% at 99.1% acceptance; C4 copy +7.3% at 2K and -5.5% at 12K; prose slower. Benchmarks and provenance in BENCHMARKS.md.",
+      "api_version": ">= 0.3.20",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "version": "0.4.0",
+      "revision": "a7ccf9ec60cea274a81122e1a966f40b161f7f45",
+      "digest": "sha256:624459a9d88e3a76222fabace81e29a49584c1a7afa164143157c8b9f4ed5520",
+      "api_version": ">= 0.3.20",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "E4B vision (768-hidden tower, mmproj-BF16/F16/Q8_0), greedy prompt lookup, and DFlash block-diffusion speculation with the Unsloth Q8_0 drafter; built on Gufo v0.41.0."
+    },
+    {
+      "version": "0.3.0",
+      "revision": "18034b098056997994c77d0a22d596aa3676d26c",
+      "digest": "sha256:3ee4f1d9eb2bc1aee28c5395d83d58e052866acc366b78dc80c15b4c55cd95d5",
+      "api_version": ">= 0.3.20",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Standalone E4B-only fork of franzmoca/gemma4-gufo-extension. Built on Gufo v0.41.0; text-only."
+    }
+  ]
+}
