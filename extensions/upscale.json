@@ -1,18 +1,28 @@
 {
   "schema": 1,
   "name": "upscale",
-  "description": "Real-ESRGAN x2/x4 image upscaling (SRVGGNetCompact) on Strix Halo with HIP",
-  "homepage": "https://github.com/D3rPapts/upscale-gufo-extension",
+  "description": "Real-ESRGAN x2/x4 image and video upscaling (SRVGGNetCompact) on Strix Halo with HIP",
+  "homepage": "https://github.com/D3rPapst/upscale-gufo-extension",
   "license": "MIT",
   "maintainers": [
-    "@D3rPapts"
+    "@D3rPapst"
   ],
-  "source": "https://github.com/D3rPapts/upscale-gufo-extension",
+  "source": "https://github.com/D3rPapst/upscale-gufo-extension",
   "base_model": "Real-ESRGAN",
   "quantization": ["FP32"],
   "drafting": [],
   "image_input": true,
   "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "610e625705d249e89d5fe7fac5a625f90e46a458",
+      "digest": "sha256:866f5cef0f52f2ef00424ef81496a533c500e11326841c7f5e4516bc0b606b0f",
+      "api_version": ">= 0.3.82",
+      "platforms": [
+        "windows"
+      ],
+      "notes": "Provider of the experimental frame_postprocess capability (gufo serve frame-postprocess, gufo-org/gufo#1832) instead of image_generation: POST /v1/images/upscale (scale 2 or 4) and POST /v1/videos/upscale; options --upscale-scale, --upscale-tile-pixels and --upscale-fp32 (direct FP32 convolutions instead of FP16 WMMA). Same models and weights as 0.1.0. GPU-validated on Strix Halo (gfx1151, Windows): x2 and x4 pixel-identical to 0.1.0; 960x544 in 44 ms, 1920x1088 in 92 ms; a 2 s video upscaled x2 in 1.2 s. CPU build against upstream Gufo main: 4/4 tests pass."
+    },
     {
       "version": "0.1.0",
       "revision": "42eed34073ad072e7e97a04888d0af80a8014deb",
