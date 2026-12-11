@@ -336,6 +336,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.68",
+          "digest": "sha256:8316faee7e43aafc4aacd46e54478e3118b724aa205b29c68140a64053bbf33f",
+          "notes": "Built on Gufo 0.41.0. Faster MTP verification, Q8_0 decode and prefill; no OpenSSL dependency.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "5a6a986e480a8bc79c46a46a7f641b2c66d7fc4f",
+          "version": "0.3.0"
+        },
+        {
           "api_version": ">= 0.3.20",
           "digest": "sha256:6f2e244639d0b3a9290fe6897fad40260de0e43adee5ae3d65cac0fce305386b",
           "notes": "First registry release. Built on Gufo 0.35.0.",
