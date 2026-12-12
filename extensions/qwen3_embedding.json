@@ -14,6 +14,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.0",
+      "revision": "748c1b8d296e1c37e5b5f42fbb2679fbc4bc0044",
+      "digest": "sha256:2e0bca2cfa5b8e31f57e6539c131943d8c7ecd1c635e01d4d48698c937b6bfe1",
+      "api_version": ">= 0.3.0",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds two GGUF ids so the encoder can sit in half the device memory. qwen3-embedding-0.6b-q8_0 installs only Qwen3-Embedding-0.6B-Q8_0.gguf and qwen3-embedding-0.6b-f16 installs only Qwen3-Embedding-0.6B-f16.gguf, both from the first-party Qwen GGUF repository, and the bf16 safetensors id is unchanged. Shape, weights and tokenizer are read from the GGUF itself via QwenTokenizer::CreateFromGguf with the qwen2 pre-tokenizer mapping from gufo-org/gufo#1970, so a quantized model no longer needs files from the unquantized repository. Quantized linears stay packed in device memory and decode inside the GEMM; the block scale is an fp16 field, decoded as fp16 at both device sites. A directory holding both model.safetensors and a .gguf is refused at load naming both files, and the loader logs the format loaded, the path and the device byte total. An install-set test asserts every id resolves to exactly one component and that nothing declares --tokenizer-model.\nMeasured on gfx1151 with 128 GB unified memory at this commit, serving both precisions from one container. Token counts agree exactly between the GGUF tokenizer and the safetensors tokenizer on three inputs, 7 and 7, 22 and 22, 14 and 14, so the metadata path is not re-tokenising differently. Worst cosine between the two precisions is 0.99957079, above the 0.9995 gate the quantized path sets for itself, and vectors are 1024-dimensional and unit norm. Device bytes 633073984 for Q8_0 against 1235593216 for bf16.\nNot claimed here: the float32 sentence-transformers golden run is a property of the bf16 path and carries over unchanged from 0.1.0, it was not re-run for the GGUF ids, and no throughput figure is stated for them. Two numbers that had appeared in earlier material, a 21 versus 22 token count and a 0.9916 cosine between caller conventions, did not reproduce against the pinned tokenizer and have been removed; the CPU check gives identical ids on both routes."
+    },
+    {
       "version": "0.1.0",
       "revision": "7cd4a733c17bb140cf2f9cd46b6facabebca2daa",
       "digest": "sha256:3a65868010e7e53e7c50ce475a0d5d24f0798ec90caab7c0acc5caec2696eed0",
