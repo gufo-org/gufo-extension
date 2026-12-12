@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "qwen3_reranker_4b",
+  "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151",
+  "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
+  "license": "MIT",
+  "maintainers": [
+    "@alextaujenis-ai"
+  ],
+  "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "184912c447812db9193a2b7e27536e2b13c5ef44",
+      "digest": "sha256:3c20e24bc26c30b39128cdf56d152c61eeda120030c5c52af937a80391f773b4",
+      "api_version": ">= 0.3.57",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First registry release. A rerank provider for Qwen3-Reranker-4B: documents pack under one forward token budget (--max-batch-tokens, ceiling 8192) and waiting requests coalesce into one fused forward, with a tuned hipBLASLt plan database shipping in the repository for +11.5 % served throughput at four streams. Needs a Gufo host built from the maintainer's pr/qwen3-reranker-4b branch (gufo-org/gufo#1821) with this extension through GUFO_EXTENSION_DIRS; stock releases fail at link. Linux and gfx1151 only. Measured at this release on one gfx1151 host: 2906 / 2753 / 2834 / 2872 prompt tokens/s at 1 / 2 / 4 / 8 streams, rank order identical, fault-free to 16 in-flight requests. Swept beside the pre-change software rebuilt from source in one session it is 0.2-0.6 % faster on every cell: no measurable effect from the change, and the flat-above-one-stream shape is the engine's. Rank-identical to an fp32 transformers reference on the certified 16-document corpus: Spearman 1.0000, zero gap-rule flips, identical top-1, mean absolute logit-margin deviation 0.0083 in the decision zone and 0.0115 over all 16. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled. Limits: docs/BENCHMARKS.md."
+    }
+  ]
+}
