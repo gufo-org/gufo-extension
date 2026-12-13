@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "clef2",
+  "description": "Cloudflare's Clef-2 decision model (choice, yes/no and score questions over a JSON state, text) as a decision provider on the GPU (HIP, gfx1151), from the official release files",
+  "homepage": "https://github.com/mecattaf/clef2-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/clef2-gufo-extension",
+  "base_model": "Clef-2",
+  "quantization": [
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "08fa09cb54ae7773e562aa190ea5de4f77d4ea24",
+      "digest": "sha256:be74d0ab00911538de814dd635a3576b599990dcf9b533a7a88d401800442574",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First release. One provider (clef2, capability decision, HIP only) and one model (clef-2) from the official Cloudflare/clef-2 files at a pinned revision, on Gufo's shared Qwen4 engine: routed experts quantized to Q8_0 and dense projections to F16 at load, the joint schema head native in float32. Text only; one decode pass per input token (27 ms per token measured). Tested on Linux gfx1151 with Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured."
+    }
+  ]
+}
