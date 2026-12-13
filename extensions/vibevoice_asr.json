@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "vibevoice_asr",
+  "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
+  "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+  "base_model": "VibeVoice-ASR",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.1",
+      "revision": "28127085506cf1e8fc67f54f7c6e6afef520fd0f",
+      "digest": "sha256:967f70a330839ed023d256703bbacf8d79c1c013cd46a8cd6e8efe1b9bfc8971",
+      "api_version": ">= 0.3.97",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Needs gufo-org/gufo#1869 and gufo-org/gufo#1870, the provider input sample rate (extension API 0.3.97), not yet in a Gufo release. Built, installed as a module and CPU-tested on Linux x86-64 against that stack; not yet run on a GPU in this form. The same provider code, served in production on gfx1151 with the draft, scored 28.61% DER (18.30% at +/-250 ms) and 20.58% cpWER on AMI ES2004a and 31.40% / 21.24% and 25.59% on held-out IS1009a, and equalled the draft-free qualification field for field. Segment timestamps only; English-only measurements; HIP only. 0.1.1 follows the gufo-org/gufo#1869 review: the provider sets its own default token budget and opts in to raw_model_text. The API floor is provisional until the host PRs merge; built with HIP and module-load tested against the PR heads, not re-run on the GPU in this form."
+    }
+  ]
+}
