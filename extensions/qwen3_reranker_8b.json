@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "qwen3_reranker_8b",
+  "description": "Qwen3-Reranker-8B text reranking from the official BF16 safetensors on AMD Ryzen AI Max (gfx1151), served through gufo serve rerank",
+  "homepage": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension",
+  "base_model": "Qwen3-Reranker 8B",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "35fbcf38664b924b0e1879d247d2a7a21281f396",
+      "digest": "sha256:f9a0b76b13bc9a93027251c450a1c8202a7a10a947182e2cd0766674d07799a3",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Qwen3-Reranker-8B as its own extension, separate from qwen3_reranker (0.6B): no shared provider, key or model id; the engine is the in-tree 0.6B engine generalised to the 8B shape. Measured on gfx1151 with Gufo v0.41.0: G1 passes on 81 reference pairs (39,892 tokens) against the FP32 transformers reference, abs(dmargin) max 0.0402, mean 0.0109, Kendall tau 1.0 on the 40-document query; packing, shared prefix and last-layer trim are bit-exact (G2); gufo serve rerank answers /v1/rerank and /v2/rerank within 0.0021 of sigmoid(reference margin). Device memory 15.5 to 16.6 GB (GTT peak 16.9 GB); 8 pairs of about 300 tokens in about 1.5 s, 40 documents (19,532 tokens) in about 9 s, measured under CPU load. Not run: serving by model id, versions other than 0.41.0."
+    }
+  ]
+}
