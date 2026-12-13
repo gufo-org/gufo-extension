@@ -700,7 +700,7 @@
     },
     "muse_glimmer": {
       "base_model": "Muse-Glimmer 30B",
-      "description": "Meta Muse-Glimmer-30B text generation on AMD gfx1151 (HIP): unsloth's UD-Q4_K_XL GGUF with the DFlash drafter for speculative decoding and the K-quant vision projector, the official BF16 weights with image input, and the Jacobian lens (eyes-ml) as a decision provider on the BF16 engine",
+      "description": "Meta Muse-Glimmer-30B text generation on AMD gfx1151 (HIP): unsloth's UD-Q4_K_XL and UD-Q6_K_XL GGUF files with the DFlash drafter for speculative decoding and the K-quant vision projector, the official BF16 weights with image input, and the Jacobian lens (eyes-ml) as a decision provider on the BF16 engine",
       "drafting": [
         "dflash2"
       ],
@@ -712,9 +712,20 @@
       ],
       "quantization": [
         "BF16",
-        "UD-Q4_K_XL"
+        "UD-Q4_K_XL",
+        "UD-Q6_K_XL"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:28d4d606d39d7eb22cd6c785a82eb66a07acee7145253e5b0fd4dbe9bd1fc5f9",
+          "notes": "Adds the model id muse-glimmer-30b-ud-q6-k-xl to the provider muse_glimmer_gguf: unsloth/Muse-Glimmer-30B-GGUF UD-Q6_K_XL at revision faa5b025, pinned in models.lock.json with the same DFlash drafter, K-quant projector and tokenizer as the Q4 model; the served id follows from the file's tensor types. The one-row Q8_0 product now uses the sixteen-row kernel's accumulation order, so drafted and undrafted greedy ids stay identical on this file (the Q4 file has no Q8_0 tensor). Measured on gfx1151 with Gufo 0.41.0 against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 1.51e-7 with equal bits from the one-row, sixteen-row and grouped launches; teacher-forced top-1 98.17%, and 401 of 401 where llama.cpp's margin is at least 1.0; greedy ids identical on 8 of 8 prompts; drafted and undrafted ids identical on 8 of 8 prompts at draft maxima 4 and 15. Decode 8.1 tokens/s undrafted (llama.cpp's published figure for this file: 7.3); with the drafter at 15, 20.4 tokens/s on a tool-calling turn and 17.0 on prose; served through gufo serve llm, 13.2 tokens/s end to end with the drafter at 4. 27.2 GB of device memory, 1.9 GB more for the drafter. Prefill is slow (about 100 tokens/s at 512 tokens). The Q4 model, the BF16 provider and the lens are as in 0.3.0. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "a1dde25b4f817352a91f5ebe60c68441cf265f48",
+          "version": "0.3.1"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:89eacfca8011e6558654e086ad599efb19e3586a5c410686e0a2c3214bf12e87",
