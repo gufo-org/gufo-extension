@@ -698,6 +698,33 @@
       ],
       "source": "https://github.com/accemlcc/ling32-gufo-extension"
     },
+    "medgemma": {
+      "base_model": "MedGemma 2",
+      "description": "Google MedGemma 2 26B-A4B-it (text and image input) from a BF16 GGUF model directory on AMD Ryzen AI Max (gfx1151), served through gufo serve llm",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/medgemma-gufo-extension",
+      "image_input": true,
+      "license": "MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:3cce69349c2ee98652af75213fdc11959dab5472a21ced16048dfc2749df91f5",
+          "notes": "Engine vendored from gemma4 0.3.0 with renames so both load together; claims a model directory (BF16 GGUF plus its vision sidecar), never a bare .gguf. Measured on gfx1151 with Gufo 0.41.0 against the CPU reference on the same file: decode mean KL 1.7e-05, 3.6e-07, 3.6e-07 on three prompts (limit 1e-4); one-call prefill 1.9e-05 and 7.4e-05 on two prompts but 1.06e-02 on e1-chads (limit 1e-3, not met, per-layer cause not measured). One text and one image request through gufo serve llm complete (52.5 GiB peak GPU memory at 131,072 context, about 28 tok/s decode, measured under CPU load). Not run: image parity, gufo prompt route, MTP, Q8_0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "afa004a63a145b65cac90325b9c2bd09a0fa48df",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/medgemma-gufo-extension"
+    },
     "nemotron": {
       "base_model": "Nemotron 3.5 Bolt 74B-A9B",
       "description": "NVIDIA Nemotron 3.5 Bolt 74B-A9B on Strix Halo: LiLiCorr drafting, image input and Gufo's continuation cache",
