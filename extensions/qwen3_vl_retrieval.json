@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "qwen3_vl_retrieval",
+  "description": "Qwen3-VL-Embedding-8B and Qwen3-VL-Reranker-8B on AMD Strix Halo (gfx1151) from the official BF16 safetensors: text and image embeddings (last-token hidden state, L2 normalised, 4096 wide) and yes/no relevance scores",
+  "homepage": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension",
+  "base_model": "Qwen3-VL-8B",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "b41430abf693d182e613e6434df320d157b07e88",
+      "digest": "sha256:d6d49074c6b14f249219835351400916f275a442c3ae3b76fa6c0de9a47bc5a3",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Qwen3-VL-Embedding-8B and Qwen3-VL-Reranker-8B as two providers (embeddings, rerank) of one extension, official BF16 safetensors, GPU only (gfx1151, HIP, Gufo v0.41.0); no CPU provider. Measured against FP32 references from the official model code: embedding, 24 cases, cosine min 0.998624, mean 0.999560 (text min 0.999786); the minimum for inputs with images is relaxed from 0.999 to 0.998 (official BF16 on CPU scores min 0.996975 against the same reference), see docs/QUALITY.md. Reranker, 16 pairs, max score difference 0.0116, order kept. Both serve through gufo serve (embedding, rerank), about 15.2 GiB resident each. Not run: engine_smoke device test, inputs over 1905 tokens, several images per input, images above 1000x667, speed without concurrent CPU load."
+    }
+  ]
+}
