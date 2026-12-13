@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "qwen3_embedding_4b",
+  "description": "Qwen3-Embedding-4B text embeddings from the official Q8_0 GGUF on AMD gfx1151, last-token pooling with L2 normalisation",
+  "homepage": "https://github.com/mecattaf/qwen3-embedding-4b-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-embedding-4b-gufo-extension",
+  "base_model": "Qwen3-Embedding 4B",
+  "quantization": [
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "42cb3e7fdd8c0e33eaa9a761311ba0ba15680eb5",
+      "digest": "sha256:6b878fd45af7e35b2e215005dda4f08a4d85f5b6eceac0a4a039b60191a7c5b0",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "New extension for Qwen3-Embedding-4B, a sibling of qwen3_embedding_8b with the same engine and the model shape passed at run time: no shared provider, key or model id with qwen3_embedding_8b or qwen3_embedding. One HIP provider (qwen3-embedding-4b, capability embeddings, key gguf:qwen3_embedding_4b) reading the official Qwen/Qwen3-Embedding-4B-GGUF Q8_0 file pinned in models.lock.json. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76): kernel tests pass at the 4B and 8B widths; vectors against a llama.cpp b9925 reference on 128 texts give min cosine 0.999263, mean 0.999728 (gate 0.999 / 0.9995), also over gufo serve embedding; against the original checkpoint in FP32, min 0.999570, mean 0.999813. 7.14 GB of GPU-visible memory when loaded. docs/QUALITY.md says what was and was not run."
+    }
+  ]
+}
