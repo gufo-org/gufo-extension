@@ -918,6 +918,34 @@
       ],
       "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension"
     },
+    "privacy_filter": {
+      "base_model": "OpenAI Privacy Filter",
+      "description": "OpenAI Privacy Filter (openai/privacy-filter): PII and secret span detection and redaction as a decision provider, served on the AMD XDNA NPU through Gufo's NPU programs; reproduces the reference runtime's spans",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/privacy-filter-gufo-extension",
+      "image_input": false,
+      "license": "Apache-2.0 AND MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "BFP16 (NPU)"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:ea0df577d9d08929ea4d80462e68b0db3a19667a715a3a8d47dc3d37dbf6dd9e",
+          "notes": "Decision provider privacy-filter for openai/privacy-filter@7ffa9a04 (original BF16 safetensors), served on the AMD XDNA NPU only (Gufo's experimental BfpGemm program, hence api_version >= 0.3.76): projections and expert products in bfp16 on the NPU, attention, router and SwiGLU on 8 host threads; it refuses to start without an XDNA device. Measured on a Strix Halo NPU (Linux 7.4.0-rc6, amdxdna, firmware 1.1.2.65, Gufo 0.41.0): frozen evaluation against the FP32 reference on 545 rows (300,425 tokens): no fixture span changed, span recall 0.20 point lower on PII-Masking-300k and 0.29 lower on SPY (gate: at most 0.5), 98.97% of spans equal to FP32, spans equal to the CPU emulation of bfp16 in 542 of 545 rows; serve smoke and decide through the installed module; about 2,100 tokens/s on 4,096-token windows (8-thread CPU in the same job: 1,477 to 1,688) on a busy host; about 8 GiB resident when serving. The CPU FP32 backend (tests and tools only) matches opf FP32 on 4,462 of 4,462 spans. Not run: a second concurrent NPU user, a long soak, a quiet host. Q8 formats are not served: Gufo 0.41.0's Q8Gemm instruction cache exhausted NPU buffer space on the device. A redaction aid, not an anonymisation guarantee (the card reports secret span F1 0.617 on CredData); output is opf's span schema, not moderation-shaped.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3792350cd1ffa7035fbac8469ef1fc29b80246d6",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/privacy-filter-gufo-extension"
+    },
     "qwen38_flash_next_exl3": {
       "base_model": "Qwen3.8 Flash-Next",
       "description": "Qwen3.8 Flash-Next EXL3 4.05, 3.05 and 2.05 bpw checkpoints on Strix Halo with MTP speculative decoding",
