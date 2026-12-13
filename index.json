@@ -700,8 +700,10 @@
     },
     "muse_glimmer": {
       "base_model": "Muse-Glimmer 30B",
-      "description": "Meta Muse-Glimmer-30B text generation with image input from the official BF16 weights on AMD gfx1151 (HIP), and its Jacobian lens (eyes-ml) as a decision provider on the same GPU engine",
-      "drafting": [],
+      "description": "Meta Muse-Glimmer-30B text generation on AMD gfx1151 (HIP): unsloth's UD-Q4_K_XL GGUF with the DFlash drafter for speculative decoding and the K-quant vision projector, the official BF16 weights with image input, and the Jacobian lens (eyes-ml) as a decision provider on the BF16 engine",
+      "drafting": [
+        "dflash2"
+      ],
       "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
       "image_input": true,
       "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
@@ -709,9 +711,20 @@
         "@mecattaf"
       ],
       "quantization": [
-        "BF16"
+        "BF16",
+        "UD-Q4_K_XL"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:89eacfca8011e6558654e086ad599efb19e3586a5c410686e0a2c3214bf12e87",
+          "notes": "Adds a third HIP provider, muse_glimmer_gguf (capability text_generation, model id muse-glimmer-30b-ud-q4-k-xl): unsloth/Muse-Glimmer-30B-GGUF UD-Q4_K_XL at revision faa5b025, pinned in models.lock.json with the DFlash drafter (dflash-kquant.gguf, host speculative id dflash2, option --muse-dflash, --muse-draft-max 0 to 15), the K-quant projector (mmproj-kquant.gguf) and the tokenizer of meta-models/Muse-Glimmer-30B. Packed K-quant blocks run as stored with FP32 activations and a binary16 K/V cache, one arithmetic at every row count, so drafted and undrafted greedy ids are identical. Measured on gfx1151 with Gufo 0.41.0: decode 12.3 tokens/s undrafted (llama.cpp reports 11.4 to 13.8 for this file); served with the drafter at 15, 24.6 tokens/s on a tool-calling turn and 20.9 on prose, 6.97 accepted draft tokens per round on the tool prompt; 17.0 GB of device memory, 1.9 GB more for the drafter. Against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 2.95e-7, teacher-forced top-1 415 of 415; greedy ids identical on 5 of 8 prompts (gate 6, each difference where llama.cpp's margin is under 0.5) and the residual gate (worst 0.247 against 5e-2) fail as written, and the device is no farther than llama.cpp from the BF16 transformers run (ratio 0.95 to 0.99). The image answer on the test image matches llama.cpp's 16 tokens, compared as text. Prefill is slow (about 108 tokens/s at 512 tokens). The BF16 provider and the lens are as in 0.2.0. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "89eb32e1764ac8906c1d98e6e3d30712a769f748",
+          "version": "0.3.0"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:fd86e8bf9f0bffb78c32a44597b67c5d3b93bfc11385b2fe48bf57414d547824",
