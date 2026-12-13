@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "qwen3_guard",
+  "description": "Qwen3Guard-Gen-0.6B safety classifier as a decision provider on the GPU (HIP, gfx1151): prompt and response moderation with categories and refusal, and OpenAI moderation-shaped results",
+  "homepage": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
+  "base_model": "Qwen3Guard 0.6B",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "56f1b407c4f21174f4ad44fdfefbb4bf25eb88bb",
+      "digest": "sha256:8c5b2cc0ce848ec90bafe47ca30478927b239508e66c618971abbbfc68f81f56",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First release. One provider (qwen3guard-gen, capability decision) and one model (qwen3guard-gen-0.6b) from the official Qwen/Qwen3Guard-Gen-0.6B weights at a pinned revision, run in BF16 on the GPU (HIP, gfx1151) through gufo decide and gufo serve decision. No CPU provider ships. Qualified on gfx1151 against Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured."
+    }
+  ]
+}
