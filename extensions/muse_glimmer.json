@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "muse_glimmer",
+  "description": "Meta Muse-Glimmer-30B text generation with image input from the official BF16 weights on AMD gfx1151 (HIP)",
+  "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
+  "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
+  "base_model": "Muse-Glimmer 30B",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "373d39aa9880d3e5bb78fd0e7a63fe7f30be5ecb",
+      "digest": "sha256:50f08ae32bf0169ef8e1927309f0f334ea3cc631a81d6303ed1bdf61b3da7885",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "New extension for Muse-Glimmer-30B. One HIP provider (muse_glimmer, capability text_generation, key safetensors:MuseGlimmerForConditionalGeneration, model id muse-glimmer-30b) reading the official meta-models/Muse-Glimmer-30B BF16 safetensors pinned in models.lock.json; a native engine follows the transformers BF16 graph, and the vision tower is uploaded on the first image request. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76) against transformers 5.17.0 on the same weights: token ids 8 of 8, teacher-forced top-1 413 of 413, 32 greedy ids identical on 8 of 8 prompts, 16 greedy ids identical on the image prompt. Residual and image-feature closeness gates fail as written (0.107 and 0.0557 against 5e-2) and pass restated against an FP32 run (the device is at most 1.76 and 1.25 times as far from FP32 as transformers BF16). gufo serve llm answers text, stream and image requests; 3.4 to 3.5 tokens/s decode, 57.3 GB of GPU-visible memory for text and 61.9 GB with images. One session, context up to 32768, no tool calls. docs/QUALITY.md says what was and was not run."
+    }
+  ]
+}
