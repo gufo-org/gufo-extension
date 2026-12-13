@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "muse_glimmer",
-  "description": "Meta Muse-Glimmer-30B text generation with image input from the official BF16 weights on AMD gfx1151 (HIP)",
+  "description": "Meta Muse-Glimmer-30B text generation with image input from the official BF16 weights on AMD gfx1151 (HIP), and its Jacobian lens (eyes-ml) as a decision provider on the same GPU engine",
   "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
   "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
   "maintainers": [
@@ -15,6 +15,16 @@
   "drafting": [],
   "image_input": true,
   "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "5999e28eaceff186ff3379536d534beca2e94581",
+      "digest": "sha256:fd86e8bf9f0bffb78c32a44597b67c5d3b93bfc11385b2fe48bf57414d547824",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds a second HIP provider, muse_glimmer_jlens (capability decision, model id muse-glimmer-30b-jlens, option --muse-lens): the Jacobian lens eyes-ml/Muse-Glimmer-30B_jacobian-lens (Apache-2.0, revision 71d8434f pinned in models.lock.json with the model files), read on the same engine (J binary16 on the GPU, FP32 GEMM, FP32 soft-cap) and served by gufo serve decision at POST /v1/systemone. The text provider is as in 0.1.0. Measured on gfx1151 with Gufo 0.41.0: gate L1 passes after one fix round, top-1 agreement 0.973 (gate 0.95) and mean top-1 probability difference 0.0012 (gate 0.02) over 1,122 (layer, position) cells against transformers; a 51-layer request answers in 0.65 s; peak GTT 61.5 GB. The parity prompts are 11 tokens, outside the lens's fitted positions; fitted-regime prompts, image positions and gufo decide were not run. docs/LENS.md section 9 says what was and was not run."
+    },
     {
       "version": "0.1.0",
       "revision": "373d39aa9880d3e5bb78fd0e7a63fe7f30be5ecb",
