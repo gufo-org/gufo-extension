@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "gemmascope",
+  "description": "Gemma Scope 2 sparse autoencoders on Gemma 3 IT (27B, with a 270M test tier): per-token SAE features, reconstruction FVU and greedy generation steered along SAE feature directions, as a decision provider at /v1/systemone (gfx1151, HIP)",
+  "homepage": "https://github.com/mecattaf/gemmascope-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/gemmascope-gufo-extension",
+  "base_model": "Gemma Scope 2",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "f092a955f6bdb662c1ce338d3ecf2d751cec54e5",
+      "digest": "sha256:78d9f4c2d633688e8b992a0612db7d74d22ced583239a11315ee2e23c2e3f493",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Measured on gfx1151 (Linux 7.4.0-rc6, 2026-12-13, gufo 0.41.0): 270M parity (G0 108 checks, G1 with a revised cosine gate), 27B load and requests through gufo serve decision, 27B parity against an FP32 reference (37/37; against the BF16 reference one SAE misses the FVU gate, 0.0153 vs 0.01), steering and speed. Not run: sae-big and sae-wide on the 27B, 65k SAEs, parity past 30 generated tokens at 27B, device contexts past 16,384. GPU only: no CPU engine is selected by auto or hip."
+    }
+  ]
+}
