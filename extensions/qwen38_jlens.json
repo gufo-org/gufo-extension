@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "name": "qwen38_jlens",
+  "description": "Jacobian-lens readout for Qwen3.8-27B on Strix Halo (gfx1151): per-layer next-token predictions from the published eyes-ml lens, served as a decision provider on Gufo's own Qwen runner",
+  "homepage": "https://github.com/mecattaf/qwen38-jlens-gufo-extension",
+  "license": "Apache-2.0 AND MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen38-jlens-gufo-extension",
+  "base_model": "Qwen3.8 27B",
+  "quantization": [
+    "UD-Q8_K_XL",
+    "UD-Q4_K_XL"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "c2eefe0241db72c4e7b5a5e0cebd497a04b8a125",
+      "digest": "sha256:1c9fce52f0c8e4935366591e3ae227822d918b15de656ce4d486cadc51609b2a",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First release. One provider (qwen38-jlens, capability decision, key gguf:qwen27, depends on the in-tree qwen extension) and one model id (qwen3.8-27b-jlens) reading the unsloth UD-Q8_K_XL (default) or UD-Q4_K_XL GGUF and the eyes-ml Qwen3.8-27B jacobian lens; GPU (HIP) only. HOST DEPENDENCY: the per-layer lens needs hidden-state layer selection in Gufo (TextHiddenStateRequest::layers, gufo-org/gufo#2001). On stock Gufo 0.41.0 the extension installs and serves the anchor layer (63) only and rejects source layers with an error naming that pull request. Measured on gfx1151 against a bf16 reference (8 prompts, 193 positions): served Q8 top-1 0.979 over layers 16 to 62, anchor 0.984; docs/QUALITY.md says what was and was not measured."
+    }
+  ]
+}

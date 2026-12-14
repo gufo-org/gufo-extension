@@ -14,6 +14,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.0",
+      "revision": "9aec646fc6a0193563243ac5311b00b688b46be2",
+      "digest": "sha256:da9efea3506e070016172d7fcabda18350c128e6394e48beb77bc90767645a00",
+      "api_version": ">= 0.3.80",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Built on Gufo 0.42.0. `gufo serve asr --npu-weights FILE` loads packed weights straight from the SSD (server start 0.7 s instead of 2.7 s) and frees the memory when idle (about 0.5 GB instead of 3.9 GB). Checks tensor spans and decodes at most 30 minutes per recording."
+    },
+    {
       "version": "0.1.1",
       "revision": "2962a27b61bc5484703d51084a7e7cf10c52d68c",
       "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
