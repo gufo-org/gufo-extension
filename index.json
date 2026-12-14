@@ -1052,6 +1052,36 @@
       ],
       "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension"
     },
+    "qwen4exp_rocmfp4": {
+      "base_model": "Qwen4-35B-A3B",
+      "description": "Qwen4-35B-A3B and Qwen3.8 Flash-Next in Q4_0 ROCmFP4 (GGUF types 100/101) on Strix Halo: clean-room FP4 codec, f16-WMMA tiled prefill, MTP drafting via a Q8_0 sidecar; one provider with disjoint geometry gates per family",
+      "drafting": [
+        "mtp"
+      ],
+      "homepage": "https://gitlab.com/waltercool/qwen4exp_rocmfp4",
+      "image_input": false,
+      "license": "MIT",
+      "maintainers": [
+        "@waltercool"
+      ],
+      "quantization": [
+        "Q4_0 ROCmFP4"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:fc959bd7d7198ae555e6bb5f5a4284a09cc79255c47bd4ccdc19ee3909ff54a1",
+          "notes": "First registry listing. Serves Q4_0 ROCmFP4 (GGUF types 100/101) artifacts for the Qwen4-35B-A3B and Qwen3.8 Flash-Next families on gfx1151: clean-room FP4 codec checked against the ROCmFPX reference byte-for-byte, f16-WMMA tiled prefill, MTP drafting through the Q8_0 sidecar. Rebuilt and revalidated against Gufo v0.42.0; the repository README carries the quality report, the known gaps (prefill ~23% behind the reference at chat widths, a content-dependent decode tail) and the matched-protocol measurement evidence.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "04af098efe82755ff22e9b3ba541232c908d8e8d",
+          "version": "0.12.0"
+        }
+      ],
+      "source": "https://gitlab.com/waltercool/qwen4exp_rocmfp4",
+      "variant_of": "qwen4_35b_a3b"
+    },
     "qwen4moe_flavors": {
       "base_model": "Qwen4-35B-A3B",
       "description": "Qwen4-35B-A3B containers on the qwen4_35b_a3b host \u2014 the AtomicChat AD IQ ladder plus SC117 abliterated-UD and ISTA-DASLab GSQ-RCO; weights bound as-stored (no re-encode), MTP via the official Qwen4-35B-A3B sidecar (embedded nextn kept as a fallback where blk.40 is Q8_0/Q5_K/Q6_K)",
