@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "name": "qwen4exp_rocmfp4",
+  "description": "Qwen4-35B-A3B and Qwen3.8 Flash-Next in Q4_0 ROCmFP4 (GGUF types 100/101) on Strix Halo: clean-room FP4 codec, f16-WMMA tiled prefill, MTP drafting via a Q8_0 sidecar; one provider with disjoint geometry gates per family",
+  "homepage": "https://gitlab.com/waltercool/qwen4exp_rocmfp4",
+  "license": "MIT",
+  "maintainers": ["@waltercool"],
+  "source": "https://gitlab.com/waltercool/qwen4exp_rocmfp4",
+  "base_model": "Qwen4-35B-A3B",
+  "variant_of": "qwen4_35b_a3b",
+  "quantization": ["Q4_0 ROCmFP4"],
+  "drafting": ["mtp"],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.12.0",
+      "revision": "04af098efe82755ff22e9b3ba541232c908d8e8d",
+      "digest": "sha256:fc959bd7d7198ae555e6bb5f5a4284a09cc79255c47bd4ccdc19ee3909ff54a1",
+      "api_version": ">= 0.3.0",
+      "platforms": ["linux"],
+      "notes": "First registry listing. Serves Q4_0 ROCmFP4 (GGUF types 100/101) artifacts for the Qwen4-35B-A3B and Qwen3.8 Flash-Next families on gfx1151: clean-room FP4 codec checked against the ROCmFPX reference byte-for-byte, f16-WMMA tiled prefill, MTP drafting through the Q8_0 sidecar. Rebuilt and revalidated against Gufo v0.42.0; the repository README carries the quality report, the known gaps (prefill ~23% behind the reference at chat widths, a content-dependent decode tail) and the matched-protocol measurement evidence."
+    }
+  ]
+}
