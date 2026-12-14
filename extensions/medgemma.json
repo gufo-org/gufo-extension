@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "medgemma",
+  "description": "Google MedGemma 2 26B-A4B-it (text and image input) from a BF16 or Q8_0 GGUF model directory on AMD Ryzen AI Max (gfx1151), served through gufo serve llm",
+  "homepage": "https://github.com/mecattaf/medgemma-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/medgemma-gufo-extension",
+  "base_model": "MedGemma 2",
+  "quantization": [
+    "BF16",
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "d91958917705609dd9d16eb251a913ed33aff476",
+      "digest": "sha256:c3dc6e80156aa46e1957f7a0214fbf4008842d6007c6a88e1d8c05b5771b6ed0",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds the Q8_0 text file (ggml-org quantization of the BF16 file, model id medgemma-2-26B-A4B-it-Q8_0), served with the BF16 vision sidecar; the Q8_0 sidecar is not supported. BF16 unchanged. Measured on gfx1151 with Gufo 0.41.0 against the CPU reference on the same Q8_0 file: decode mean KL 5.0e-07 and 9.5e-05 on two prompts (limit 1e-4), one-call prefill 8.5e-06 and 9.5e-05 (limit 1e-3); both fail on e1-chads (4.6e-02 decode, 5.2e-02 prefill) because of a router near-tie (margin 2.1e-05, the smallest of 990), measured by replaying every device layer in FP32, not a code defect. One text and one image request through gufo serve llm complete: 30.5 GiB peak GPU memory at 131,072 context, 48.5 tok/s decode (median of three, idle host; BF16 28.1). Image parity at 1120 against the same reference fed the reference encoder's rows: mean KL 2.1e-02 (limit 4.505e-02, frozen from BF16). Not run: Q4_K_M and Q6_K, Q8_0 sidecar, gufo prompt on Q8_0, MTP, transformers reference, task agreement, multi-image."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "afa004a63a145b65cac90325b9c2bd09a0fa48df",
+      "digest": "sha256:3cce69349c2ee98652af75213fdc11959dab5472a21ced16048dfc2749df91f5",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Engine vendored from gemma4 0.3.0 with renames so both load together; claims a model directory (BF16 GGUF plus its vision sidecar), never a bare .gguf. Measured on gfx1151 with Gufo 0.41.0 against the CPU reference on the same file: decode mean KL 1.7e-05, 3.6e-07, 3.6e-07 on three prompts (limit 1e-4); one-call prefill 1.9e-05 and 7.4e-05 on two prompts but 1.06e-02 on e1-chads (limit 1e-3, not met; measured after the tag: binary16 prefill activations tip a router near-tie, not a code defect). One text and one image request through gufo serve llm complete (52.5 GiB peak GPU memory at 131,072 context, about 28 tok/s decode, measured under CPU load). Measured after the tag with the same build: image parity G5 mean KL 4.5e-02 (reported, frozen as its limit) and the gufo prompt route. Not run: MTP; Q8_0 is release 0.2.0."
+    }
+  ]
+}
