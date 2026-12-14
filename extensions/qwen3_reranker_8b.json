@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "qwen3_reranker_8b",
+  "description": "Qwen3-Reranker-8B text reranking from the official BF16 safetensors on AMD Ryzen AI Max (gfx1151), served through gufo serve rerank as BF16 (default) or, opt-in, with the trunk linears quantized to Q8_0 at load",
+  "homepage": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension",
+  "base_model": "Qwen3-Reranker 8B",
+  "quantization": [
+    "BF16",
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "2a1bd07507819a1a76dc84467fc971243502891f",
+      "digest": "sha256:3914c366439e5cd382d4b69623c16654ee72519eb234cf61d0b7ac2aaa9443e6",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds a Q8_0 form under --qwen3-reranker-8b-weights q8_0|bf16 (model id qwen3-reranker-8b-q8); the BF16 engine and id of 0.1.0 are unchanged and stay the default. Q8_0 is made at load from the official BF16 safetensors (no third-party file): the seven linears of every layer are quantized; the embedding table, norms and yes/no head rows keep their precision. Measured on gfx1151 with Gufo v0.41.0: Q8_0 misses the filed gate G1 (abs(dmargin) mean 0.0495, max 0.1701 against 0.030 and 0.15) and passes the pre-declared relaxation G1r, G2q (0.0017) and G4 on /v1/rerank and /v2/rerank (0.0186); top-1 6 of 6, tau 0.9897. The miss is the weight rounding: the engine is within 0.0047 of the FP32 official code on the same Q8_0-rounded weights. Hence opt-in. Q8_0 against BF16 in the same job: weights 8.03 against 14.26 GiB, peak GTT 11.9 against 16.9 GB, load 3.5 against 2.3 s from page cache, 2.7 to 3.6 times slower (836 against 2,240 tok/s on 8 short pairs). Not run: serving by model id, versions other than 0.41.0."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "35fbcf38664b924b0e1879d247d2a7a21281f396",
+      "digest": "sha256:f9a0b76b13bc9a93027251c450a1c8202a7a10a947182e2cd0766674d07799a3",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Qwen3-Reranker-8B as its own extension, separate from qwen3_reranker (0.6B): no shared provider, key or model id; the engine is the in-tree 0.6B engine generalised to the 8B shape. Measured on gfx1151 with Gufo v0.41.0: G1 passes on 81 reference pairs (39,892 tokens) against the FP32 transformers reference, abs(dmargin) max 0.0402, mean 0.0109, Kendall tau 1.0 on the 40-document query; packing, shared prefix and last-layer trim are bit-exact (G2); gufo serve rerank answers /v1/rerank and /v2/rerank within 0.0021 of sigmoid(reference margin). Device memory 15.5 to 16.6 GB (GTT peak 16.9 GB); 8 pairs of about 300 tokens in about 1.5 s, 40 documents (19,532 tokens) in about 9 s, measured under CPU load. Not run: serving by model id, versions other than 0.41.0."
+    }
+  ]
+}

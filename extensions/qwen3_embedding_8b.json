@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "qwen3_embedding_8b",
+  "description": "Qwen3-Embedding-8B text embeddings from the official Q8_0 GGUF on AMD Strix Halo (gfx1151), last-token pooling with L2 normalisation",
+  "homepage": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension",
+  "base_model": "Qwen3-Embedding 8B",
+  "quantization": [
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "0b2f6e0ebf736f0f9dabe04ea7e6133a8fefc9f0",
+      "digest": "sha256:e4e7d0a88a05d6e3eda335a572b8904d20e50df992b9976eaf5be766d6ee7b2d",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "New extension for Qwen3-Embedding-8B, separate from qwen3_embedding (Qwen3-Embedding-0.6B): no shared provider, key or model id. One HIP provider (qwen3-embedding-8b, capability embeddings, key gguf:qwen3) reading the official Qwen/Qwen3-Embedding-8B-GGUF Q8_0 file pinned in models.lock.json. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76): kernel tests pass; vectors against a llama.cpp b9925 reference on 128 texts give min cosine 0.999063, mean 0.999743 (gate 0.999 / 0.9995), also over gufo serve embedding. The stricter 0.999508 target is not reached in the default exact mode (2 of 128 texts below it). docs/QUALITY.md says what was and was not run."
+    }
+  ]
+}
