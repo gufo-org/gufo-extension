@@ -1718,6 +1718,35 @@
       ],
       "source": "https://github.com/D3rPapst/upscale-gufo-extension"
     },
+    "vibevoice_asr": {
+      "base_model": "VibeVoice-ASR",
+      "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
+      "drafting": [
+        "dflash2"
+      ],
+      "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.110",
+          "digest": "sha256:0f89bdc7b2e49b9a8a5ed93a873d23f04071df497b36e8103588275eb9be95bd",
+          "notes": "First registry release. Needs a Gufo built from main at e7b6c36e or later (extension API 0.3.110, with gufo-org/gufo#1869 and #1870): no tagged release carries it yet, so 0.42.0 (0.3.92) does not build this. Needs a HIP build and AOTriton 0.14.50 with gfx115x images. Built, CPU-tested and measured on gfx1151 with Gufo e7b6c36e, context 73728 and the DFlash2 draft: 28.61% DER (18.30% at +/-250 ms) and 20.58% cpWER on AMI ES2004a (1,049 s of audio in 446 s), 31.40% / 21.24% and 25.59% on held-out IS1009a. Plain and drafted token IDs are identical. The draft is the extension's own --vibevoice-draft option. A request without max_tokens gets half of --context, at most 32768 tokens. At most one hour of audio per request; utterance times only; events and some unintelligible speech have no speaker; measured on two English meetings. The tokenizer uses Gufo's experimental Qwen family header.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d4c86e3c0c9773f72d202eb168bf90c6c7f9e271",
+          "version": "0.1.2"
+        }
+      ],
+      "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension"
+    },
     "voxcpm": {
       "base_model": "VoxCPM2",
       "description": "OpenBMB VoxCPM2 on Strix Halo: multilingual 48 kHz speech synthesis with voice design and voice cloning",
