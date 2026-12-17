@@ -42,6 +42,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.113, < 0.3.114",
+          "digest": "sha256:ee0eb9829a624c61d99228601cc5043a3dab6a6f2b84b04260b0daa5659aeeb0",
+          "notes": "Uses the experimental Qwen4 family header from Gufo #2122 for both Traits() and rocm::Ops(). Fixes configuration of the CPU tests with HIP disabled. Targets API 0.3.113 only. The original weights and optional Q8_0 path retain their previous probability limitations. See docs/Q8.md.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "edef270dc344a5645141ff8850c6d1a81ffba624",
+          "version": "0.2.1"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:29b202bd3b017512f8c8ed7f1c68ed3201858fd39426a98dc165ec4ee8c18272",
           "notes": "Adds an optional prepared ggml-org Clef-2 Q8_0 GGUF alongside the original Cloudflare files. See docs/Q8.md. Linux HIP with hipBLAS on Gufo API 0.3.111. On gfx1151 all 23 top answers matched the BF16 reference. Q8 mean and maximum absolute probability differences were 0.0215 and 0.3219, exceeding both G3 limits. See the 0.2.0 release asset for the comparison.",

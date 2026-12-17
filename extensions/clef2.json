@@ -16,6 +16,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.1",
+      "revision": "edef270dc344a5645141ff8850c6d1a81ffba624",
+      "digest": "sha256:ee0eb9829a624c61d99228601cc5043a3dab6a6f2b84b04260b0daa5659aeeb0",
+      "api_version": ">= 0.3.113, < 0.3.114",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Uses the experimental Qwen4 family header from Gufo #2122 for both Traits() and rocm::Ops(). Fixes configuration of the CPU tests with HIP disabled. Targets API 0.3.113 only. The original weights and optional Q8_0 path retain their previous probability limitations. See docs/Q8.md."
+    },
+    {
       "version": "0.2.0",
       "revision": "4740af2dff8735633b91e5dfc258810d31c9d6aa",
       "digest": "sha256:29b202bd3b017512f8c8ed7f1c68ed3201858fd39426a98dc165ec4ee8c18272",
