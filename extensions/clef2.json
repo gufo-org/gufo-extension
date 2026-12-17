@@ -16,6 +16,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.0",
+      "revision": "4740af2dff8735633b91e5dfc258810d31c9d6aa",
+      "digest": "sha256:29b202bd3b017512f8c8ed7f1c68ed3201858fd39426a98dc165ec4ee8c18272",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds an optional prepared ggml-org Clef-2 Q8_0 GGUF alongside the original Cloudflare files. See docs/Q8.md. Linux HIP with hipBLAS on Gufo API 0.3.111. On gfx1151 all 23 top answers matched the BF16 reference. Q8 mean and maximum absolute probability differences were 0.0215 and 0.3219, exceeding both G3 limits. See the 0.2.0 release asset for the comparison."
+    },
+    {
       "version": "0.1.2",
       "revision": "3522176322c35738b14cb8eb8c11a5460188f067",
       "digest": "sha256:bab664a7fea89131564ecf768e591dd1ccf324d611ef28acef890c90a7b439db",
