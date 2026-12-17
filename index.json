@@ -1292,6 +1292,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.110, < 0.3.111",
+          "digest": "sha256:c1e71e65adbe2e2016d071ec4f3ae0d311eb9174cfc14081ab8d93d76956c9a8",
+          "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "73184983746287c999a75747b8a10c2f48aceb7f",
+          "version": "0.1.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:1c9fce52f0c8e4935366591e3ae227822d918b15de656ce4d486cadc51609b2a",
           "notes": "First release. One provider (qwen38-jlens, capability decision, key gguf:qwen27, depends on the in-tree qwen extension) and one model id (qwen3.8-27b-jlens) reading the unsloth UD-Q8_K_XL (default) or UD-Q4_K_XL GGUF and the eyes-ml Qwen3.8-27B jacobian lens; GPU (HIP) only. HOST DEPENDENCY: the per-layer lens needs hidden-state layer selection in Gufo (TextHiddenStateRequest::layers, gufo-org/gufo#2001). On stock Gufo 0.41.0 the extension installs and serves the anchor layer (63) only and rejects source layers with an error naming that pull request. Measured on gfx1151 against a bf16 reference (8 prompts, 193 positions): served Q8 top-1 0.979 over layers 16 to 62, anchor 0.984; docs/QUALITY.md says what was and was not measured.",
