@@ -411,6 +411,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:9ccfcb800993aa57a8a5de111743abb95be0db7df9124109245f6fb51a30cdbf",
+          "notes": "Correct the engine description and distinguish BF16 checkpoint storage from the F16 GPU representation. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5d36b47a7674bb8d7852b4b22f925b8ae6cfb052",
+          "version": "0.1.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:78d9f4c2d633688e8b992a0612db7d74d22ced583239a11315ee2e23c2e3f493",
           "notes": "Measured on gfx1151 (Linux 7.4.0-rc6, 2026-12-13, gufo 0.41.0): 270M parity (G0 108 checks, G1 with a revised cosine gate), 27B load and requests through gufo serve decision, 27B parity against an FP32 reference (37/37; against the BF16 reference one SAE misses the FVU gate, 0.0153 vs 0.01), steering and speed. Not run: sae-big and sae-wide on the 27B, 65k SAEs, parity past 30 generated tokens at 27B, device contexts past 16,384. GPU only: no CPU engine is selected by auto or hip.",

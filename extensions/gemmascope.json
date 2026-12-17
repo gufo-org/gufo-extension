@@ -16,6 +16,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.1.1",
+      "revision": "5d36b47a7674bb8d7852b4b22f925b8ae6cfb052",
+      "digest": "sha256:9ccfcb800993aa57a8a5de111743abb95be0db7df9124109245f6fb51a30cdbf",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Correct the engine description and distinguish BF16 checkpoint storage from the F16 GPU representation. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0."
+    },
+    {
       "version": "0.1.0",
       "revision": "f092a955f6bdb662c1ce338d3ecf2d751cec54e5",
       "digest": "sha256:78d9f4c2d633688e8b992a0612db7d74d22ced583239a11315ee2e23c2e3f493",
