@@ -751,6 +751,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:ed2ebe83c0026d84e16f49dd5cdf4f96ed8d8ffa9fbf189b887dbba653fdfecd",
+          "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "180c33dab31f91557dfac33eedfca39f715df58d",
+          "version": "0.2.2"
+        },
+        {
           "api_version": ">= 0.3.110, < 0.3.111",
           "digest": "sha256:b14839393e17b3b78fbdbd001a46c543fcb114a935b8341bdc613db9102f0517",
           "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions.",
