@@ -17,6 +17,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.1",
+      "revision": "5ce5911fcaa1c8daad48ea108ef1ebfa225be0d3",
+      "digest": "sha256:54f8c325803bd245e299d15c22272bd63f52b64a26bbb8b680cbb86c04d68dc2",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Declare the Rust toolchain and cover the Q8 header and arena size contract. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0."
+    },
+    {
       "version": "0.2.0",
       "revision": "1ea2437492b12974413c81f253690cdaf6a86c92",
       "digest": "sha256:773ccd7c86d997f4a3388873022adcbd62134e19c2ccbb3c299edebcad088d96",
