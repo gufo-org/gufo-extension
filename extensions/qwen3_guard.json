@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "name": "qwen3_guard",
+  "description": "Qwen3Guard safety classifiers as decision providers: Gen 0.6B, 4B and 8B on the GPU (HIP, gfx1151), Stream 0.6B on the XDNA NPU and Stream 4B and 8B on the GPU, with prompt and response moderation, categories and refusal, OpenAI moderation-shaped results and token-by-token moderation of streamed replies; plus Qwen3-4B-SafeRL as a bounded greedy completion on the GPU",
+  "homepage": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
+  "base_model": "Qwen3Guard 0.6B, 4B, 8B",
+  "quantization": [
+    "BF16",
+    "Q8_0 x2 (NPU)"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.3.0",
+      "revision": "9f2a0671cc98741b0cd9f514644d2cd183c121d2",
+      "digest": "sha256:6e8ce47efe63d853ed510ed0c6d63c1e5a1f5fc8bb7634d70d181133cf7df9d1",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds Qwen3Guard-Gen-4B and -8B, Qwen3Guard-Stream-4B and -8B and Qwen3-4B-SafeRL on the GPU (HIP, gfx1151), from the official BF16 safetensors at pinned revisions (sharded checkpoints read as published): qwen3guard-gen-4b and qwen3guard-gen-8b through the existing qwen3guard-gen provider; new provider qwen3guard-stream-gpu (qwen3guard-stream-4b, qwen3guard-stream-8b), whose 36-layer trunk runs on the GPU while the two small head stacks run on the host from the GPU's hidden rows; new provider qwen3-saferl (qwen3-4b-saferl), a bounded greedy completion through the decision endpoint, not a chat endpoint. A new generic-GEMM GPU engine serves the 4B and 8B shapes; it keeps no K/V on the device, so Gen category answers, streamed pushes and SafeRL tokens re-run the sequence. No CPU provider ships. Qualified on a Strix Halo GPU against Gufo 0.41.0 (API 0.3.76), Linux 7.4-rc6, on the reference subsets (48 Gen conversations, 20 Stream conversations, 12 SafeRL prompts): Gen-4B and SafeRL pass their gates unchanged; Gen-8B's label-score gate (1e-3) and the Stream probability gate (2e-3) pass only under the device gates of the 0.6B releases (Gen-8B 2.4e-3 on 1 of 48 with margins within 0.039; Stream-4B 0.0088 and Stream-8B 0.0169 of 0.02). 8B was never run on the CPU backend. Gen-0.6B (GPU) and Stream-0.6B (NPU) are unchanged from 0.2.0; docs/QUALITY.md and docs/STATUS.md say what was and was not measured."
+    },
+    {
+      "version": "0.2.0",
+      "revision": "ed3f3f5f204b4dce0ff0906ebf53115ae97865a0",
+      "digest": "sha256:e29ea3482c4ca73c6adb0b1d145a796cfd4c5bb26a56d1187e4c6a300e10d8d4",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds the qwen3guard-stream provider and model (qwen3guard-stream-0.6b) from the official Qwen/Qwen3Guard-Stream-0.6B weights at a pinned revision, served on the XDNA NPU only (BF16 weights converted at load into two Q8_0 planes; no CPU or GPU path is served). Gen on the GPU is unchanged from 0.1.0. Qualified on a Strix Halo NPU against Gufo 0.41.0 (API 0.3.76), Linux 7.4-rc6 with iommu=pt; docs/STATUS.md and docs/QUALITY.md say what was and was not measured."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "56f1b407c4f21174f4ad44fdfefbb4bf25eb88bb",
+      "digest": "sha256:8c5b2cc0ce848ec90bafe47ca30478927b239508e66c618971abbbfc68f81f56",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First release. One provider (qwen3guard-gen, capability decision) and one model (qwen3guard-gen-0.6b) from the official Qwen/Qwen3Guard-Gen-0.6B weights at a pinned revision, run in BF16 on the GPU (HIP, gfx1151) through gufo decide and gufo serve decision. No CPU provider ships. Qualified on gfx1151 against Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured."
+    }
+  ]
+}

@@ -12,18 +12,20 @@
   "quantization": [
     "BF16"
   ],
-  "drafting": [],
+  "drafting": [
+    "dflash2"
+  ],
   "image_input": false,
   "releases": [
     {
-      "version": "0.1.1",
-      "revision": "28127085506cf1e8fc67f54f7c6e6afef520fd0f",
-      "digest": "sha256:967f70a330839ed023d256703bbacf8d79c1c013cd46a8cd6e8efe1b9bfc8971",
-      "api_version": ">= 0.3.97",
+      "version": "0.1.2",
+      "revision": "d4c86e3c0c9773f72d202eb168bf90c6c7f9e271",
+      "digest": "sha256:0f89bdc7b2e49b9a8a5ed93a873d23f04071df497b36e8103588275eb9be95bd",
+      "api_version": ">= 0.3.110",
       "platforms": [
         "linux"
       ],
-      "notes": "Needs gufo-org/gufo#1869 and gufo-org/gufo#1870, the provider input sample rate (extension API 0.3.97), not yet in a Gufo release. Built, installed as a module and CPU-tested on Linux x86-64 against that stack; not yet run on a GPU in this form. The same provider code, served in production on gfx1151 with the draft, scored 28.61% DER (18.30% at +/-250 ms) and 20.58% cpWER on AMI ES2004a and 31.40% / 21.24% and 25.59% on held-out IS1009a, and equalled the draft-free qualification field for field. Segment timestamps only; English-only measurements; HIP only. 0.1.1 follows the gufo-org/gufo#1869 review: the provider sets its own default token budget and opts in to raw_model_text. The API floor is provisional until the host PRs merge; built with HIP and module-load tested against the PR heads, not re-run on the GPU in this form."
+      "notes": "First registry release. Needs a Gufo built from main at e7b6c36e or later (extension API 0.3.110, with gufo-org/gufo#1869 and #1870): no tagged release carries it yet, so 0.42.0 (0.3.92) does not build this. Needs a HIP build and AOTriton 0.14.50 with gfx115x images. Built, CPU-tested and measured on gfx1151 with Gufo e7b6c36e, context 73728 and the DFlash2 draft: 28.61% DER (18.30% at +/-250 ms) and 20.58% cpWER on AMI ES2004a (1,049 s of audio in 446 s), 31.40% / 21.24% and 25.59% on held-out IS1009a. Plain and drafted token IDs are identical. The draft is the extension's own --vibevoice-draft option. A request without max_tokens gets half of --context, at most 32768 tokens. At most one hour of audio per request; utterance times only; events and some unintelligible speech have no speaker; measured on two English meetings. The tokenizer uses Gufo's experimental Qwen family header."
     }
   ]
 }

@@ -43,6 +43,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.80",
+          "digest": "sha256:da9efea3506e070016172d7fcabda18350c128e6394e48beb77bc90767645a00",
+          "notes": "Built on Gufo 0.42.0. `gufo serve asr --npu-weights FILE` loads packed weights straight from the SSD (server start 0.7 s instead of 2.7 s) and frees the memory when idle (about 0.5 GB instead of 3.9 GB). Checks tensor spans and decodes at most 30 minutes per recording.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9aec646fc6a0193563243ac5311b00b688b46be2",
+          "version": "0.2.0"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
           "notes": "Uploads through `gufo serve asr` and `gufo transcribe`; the encoder runs on the XDNA 2 NPU and the decoder on two CPU threads. `--clean` leaves out fillers. Built on Gufo 0.41.0.",
@@ -386,6 +396,33 @@
       ],
       "source": "https://github.com/franzmoca/gemma4-gufo-extension"
     },
+    "gemmascope": {
+      "base_model": "Gemma Scope 2",
+      "description": "Gemma Scope 2 sparse autoencoders on Gemma 3 IT (27B, with a 270M test tier): per-token SAE features, reconstruction FVU and greedy generation steered along SAE feature directions, as a decision provider at /v1/systemone (gfx1151, HIP)",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/gemmascope-gufo-extension",
+      "image_input": false,
+      "license": "MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:78d9f4c2d633688e8b992a0612db7d74d22ced583239a11315ee2e23c2e3f493",
+          "notes": "Measured on gfx1151 (Linux 7.4.0-rc6, 2026-12-13, gufo 0.41.0): 270M parity (G0 108 checks, G1 with a revised cosine gate), 27B load and requests through gufo serve decision, 27B parity against an FP32 reference (37/37; against the BF16 reference one SAE misses the FVU gate, 0.0153 vs 0.01), steering and speed. Not run: sae-big and sae-wide on the 27B, 65k SAEs, parity past 30 generated tokens at 27B, device contexts past 16,384. GPU only: no CPU engine is selected by auto or hip.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "f092a955f6bdb662c1ce338d3ecf2d751cec54e5",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/gemmascope-gufo-extension"
+    },
     "granite": {
       "base_model": "IBM Granite",
       "description": "IBM Granite Docling V2 2B with trained MTP and Granite Vision 5.0 4B, original BF16 image inference on Strix Halo",
@@ -698,6 +735,192 @@
       ],
       "source": "https://github.com/accemlcc/ling32-gufo-extension"
     },
+    "medgemma": {
+      "base_model": "MedGemma 2",
+      "description": "Google MedGemma 2 26B-A4B-it (text and image input) from a BF16 or Q8_0 GGUF model directory on AMD Ryzen AI Max (gfx1151), served through gufo serve llm",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/medgemma-gufo-extension",
+      "image_input": true,
+      "license": "MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:c3dc6e80156aa46e1957f7a0214fbf4008842d6007c6a88e1d8c05b5771b6ed0",
+          "notes": "Adds the Q8_0 text file (ggml-org quantization of the BF16 file, model id medgemma-2-26B-A4B-it-Q8_0), served with the BF16 vision sidecar; the Q8_0 sidecar is not supported. BF16 unchanged. Measured on gfx1151 with Gufo 0.41.0 against the CPU reference on the same Q8_0 file: decode mean KL 5.0e-07 and 9.5e-05 on two prompts (limit 1e-4), one-call prefill 8.5e-06 and 9.5e-05 (limit 1e-3); both fail on e1-chads (4.6e-02 decode, 5.2e-02 prefill) because of a router near-tie (margin 2.1e-05, the smallest of 990), measured by replaying every device layer in FP32, not a code defect. One text and one image request through gufo serve llm complete: 30.5 GiB peak GPU memory at 131,072 context, 48.5 tok/s decode (median of three, idle host; BF16 28.1). Image parity at 1120 against the same reference fed the reference encoder's rows: mean KL 2.1e-02 (limit 4.505e-02, frozen from BF16). Not run: Q4_K_M and Q6_K, Q8_0 sidecar, gufo prompt on Q8_0, MTP, transformers reference, task agreement, multi-image.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d91958917705609dd9d16eb251a913ed33aff476",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:3cce69349c2ee98652af75213fdc11959dab5472a21ced16048dfc2749df91f5",
+          "notes": "Engine vendored from gemma4 0.3.0 with renames so both load together; claims a model directory (BF16 GGUF plus its vision sidecar), never a bare .gguf. Measured on gfx1151 with Gufo 0.41.0 against the CPU reference on the same file: decode mean KL 1.7e-05, 3.6e-07, 3.6e-07 on three prompts (limit 1e-4); one-call prefill 1.9e-05 and 7.4e-05 on two prompts but 1.06e-02 on e1-chads (limit 1e-3, not met; measured after the tag: binary16 prefill activations tip a router near-tie, not a code defect). One text and one image request through gufo serve llm complete (52.5 GiB peak GPU memory at 131,072 context, about 28 tok/s decode, measured under CPU load). Measured after the tag with the same build: image parity G5 mean KL 4.5e-02 (reported, frozen as its limit) and the gufo prompt route. Not run: MTP; Q8_0 is release 0.2.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "afa004a63a145b65cac90325b9c2bd09a0fa48df",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/medgemma-gufo-extension"
+    },
+    "mimo_v26": {
+      "base_model": "MiMo-V2.6-Flash",
+      "description": "MiMo-V2.6-Flash on Strix Halo: every routed expert in GPU memory, one-token MTP drafting, images and tool calls",
+      "drafting": [
+        "mtp"
+      ],
+      "homepage": "https://github.com/felladrin/mimo-v26-gufo-extension",
+      "image_input": true,
+      "license": "MIT",
+      "maintainers": [
+        "@felladrin"
+      ],
+      "quantization": [
+        "BPW2.5"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:df4c669aad1ac4a4eac7f3993a6da1b05ea6b973d4a9b8a460629b90fa15d135",
+          "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. The model sources are pinned and models.lock.json records every file, the vendored ggml's settings stay out of the CMake cache, the diagnostics variables are compiled out of the module, a ggml assert no longer forks gdb, and the --speculative error names --mtp-draft. Built and validated on Gufo 0.41.0 (extension API 0.3.76); it also builds and passes its CPU checks on Gufo 0.42.0 (API 0.3.92).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "a2b41210c6a3bb8a02154c4a47a6aa80f6de2ae0",
+          "version": "0.1.1"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:a4c203142cab682359769aa0c96ccd22c6eafb47da625c1a66da409877843481",
+          "notes": "First registry release. Built and validated on Gufo 0.41.0 (extension API 0.3.76). It also builds and passes its CPU checks on Gufo 0.42.0 (API 0.3.92), but prefill measured 2.1 % slower there, so I serve it on 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c9c0460671406fce3d838a7972547869e01dbf7f",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/felladrin/mimo-v26-gufo-extension"
+    },
+    "minimax_m31": {
+      "base_model": "MiniMax-M3.1-Flash",
+      "description": "MiniMax-M3.1-Flash on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images and tool calls",
+      "drafting": [],
+      "homepage": "https://github.com/felladrin/minimax-m31-gufo-extension",
+      "image_input": true,
+      "license": "MIT AND LicenseRef-MiniMax-Community-License",
+      "maintainers": [
+        "@felladrin"
+      ],
+      "quantization": [
+        "UD-IQ2_XXS",
+        "UD-IQ3_S"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.97",
+          "digest": "sha256:e55f5e91abf08d077cdcb76d98df5ad2479267944ff94205d93b5d810493414e",
+          "notes": "MiniMax's own tool-call syntax, registered as a Gufo dialect (PR #2), on top of the 0.1.1 review follow-ups (PR #1): pinned model sources and models.lock.json, the vendored ggml's settings kept out of the CMake cache, the diagnostics variables compiled out of the module, and no gdb fork on a ggml assert. Needs a Gufo built from main after gufo-org/gufo#2016 (extension API 0.3.97): no release carries it, so 0.41.0 (0.3.76) and 0.42.0 (0.3.92) do not build this. Built and CPU-checked against the edge image (API 0.3.102).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "cb5ec22d5bc72157d3a57d5a3750ef24fac8992e",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:f7635710439c5a881ac9b864903862376ecdef2a365b80dbab45fef9d876355f",
+          "notes": "First registry release. Built and validated on Gufo 0.41.0 (extension API 0.3.76). It also builds on Gufo 0.42.0 (API 0.3.92) and passes its CPU checks there, but prefill measured 2.5 % slower, so I serve it on 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "29b1e4468526307fe0d3abfa730aa72f674104e1",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/felladrin/minimax-m31-gufo-extension"
+    },
+    "muse_glimmer": {
+      "base_model": "Muse-Glimmer 30B",
+      "description": "Meta Muse-Glimmer-30B text generation on AMD gfx1151 (HIP): unsloth's UD-Q4_K_XL and UD-Q6_K_XL GGUF files with the DFlash drafter for speculative decoding and the K-quant vision projector, the official BF16 weights with image input, and the Jacobian lens (eyes-ml) as a decision provider on the BF16 engine",
+      "drafting": [
+        "dflash2"
+      ],
+      "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
+      "image_input": true,
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "UD-Q4_K_XL",
+        "UD-Q6_K_XL"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:4f66a56f230a926601f0332768ea8c2f8a764ac5ad0b47e6072bc3c00e010182",
+          "notes": "Verify passes of 2 to 8 drafted rows now launch the exact K-quant kernel at width 4 or 8 instead of a padded sixteen (on by default); every row keeps the sixteen-row kernel's bits, so drafted and undrafted greedy ids stay identical (8 of 8 prompts at draft maxima 4 and 15, on UD-Q4_K_XL and UD-Q6_K_XL). Measured on gfx1151 with Gufo 0.41.0: served through gufo serve llm on UD-Q4_K_XL, prose reaches 24.5 tokens/s at draft maximum 3 (0.3.0: 15.6) and a tool-calling turn 25.0 at 15; on UD-Q6_K_XL, prose 17.0 at 4 and tool-calling 20.4 at 15 in the bench. Prefix reuse checked on the device: a second agent turn reuses 5,898 cached positions and reaches its first token in 6.7 s against 164 s on a fresh server, with ids equal to the fresh server's. The device half of the layer bisection: the engine stays within 3.3e-6 of an exact FP64-accumulating CPU run of the GGUF graph at every layer, so the distance to llama.cpp is llama.cpp's CPU arithmetic. Gates that fail as written, reported: UD-Q4_K_XL teacher-forced top-1 94.8% overall against llama.cpp (floor 97%; 100% where llama.cpp's margin is at least 1.0), and image features against llama.cpp's 0.084 (gate 5e-2). Adaptive draft length (--muse-draft-adaptive) is offered, off by default; the fast prompt route failed its gate and is not offered. Prompt reading is unchanged (about 105 tokens/s at 512 tokens). Undrafted decode, memory, the BF16 provider and the lens are as in 0.3.1. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "007733d975b7f0603f466fbc57b988f214645786",
+          "version": "0.4.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:28d4d606d39d7eb22cd6c785a82eb66a07acee7145253e5b0fd4dbe9bd1fc5f9",
+          "notes": "Adds the model id muse-glimmer-30b-ud-q6-k-xl to the provider muse_glimmer_gguf: unsloth/Muse-Glimmer-30B-GGUF UD-Q6_K_XL at revision faa5b025, pinned in models.lock.json with the same DFlash drafter, K-quant projector and tokenizer as the Q4 model; the served id follows from the file's tensor types. The one-row Q8_0 product now uses the sixteen-row kernel's accumulation order, so drafted and undrafted greedy ids stay identical on this file (the Q4 file has no Q8_0 tensor). Measured on gfx1151 with Gufo 0.41.0 against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 1.51e-7 with equal bits from the one-row, sixteen-row and grouped launches; teacher-forced top-1 98.17%, and 401 of 401 where llama.cpp's margin is at least 1.0; greedy ids identical on 8 of 8 prompts; drafted and undrafted ids identical on 8 of 8 prompts at draft maxima 4 and 15. Decode 8.1 tokens/s undrafted (llama.cpp's published figure for this file: 7.3); with the drafter at 15, 20.4 tokens/s on a tool-calling turn and 17.0 on prose; served through gufo serve llm, 13.2 tokens/s end to end with the drafter at 4. 27.2 GB of device memory, 1.9 GB more for the drafter. Prefill is slow (about 100 tokens/s at 512 tokens). The Q4 model, the BF16 provider and the lens are as in 0.3.0. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "a1dde25b4f817352a91f5ebe60c68441cf265f48",
+          "version": "0.3.1"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:89eacfca8011e6558654e086ad599efb19e3586a5c410686e0a2c3214bf12e87",
+          "notes": "Adds a third HIP provider, muse_glimmer_gguf (capability text_generation, model id muse-glimmer-30b-ud-q4-k-xl): unsloth/Muse-Glimmer-30B-GGUF UD-Q4_K_XL at revision faa5b025, pinned in models.lock.json with the DFlash drafter (dflash-kquant.gguf, host speculative id dflash2, option --muse-dflash, --muse-draft-max 0 to 15), the K-quant projector (mmproj-kquant.gguf) and the tokenizer of meta-models/Muse-Glimmer-30B. Packed K-quant blocks run as stored with FP32 activations and a binary16 K/V cache, one arithmetic at every row count, so drafted and undrafted greedy ids are identical. Measured on gfx1151 with Gufo 0.41.0: decode 12.3 tokens/s undrafted (llama.cpp reports 11.4 to 13.8 for this file); served with the drafter at 15, 24.6 tokens/s on a tool-calling turn and 20.9 on prose, 6.97 accepted draft tokens per round on the tool prompt; 17.0 GB of device memory, 1.9 GB more for the drafter. Against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 2.95e-7, teacher-forced top-1 415 of 415; greedy ids identical on 5 of 8 prompts (gate 6, each difference where llama.cpp's margin is under 0.5) and the residual gate (worst 0.247 against 5e-2) fail as written, and the device is no farther than llama.cpp from the BF16 transformers run (ratio 0.95 to 0.99). The image answer on the test image matches llama.cpp's 16 tokens, compared as text. Prefill is slow (about 108 tokens/s at 512 tokens). The BF16 provider and the lens are as in 0.2.0. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "89eb32e1764ac8906c1d98e6e3d30712a769f748",
+          "version": "0.3.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:fd86e8bf9f0bffb78c32a44597b67c5d3b93bfc11385b2fe48bf57414d547824",
+          "notes": "Adds a second HIP provider, muse_glimmer_jlens (capability decision, model id muse-glimmer-30b-jlens, option --muse-lens): the Jacobian lens eyes-ml/Muse-Glimmer-30B_jacobian-lens (Apache-2.0, revision 71d8434f pinned in models.lock.json with the model files), read on the same engine (J binary16 on the GPU, FP32 GEMM, FP32 soft-cap) and served by gufo serve decision at POST /v1/systemone. The text provider is as in 0.1.0. Measured on gfx1151 with Gufo 0.41.0: gate L1 passes after one fix round, top-1 agreement 0.973 (gate 0.95) and mean top-1 probability difference 0.0012 (gate 0.02) over 1,122 (layer, position) cells against transformers; a 51-layer request answers in 0.65 s; peak GTT 61.5 GB. The parity prompts are 11 tokens, outside the lens's fitted positions; fitted-regime prompts, image positions and gufo decide were not run. docs/LENS.md section 9 says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5999e28eaceff186ff3379536d534beca2e94581",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:50f08ae32bf0169ef8e1927309f0f334ea3cc631a81d6303ed1bdf61b3da7885",
+          "notes": "New extension for Muse-Glimmer-30B. One HIP provider (muse_glimmer, capability text_generation, key safetensors:MuseGlimmerForConditionalGeneration, model id muse-glimmer-30b) reading the official meta-models/Muse-Glimmer-30B BF16 safetensors pinned in models.lock.json; a native engine follows the transformers BF16 graph, and the vision tower is uploaded on the first image request. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76) against transformers 5.17.0 on the same weights: token ids 8 of 8, teacher-forced top-1 413 of 413, 32 greedy ids identical on 8 of 8 prompts, 16 greedy ids identical on the image prompt. Residual and image-feature closeness gates fail as written (0.107 and 0.0557 against 5e-2) and pass restated against an FP32 run (the device is at most 1.76 and 1.25 times as far from FP32 as transformers BF16). gufo serve llm answers text, stream and image requests; 3.4 to 3.5 tokens/s decode, 57.3 GB of GPU-visible memory for text and 61.9 GB with images. One session, context up to 32768, no tool calls. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "373d39aa9880d3e5bb78fd0e7a63fe7f30be5ecb",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension"
+    },
     "nemotron": {
       "base_model": "Nemotron 3.5 Bolt 74B-A9B",
       "description": "NVIDIA Nemotron 3.5 Bolt 74B-A9B on Strix Halo: LiLiCorr drafting, image input and Gufo's continuation cache",
@@ -918,6 +1141,44 @@
       ],
       "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension"
     },
+    "privacy_filter": {
+      "base_model": "OpenAI Privacy Filter",
+      "description": "OpenAI Privacy Filter (openai/privacy-filter): PII and secret span detection and redaction as a decision provider, served on the AMD XDNA NPU through Gufo's NPU programs; reproduces the reference runtime's spans",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/privacy-filter-gufo-extension",
+      "image_input": false,
+      "license": "Apache-2.0 AND MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "BFP16 (NPU)"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:773ccd7c86d997f4a3388873022adcbd62134e19c2ccbb3c299edebcad088d96",
+          "notes": "Same model, provider, format and NPU requirement as 0.1.0 (decision provider privacy-filter for openai/privacy-filter@7ffa9a04, bfp16 on the AMD XDNA NPU through Gufo's experimental BfpGemm program, attention, router and SwiGLU on 8 host threads; it refuses to start without an XDNA device), with packed expert matrices: 12 or 24 experts per NPU matrix, one BfpGemm instance instead of two, a reused host workspace, and each layer's expert tables released after its upload. Measured on a Strix Halo NPU (Linux 7.4.0-rc6, amdxdna, firmware 1.1.2.65, Gufo 0.41.0): 0.1.0 and 0.2.0 interleaved in one job on a quiet host: 300-token windows 203.5 to 118.5 ms, 512 tokens 240.5 to 158.0 ms, 4,096 tokens 1,447.5 to 917.5 ms (4,464 tokens/s), 128 tokens 93.5 to 97.5 ms; served 300-token requests p50 125 ms, p95 129 ms; 3.08 GiB resident while serving, 3.48 GiB peak (0.1.0: 8.30 GiB); host CPU 1.2 to 1.5 CPU-seconds per 1,000 tokens. Frozen evaluation (545 rows): number-format gate passes as in 0.1.0 (recall 0.20 and 0.29 point below FP32, no fixture span changed), spans equal to the 0.1.0 device run in 545 of 545 rows; the packed and unpacked layouts give bit-equal logits on the device. Service check: 24 concurrent answers equal to sequential ones, a 131,072-character request answered. Beside a second NPU extension (Qwen3Guard-Stream) both serve; the NPU is time-shared while both are busy, an idle neighbour costs nothing. q8 and q8x2 measured slower than bfp16 and not served. Not run: GPU and NPU work at once, a long soak. A redaction aid, not an anonymisation guarantee; output is opf's span schema, not moderation-shaped.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "1ea2437492b12974413c81f253690cdaf6a86c92",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:ea0df577d9d08929ea4d80462e68b0db3a19667a715a3a8d47dc3d37dbf6dd9e",
+          "notes": "Decision provider privacy-filter for openai/privacy-filter@7ffa9a04 (original BF16 safetensors), served on the AMD XDNA NPU only (Gufo's experimental BfpGemm program, hence api_version >= 0.3.76): projections and expert products in bfp16 on the NPU, attention, router and SwiGLU on 8 host threads; it refuses to start without an XDNA device. Measured on a Strix Halo NPU (Linux 7.4.0-rc6, amdxdna, firmware 1.1.2.65, Gufo 0.41.0): frozen evaluation against the FP32 reference on 545 rows (300,425 tokens): no fixture span changed, span recall 0.20 point lower on PII-Masking-300k and 0.29 lower on SPY (gate: at most 0.5), 98.97% of spans equal to FP32, spans equal to the CPU emulation of bfp16 in 542 of 545 rows; serve smoke and decide through the installed module; about 2,100 tokens/s on 4,096-token windows (8-thread CPU in the same job: 1,477 to 1,688) on a busy host; about 8 GiB resident when serving. The CPU FP32 backend (tests and tools only) matches opf FP32 on 4,462 of 4,462 spans. Not run: a second concurrent NPU user, a long soak, a quiet host. Q8 formats are not served: Gufo 0.41.0's Q8Gemm instruction cache exhausted NPU buffer space on the device. A redaction aid, not an anonymisation guarantee (the card reports secret span F1 0.617 on CredData); output is opf's span schema, not moderation-shaped.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3792350cd1ffa7035fbac8469ef1fc29b80246d6",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/privacy-filter-gufo-extension"
+    },
     "qwen38_flash_next_exl3": {
       "base_model": "Qwen3.8 Flash-Next",
       "description": "Qwen3.8 Flash-Next EXL3 4.05, 3.05 and 2.05 bpw checkpoints on Strix Halo with MTP speculative decoding",
@@ -1015,6 +1276,34 @@
       "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
       "variant_of": "qwen38_flash_next"
     },
+    "qwen38_jlens": {
+      "base_model": "Qwen3.8 27B",
+      "description": "Jacobian-lens readout for Qwen3.8-27B on Strix Halo (gfx1151): per-layer next-token predictions from the published eyes-ml lens, served as a decision provider on Gufo's own Qwen runner",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/qwen38-jlens-gufo-extension",
+      "image_input": false,
+      "license": "Apache-2.0 AND MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "UD-Q8_K_XL",
+        "UD-Q4_K_XL"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:1c9fce52f0c8e4935366591e3ae227822d918b15de656ce4d486cadc51609b2a",
+          "notes": "First release. One provider (qwen38-jlens, capability decision, key gguf:qwen27, depends on the in-tree qwen extension) and one model id (qwen3.8-27b-jlens) reading the unsloth UD-Q8_K_XL (default) or UD-Q4_K_XL GGUF and the eyes-ml Qwen3.8-27B jacobian lens; GPU (HIP) only. HOST DEPENDENCY: the per-layer lens needs hidden-state layer selection in Gufo (TextHiddenStateRequest::layers, gufo-org/gufo#2001). On stock Gufo 0.41.0 the extension installs and serves the anchor layer (63) only and rejects source layers with an error naming that pull request. Measured on gfx1151 against a bf16 reference (8 prompts, 193 positions): served Q8 top-1 0.979 over layers 16 to 62, anchor 0.984; docs/QUALITY.md says what was and was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c2eefe0241db72c4e7b5a5e0cebd497a04b8a125",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/qwen38-jlens-gufo-extension"
+    },
     "qwen3_embedding": {
       "base_model": "Qwen3-Embedding 0.6B",
       "description": "Qwen3-Embedding-0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
@@ -1041,6 +1330,184 @@
         }
       ],
       "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension"
+    },
+    "qwen3_embedding_4b": {
+      "base_model": "Qwen3-Embedding 4B",
+      "description": "Qwen3-Embedding-4B text embeddings from the official Q8_0 GGUF on AMD gfx1151, last-token pooling with L2 normalisation",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/qwen3-embedding-4b-gufo-extension",
+      "image_input": false,
+      "license": "MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:6b878fd45af7e35b2e215005dda4f08a4d85f5b6eceac0a4a039b60191a7c5b0",
+          "notes": "New extension for Qwen3-Embedding-4B, a sibling of qwen3_embedding_8b with the same engine and the model shape passed at run time: no shared provider, key or model id with qwen3_embedding_8b or qwen3_embedding. One HIP provider (qwen3-embedding-4b, capability embeddings, key gguf:qwen3_embedding_4b) reading the official Qwen/Qwen3-Embedding-4B-GGUF Q8_0 file pinned in models.lock.json. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76): kernel tests pass at the 4B and 8B widths; vectors against a llama.cpp b9925 reference on 128 texts give min cosine 0.999263, mean 0.999728 (gate 0.999 / 0.9995), also over gufo serve embedding; against the original checkpoint in FP32, min 0.999570, mean 0.999813. 7.14 GB of GPU-visible memory when loaded. docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "42cb3e7fdd8c0e33eaa9a761311ba0ba15680eb5",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/qwen3-embedding-4b-gufo-extension"
+    },
+    "qwen3_embedding_8b": {
+      "base_model": "Qwen3-Embedding 8B",
+      "description": "Qwen3-Embedding-8B text embeddings from the official Q8_0 GGUF on AMD Strix Halo (gfx1151), last-token pooling with L2 normalisation",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension",
+      "image_input": false,
+      "license": "MIT",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:e4e7d0a88a05d6e3eda335a572b8904d20e50df992b9976eaf5be766d6ee7b2d",
+          "notes": "New extension for Qwen3-Embedding-8B, separate from qwen3_embedding (Qwen3-Embedding-0.6B): no shared provider, key or model id. One HIP provider (qwen3-embedding-8b, capability embeddings, key gguf:qwen3) reading the official Qwen/Qwen3-Embedding-8B-GGUF Q8_0 file pinned in models.lock.json. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76): kernel tests pass; vectors against a llama.cpp b9925 reference on 128 texts give min cosine 0.999063, mean 0.999743 (gate 0.999 / 0.9995), also over gufo serve embedding. The stricter 0.999508 target is not reached in the default exact mode (2 of 128 texts below it). docs/QUALITY.md says what was and was not run.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "0b2f6e0ebf736f0f9dabe04ea7e6133a8fefc9f0",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension"
+    },
+    "qwen3_guard": {
+      "base_model": "Qwen3Guard 0.6B, 4B, 8B",
+      "description": "Qwen3Guard safety classifiers as decision providers: Gen 0.6B, 4B and 8B on the GPU (HIP, gfx1151), Stream 0.6B on the XDNA NPU and Stream 4B and 8B on the GPU, with prompt and response moderation, categories and refusal, OpenAI moderation-shaped results and token-by-token moderation of streamed replies; plus Qwen3-4B-SafeRL as a bounded greedy completion on the GPU",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "Q8_0 x2 (NPU)"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:6e8ce47efe63d853ed510ed0c6d63c1e5a1f5fc8bb7634d70d181133cf7df9d1",
+          "notes": "Adds Qwen3Guard-Gen-4B and -8B, Qwen3Guard-Stream-4B and -8B and Qwen3-4B-SafeRL on the GPU (HIP, gfx1151), from the official BF16 safetensors at pinned revisions (sharded checkpoints read as published): qwen3guard-gen-4b and qwen3guard-gen-8b through the existing qwen3guard-gen provider; new provider qwen3guard-stream-gpu (qwen3guard-stream-4b, qwen3guard-stream-8b), whose 36-layer trunk runs on the GPU while the two small head stacks run on the host from the GPU's hidden rows; new provider qwen3-saferl (qwen3-4b-saferl), a bounded greedy completion through the decision endpoint, not a chat endpoint. A new generic-GEMM GPU engine serves the 4B and 8B shapes; it keeps no K/V on the device, so Gen category answers, streamed pushes and SafeRL tokens re-run the sequence. No CPU provider ships. Qualified on a Strix Halo GPU against Gufo 0.41.0 (API 0.3.76), Linux 7.4-rc6, on the reference subsets (48 Gen conversations, 20 Stream conversations, 12 SafeRL prompts): Gen-4B and SafeRL pass their gates unchanged; Gen-8B's label-score gate (1e-3) and the Stream probability gate (2e-3) pass only under the device gates of the 0.6B releases (Gen-8B 2.4e-3 on 1 of 48 with margins within 0.039; Stream-4B 0.0088 and Stream-8B 0.0169 of 0.02). 8B was never run on the CPU backend. Gen-0.6B (GPU) and Stream-0.6B (NPU) are unchanged from 0.2.0; docs/QUALITY.md and docs/STATUS.md say what was and was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9f2a0671cc98741b0cd9f514644d2cd183c121d2",
+          "version": "0.3.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:e29ea3482c4ca73c6adb0b1d145a796cfd4c5bb26a56d1187e4c6a300e10d8d4",
+          "notes": "Adds the qwen3guard-stream provider and model (qwen3guard-stream-0.6b) from the official Qwen/Qwen3Guard-Stream-0.6B weights at a pinned revision, served on the XDNA NPU only (BF16 weights converted at load into two Q8_0 planes; no CPU or GPU path is served). Gen on the GPU is unchanged from 0.1.0. Qualified on a Strix Halo NPU against Gufo 0.41.0 (API 0.3.76), Linux 7.4-rc6 with iommu=pt; docs/STATUS.md and docs/QUALITY.md say what was and was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ed3f3f5f204b4dce0ff0906ebf53115ae97865a0",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:8c5b2cc0ce848ec90bafe47ca30478927b239508e66c618971abbbfc68f81f56",
+          "notes": "First release. One provider (qwen3guard-gen, capability decision) and one model (qwen3guard-gen-0.6b) from the official Qwen/Qwen3Guard-Gen-0.6B weights at a pinned revision, run in BF16 on the GPU (HIP, gfx1151) through gufo decide and gufo serve decision. No CPU provider ships. Qualified on gfx1151 against Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "56f1b407c4f21174f4ad44fdfefbb4bf25eb88bb",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension"
+    },
+    "qwen3_reranker_8b": {
+      "base_model": "Qwen3-Reranker 8B",
+      "description": "Qwen3-Reranker-8B text reranking from the official BF16 safetensors on AMD Ryzen AI Max (gfx1151), served through gufo serve rerank as BF16 (default) or, opt-in, with the trunk linears quantized to Q8_0 at load",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:3914c366439e5cd382d4b69623c16654ee72519eb234cf61d0b7ac2aaa9443e6",
+          "notes": "Adds a Q8_0 form under --qwen3-reranker-8b-weights q8_0|bf16 (model id qwen3-reranker-8b-q8); the BF16 engine and id of 0.1.0 are unchanged and stay the default. Q8_0 is made at load from the official BF16 safetensors (no third-party file): the seven linears of every layer are quantized; the embedding table, norms and yes/no head rows keep their precision. Measured on gfx1151 with Gufo v0.41.0: Q8_0 misses the filed gate G1 (abs(dmargin) mean 0.0495, max 0.1701 against 0.030 and 0.15) and passes the pre-declared relaxation G1r, G2q (0.0017) and G4 on /v1/rerank and /v2/rerank (0.0186); top-1 6 of 6, tau 0.9897. The miss is the weight rounding: the engine is within 0.0047 of the FP32 official code on the same Q8_0-rounded weights. Hence opt-in. Q8_0 against BF16 in the same job: weights 8.03 against 14.26 GiB, peak GTT 11.9 against 16.9 GB, load 3.5 against 2.3 s from page cache, 2.7 to 3.6 times slower (836 against 2,240 tok/s on 8 short pairs). Not run: serving by model id, versions other than 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "2a1bd07507819a1a76dc84467fc971243502891f",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:f9a0b76b13bc9a93027251c450a1c8202a7a10a947182e2cd0766674d07799a3",
+          "notes": "Qwen3-Reranker-8B as its own extension, separate from qwen3_reranker (0.6B): no shared provider, key or model id; the engine is the in-tree 0.6B engine generalised to the 8B shape. Measured on gfx1151 with Gufo v0.41.0: G1 passes on 81 reference pairs (39,892 tokens) against the FP32 transformers reference, abs(dmargin) max 0.0402, mean 0.0109, Kendall tau 1.0 on the 40-document query; packing, shared prefix and last-layer trim are bit-exact (G2); gufo serve rerank answers /v1/rerank and /v2/rerank within 0.0021 of sigmoid(reference margin). Device memory 15.5 to 16.6 GB (GTT peak 16.9 GB); 8 pairs of about 300 tokens in about 1.5 s, 40 documents (19,532 tokens) in about 9 s, measured under CPU load. Not run: serving by model id, versions other than 0.41.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "35fbcf38664b924b0e1879d247d2a7a21281f396",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension"
+    },
+    "qwen3_vl_retrieval": {
+      "base_model": "Qwen3-VL-8B",
+      "description": "Qwen3-VL-Embedding-8B and Qwen3-VL-Reranker-8B on AMD Ryzen AI Max APUs (gfx1151) from the official BF16 safetensors, with the text-trunk linears optionally quantized to Q8_0 at load: text and image embeddings (last-token hidden state, L2 normalised, 4096 wide) and yes/no relevance scores",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension",
+      "image_input": true,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:e6f91e325e2971c9d9e276e80510e9b7f2038b6291dad7554020ecf7f3ab00e7",
+          "notes": "Adds --qwen3-vl-weights q8_0|bf16 for both providers: the 252 text-trunk linears (q/k/v/o/gate/up/down of the 36 layers) are quantized to Q8_0 at load from the same official BF16 safetensors (no third-party file); the vision tower (FP32 residual stream), embedding table, norms and heads stay BF16. Q8_0 answers as qwen3-vl-embedding-8b-q8 / qwen3-vl-reranker-8b-q8; the 0.1.0 ids and BF16 behaviour stay. Measured on gfx1151 against the FP32 references: embedding Q8_0 cosine min 0.998066, mean 0.999073 (BF16 0.998624, 0.999560): the filed mean gate (0.9995) fails and the pre-declared relaxed gate passes, so Q8_0 is opt-in and the embedding default stays BF16. Reranker Q8_0 max score difference 0.019824 (limit 0.02; BF16 0.011601), order kept: Q8_0 is the reranker default. 9.78 GB resident instead of 16.29 GB, peak GTT 10.6 to 10.9 GiB instead of 15.7 to 16.1 GiB; slower: 0.63x (embedding set) and 0.72x (reranker set) the BF16 tokens/s, load about 1 s longer. Not run: engine_smoke device test, inputs over 1905 tokens or several images under Q8_0, cold Q8_0 loads from a network mount.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d0c686817e937277e80bfbd022b2c8217e8de77a",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.76",
+          "digest": "sha256:d6d49074c6b14f249219835351400916f275a442c3ae3b76fa6c0de9a47bc5a3",
+          "notes": "Qwen3-VL-Embedding-8B and Qwen3-VL-Reranker-8B as two providers (embeddings, rerank) of one extension, official BF16 safetensors, GPU only (gfx1151, HIP, Gufo v0.41.0); no CPU provider. Measured against FP32 references from the official model code: embedding, 24 cases, cosine min 0.998624, mean 0.999560 (text min 0.999786); the minimum for inputs with images is relaxed from 0.999 to 0.998 (official BF16 on CPU scores min 0.996975 against the same reference), see docs/QUALITY.md. Reranker, 16 pairs, max score difference 0.0116, order kept. Both serve through gufo serve (embedding, rerank), about 15.2 GiB resident each. Not run: engine_smoke device test, inputs over 1905 tokens, several images per input, images above 1000x667, speed without concurrent CPU load.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "b41430abf693d182e613e6434df320d157b07e88",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension"
     },
     "qwen4moe_flavors": {
       "base_model": "Qwen4-35B-A3B",
@@ -1254,7 +1721,9 @@
     "vibevoice_asr": {
       "base_model": "VibeVoice-ASR",
       "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
-      "drafting": [],
+      "drafting": [
+        "dflash2"
+      ],
       "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
       "image_input": false,
       "license": "MIT AND Apache-2.0",
@@ -1266,14 +1735,14 @@
       ],
       "releases": [
         {
-          "api_version": ">= 0.3.97",
-          "digest": "sha256:967f70a330839ed023d256703bbacf8d79c1c013cd46a8cd6e8efe1b9bfc8971",
-          "notes": "Needs gufo-org/gufo#1869 and gufo-org/gufo#1870, the provider input sample rate (extension API 0.3.97), not yet in a Gufo release. Built, installed as a module and CPU-tested on Linux x86-64 against that stack; not yet run on a GPU in this form. The same provider code, served in production on gfx1151 with the draft, scored 28.61% DER (18.30% at +/-250 ms) and 20.58% cpWER on AMI ES2004a and 31.40% / 21.24% and 25.59% on held-out IS1009a, and equalled the draft-free qualification field for field. Segment timestamps only; English-only measurements; HIP only. 0.1.1 follows the gufo-org/gufo#1869 review: the provider sets its own default token budget and opts in to raw_model_text. The API floor is provisional until the host PRs merge; built with HIP and module-load tested against the PR heads, not re-run on the GPU in this form.",
+          "api_version": ">= 0.3.110",
+          "digest": "sha256:0f89bdc7b2e49b9a8a5ed93a873d23f04071df497b36e8103588275eb9be95bd",
+          "notes": "First registry release. Needs a Gufo built from main at e7b6c36e or later (extension API 0.3.110, with gufo-org/gufo#1869 and #1870): no tagged release carries it yet, so 0.42.0 (0.3.92) does not build this. Needs a HIP build and AOTriton 0.14.50 with gfx115x images. Built, CPU-tested and measured on gfx1151 with Gufo e7b6c36e, context 73728 and the DFlash2 draft: 28.61% DER (18.30% at +/-250 ms) and 20.58% cpWER on AMI ES2004a (1,049 s of audio in 446 s), 31.40% / 21.24% and 25.59% on held-out IS1009a. Plain and drafted token IDs are identical. The draft is the extension's own --vibevoice-draft option. A request without max_tokens gets half of --context, at most 32768 tokens. At most one hour of audio per request; utterance times only; events and some unintelligible speech have no speaker; measured on two English meetings. The tokenizer uses Gufo's experimental Qwen family header.",
           "platforms": [
             "linux"
           ],
-          "revision": "28127085506cf1e8fc67f54f7c6e6afef520fd0f",
-          "version": "0.1.1"
+          "revision": "d4c86e3c0c9773f72d202eb168bf90c6c7f9e271",
+          "version": "0.1.2"
         }
       ],
       "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension"

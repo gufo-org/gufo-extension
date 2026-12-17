@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "minimax_m31",
+  "description": "MiniMax-M3.1-Flash on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images and tool calls",
+  "homepage": "https://github.com/felladrin/minimax-m31-gufo-extension",
+  "license": "MIT AND LicenseRef-MiniMax-Community-License",
+  "maintainers": [
+    "@felladrin"
+  ],
+  "source": "https://github.com/felladrin/minimax-m31-gufo-extension",
+  "base_model": "MiniMax-M3.1-Flash",
+  "quantization": [
+    "UD-IQ2_XXS",
+    "UD-IQ3_S"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "cb5ec22d5bc72157d3a57d5a3750ef24fac8992e",
+      "digest": "sha256:e55f5e91abf08d077cdcb76d98df5ad2479267944ff94205d93b5d810493414e",
+      "api_version": ">= 0.3.97",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "MiniMax's own tool-call syntax, registered as a Gufo dialect (PR #2), on top of the 0.1.1 review follow-ups (PR #1): pinned model sources and models.lock.json, the vendored ggml's settings kept out of the CMake cache, the diagnostics variables compiled out of the module, and no gdb fork on a ggml assert. Needs a Gufo built from main after gufo-org/gufo#2016 (extension API 0.3.97): no release carries it, so 0.41.0 (0.3.76) and 0.42.0 (0.3.92) do not build this. Built and CPU-checked against the edge image (API 0.3.102)."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "29b1e4468526307fe0d3abfa730aa72f674104e1",
+      "digest": "sha256:f7635710439c5a881ac9b864903862376ecdef2a365b80dbab45fef9d876355f",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First registry release. Built and validated on Gufo 0.41.0 (extension API 0.3.76). It also builds on Gufo 0.42.0 (API 0.3.92) and passes its CPU checks there, but prefill measured 2.5 % slower, so I serve it on 0.41.0."
+    }
+  ]
+}
