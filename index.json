@@ -1398,7 +1398,7 @@
       "source": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension"
     },
     "qwen3_guard": {
-      "base_model": "Qwen3Guard 0.6B, 4B, 8B",
+      "base_model": "Qwen3Guard 0.6B, 4B, 8B, Qwen3-4B-SafeRL",
       "description": "Qwen3Guard safety classifiers as decision providers: Gen 0.6B, 4B and 8B on the GPU (HIP, gfx1151), Stream 0.6B on the XDNA NPU and Stream 4B and 8B on the GPU, with prompt and response moderation, categories and refusal, OpenAI moderation-shaped results and token-by-token moderation of streamed replies; plus Qwen3-4B-SafeRL as a bounded greedy completion on the GPU",
       "drafting": [],
       "homepage": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
@@ -1412,6 +1412,16 @@
         "Q8_0 x2 (NPU)"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:81cbfeea7603b01ae59cd890b3bc0eeba9df916dedc980a046d8b12997fcac48",
+          "notes": "Use explicit weight locations and document SafeRL as a bounded greedy decision provider. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.3.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "de9c3178b7b1e4783f290c8c50e7c1e76a964246",
+          "version": "0.3.1"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:6e8ce47efe63d853ed510ed0c6d63c1e5a1f5fc8bb7634d70d181133cf7df9d1",
