@@ -16,6 +16,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.1",
+      "revision": "d2fdd27da79696b30298cd7abaec1a5c557a8744",
+      "digest": "sha256:3ade816827826d258feaa4cd1995db3519846edb8436206580e4272d4e03c0ed",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Use the dedicated gguf:qwen3_embedding_8b key and declare the HIP runtime dependency. Served model IDs are unchanged. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0."
+    },
+    {
       "version": "0.2.0",
       "revision": "0b2f6e0ebf736f0f9dabe04ea7e6133a8fefc9f0",
       "digest": "sha256:e4e7d0a88a05d6e3eda335a572b8904d20e50df992b9976eaf5be766d6ee7b2d",
