@@ -4,19 +4,37 @@
   "description": "IBM Granite Docling V2 2B with trained MTP and Granite Vision 5.0 4B, original BF16 image inference on Strix Halo",
   "homepage": "https://github.com/mecattaf/granite-gufo-extension",
   "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
-  "maintainers": ["@mecattaf"],
+  "maintainers": [
+    "@mecattaf"
+  ],
   "source": "https://github.com/mecattaf/granite-gufo-extension",
   "base_model": "IBM Granite",
-  "quantization": ["BF16"],
-  "drafting": ["mtp"],
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [
+    "mtp"
+  ],
   "image_input": true,
   "releases": [
+    {
+      "version": "0.1.3",
+      "revision": "7301228201857e95d6fbd4ddcd5b353c8bf3912b",
+      "digest": "sha256:47cacda01be1b6708fae0c35c92da881af937e573c351f02904f0bedb1ce1d36",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Update SDK and flake integration, declare ROCm dependencies and document academic OCR tests and a process-local HIPRTC workaround for the separate Python layout pipeline. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2."
+    },
     {
       "version": "0.1.2",
       "revision": "bbb2157d8d72182dd72f59cc7f75ba39571609a0",
       "digest": "sha256:38b489385fed2c7f69ecbde9c53f2eb12539b08d0cbfd65f82175d6769499a56",
       "api_version": ">= 0.3.65",
-      "platforms": ["linux"],
+      "platforms": [
+        "linux"
+      ],
       "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. Uses Gufo's versioned image header and gufo_ext_core instead of the Qwen family, declares the Rust toolchain as pkg-config module granite-rust-toolchain, and checks the native packages and prepared crates at configure. MIOpen is built as in 0.1.0; the README documents the files MIOpen and ROCm comgr keep under $HOME and the variables that move them. Tested with Gufo 0.40.0 on Linux x86-64/gfx1151: Docling AR/MTP and Vision outputs, 52 source-MIOpen stages and 63 HTTP checks match 0.1.0. Also builds on Gufo 0.41.0."
     },
     {
@@ -24,7 +42,9 @@
       "revision": "0d8dac8e03d4a5efb23e2cae04acdffad3bd7a41",
       "digest": "sha256:487c82d65e3e1bb9a0d2b555e17adae33dbfabd3365ea5badd25fbdadd595d42",
       "api_version": ">= 0.3.65",
-      "platforms": ["linux"],
+      "platforms": [
+        "linux"
+      ],
       "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. Uses Gufo's versioned image header and gufo_ext_core instead of the Qwen family, declares the Rust toolchain as pkg-config module granite-rust-toolchain, and checks the native packages and prepared crates at configure. MIOpen is built without user databases (with a small compile patch), so it writes no Find database or kernel cache under $HOME; the first Vision request per process takes about 3 s longer than with 0.1.0's warm database. Tested with Gufo 0.40.0 on Linux x86-64/gfx1151: Docling AR/MTP and Vision outputs, 52 source-MIOpen stages and 63 HTTP checks match 0.1.0. Also builds on Gufo 0.41.0."
     },
     {
@@ -32,7 +52,9 @@
       "revision": "4b5233572ecf512d7f2e2c7c46d43c6c304bf12a",
       "digest": "sha256:95bf2dd5777a5869db1553cea057f0f6627def1c0991bdecf511f5cb2468d743",
       "api_version": ">= 0.3.65",
-      "platforms": ["linux"],
+      "platforms": [
+        "linux"
+      ],
       "notes": "Original BF16 Docling V2 2B and Vision 5.0 4B; tested with Gufo 0.40.0 on Linux x86-64/gfx1151. Docling's trained MTP reduces selected p5 latency from 50.13 s to 28.57 s versus retained Transformers B1, with distinct pipeline timers; batched AR is better for bulk. On the selected Vision p3 table, BF16 has 1 partial keyed-position discrepancy versus 76 for Q4/F16 C1 Loom outputs; Loom remains faster. See the pinned benchmark and quality notes for precision, memory, source-accuracy counterexamples and monitoring limits."
     }
   ]
