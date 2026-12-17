@@ -23,7 +23,7 @@
       "platforms": [
         "linux"
       ],
-      "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.110 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo e7b6c36e. GPU results in docs/QUALITY.md are from 0.1.0 on Gufo 0.41.0. Its maximum probability difference of 0.125 exceeded the 0.05 target. GPU parity on 0.1.1 remains unverified."
+      "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.110 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo e7b6c36e. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.1 release asset for per-question measurements."
     }
   ]
 }
