@@ -1461,6 +1461,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:e5ac4f89510ea253718113fbab39d908de9b992b6b5548a29656aecfe0b990cc",
+          "notes": "Declare the HIP runtime dependency and document how to select Q8_0. The -q8 suffix identifies a served model, not a separate download. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9ccacf9659ad6e5070a47f2a5db89f8c95c8d6ee",
+          "version": "0.2.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:3914c366439e5cd382d4b69623c16654ee72519eb234cf61d0b7ac2aaa9443e6",
           "notes": "Adds a Q8_0 form under --qwen3-reranker-8b-weights q8_0|bf16 (model id qwen3-reranker-8b-q8); the BF16 engine and id of 0.1.0 are unchanged and stay the default. Q8_0 is made at load from the official BF16 safetensors (no third-party file): the seven linears of every layer are quantized; the embedding table, norms and yes/no head rows keep their precision. Measured on gfx1151 with Gufo v0.41.0: Q8_0 misses the filed gate G1 (abs(dmargin) mean 0.0495, max 0.1701 against 0.030 and 0.15) and passes the pre-declared relaxation G1r, G2q (0.0017) and G4 on /v1/rerank and /v2/rerank (0.0186); top-1 6 of 6, tau 0.9897. The miss is the weight rounding: the engine is within 0.0047 of the FP32 official code on the same Q8_0-rounded weights. Hence opt-in. Q8_0 against BF16 in the same job: weights 8.03 against 14.26 GiB, peak GTT 11.9 against 16.9 GB, load 3.5 against 2.3 s from page cache, 2.7 to 3.6 times slower (836 against 2,240 tok/s on 8 short pairs). Not run: serving by model id, versions other than 0.41.0.",
