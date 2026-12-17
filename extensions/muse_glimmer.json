@@ -20,6 +20,16 @@
   "image_input": true,
   "releases": [
     {
+      "version": "0.4.1",
+      "revision": "9f41c79d15168fabde67a6b1d28a1e636478e40d",
+      "digest": "sha256:63f02cf1219dda32e237c17ba0e8d97e442856deb556e40fd0c4427a1afe4637",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Keep the failed fast prefill experiment out of serving, make the local GGUF identifier path-only and update build and licensing details. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.4.0."
+    },
+    {
       "version": "0.4.0",
       "revision": "007733d975b7f0603f466fbc57b988f214645786",
       "digest": "sha256:4f66a56f230a926601f0332768ea8c2f8a764ac5ad0b47e6072bc3c00e010182",
