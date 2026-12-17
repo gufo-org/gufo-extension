@@ -9,16 +9,30 @@
   ],
   "source": "https://github.com/mecattaf/hy-memory-gufo-extension",
   "base_model": "Hy-Memory 30B-A3B",
-  "quantization": ["BF16"],
+  "quantization": [
+    "BF16"
+  ],
   "drafting": [],
   "image_input": false,
   "releases": [
+    {
+      "version": "0.1.3",
+      "revision": "889946fb0a2a29f09fe0d0fcdd532b7d46762c07",
+      "digest": "sha256:70fffa147c5fe5e2c23b9af975972df633a3dcb3c55dcb8044585c84bfd7710f",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Declare the ROCm and Rust build requirements and refresh the Gufo flake pin. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2."
+    },
     {
       "version": "0.1.2",
       "revision": "8f420caeadf1fde50fc90b9438e0e11a84f7713b",
       "digest": "sha256:efaea043c5ae0ee6e447d68da8fa36e7632762fdc315fc1a2711d0b7962538b2",
       "api_version": ">= 0.3.65",
-      "platforms": ["linux"],
+      "platforms": [
+        "linux"
+      ],
       "notes": "Review follow-ups to 0.1.1; model arithmetic unchanged. The tokenizer builds with Cargo --frozen after an explicit cargo fetch --locked step, and configure stops before compiling if the locked crates, cargo/rustc or the HIP/hipBLAS/hipBLASLt targets are missing. Drops the experimental hip_utils header. Qualified against Gufo 0.39.0 (API 0.3.65) with output identical to 0.1.1; also builds on Gufo 0.40.0 and builds and serves on 0.41.0. No NPU is required."
     },
     {
