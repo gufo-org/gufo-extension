@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "name": "mimo_v26",
+  "description": "MiMo-V2.6-Flash on Strix Halo: every routed expert in GPU memory, one-token MTP drafting, images and tool calls",
+  "homepage": "https://github.com/felladrin/mimo-v26-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@felladrin"
+  ],
+  "source": "https://github.com/felladrin/mimo-v26-gufo-extension",
+  "base_model": "MiMo-V2.6-Flash",
+  "quantization": [
+    "BPW2.5"
+  ],
+  "drafting": [
+    "mtp"
+  ],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.1.1",
+      "revision": "a2b41210c6a3bb8a02154c4a47a6aa80f6de2ae0",
+      "digest": "sha256:df4c669aad1ac4a4eac7f3993a6da1b05ea6b973d4a9b8a460629b90fa15d135",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Review follow-ups to 0.1.0; model arithmetic unchanged. The model sources are pinned and models.lock.json records every file, the vendored ggml's settings stay out of the CMake cache, the diagnostics variables are compiled out of the module, a ggml assert no longer forks gdb, and the --speculative error names --mtp-draft. Built and validated on Gufo 0.41.0 (extension API 0.3.76); it also builds and passes its CPU checks on Gufo 0.42.0 (API 0.3.92)."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "c9c0460671406fce3d838a7972547869e01dbf7f",
+      "digest": "sha256:a4c203142cab682359769aa0c96ccd22c6eafb47da625c1a66da409877843481",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First registry release. Built and validated on Gufo 0.41.0 (extension API 0.3.76). It also builds and passes its CPU checks on Gufo 0.42.0 (API 0.3.92), but prefill measured 2.1 % slower there, so I serve it on 0.41.0."
+    }
+  ]
+}

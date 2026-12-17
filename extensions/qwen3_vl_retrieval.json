@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "qwen3_vl_retrieval",
+  "description": "Qwen3-VL-Embedding-8B and Qwen3-VL-Reranker-8B on AMD Ryzen AI Max APUs (gfx1151) from the official BF16 safetensors, with the text-trunk linears optionally quantized to Q8_0 at load: text and image embeddings (last-token hidden state, L2 normalised, 4096 wide) and yes/no relevance scores",
+  "homepage": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension",
+  "base_model": "Qwen3-VL-8B",
+  "quantization": [
+    "BF16",
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "d0c686817e937277e80bfbd022b2c8217e8de77a",
+      "digest": "sha256:e6f91e325e2971c9d9e276e80510e9b7f2038b6291dad7554020ecf7f3ab00e7",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds --qwen3-vl-weights q8_0|bf16 for both providers: the 252 text-trunk linears (q/k/v/o/gate/up/down of the 36 layers) are quantized to Q8_0 at load from the same official BF16 safetensors (no third-party file); the vision tower (FP32 residual stream), embedding table, norms and heads stay BF16. Q8_0 answers as qwen3-vl-embedding-8b-q8 / qwen3-vl-reranker-8b-q8; the 0.1.0 ids and BF16 behaviour stay. Measured on gfx1151 against the FP32 references: embedding Q8_0 cosine min 0.998066, mean 0.999073 (BF16 0.998624, 0.999560): the filed mean gate (0.9995) fails and the pre-declared relaxed gate passes, so Q8_0 is opt-in and the embedding default stays BF16. Reranker Q8_0 max score difference 0.019824 (limit 0.02; BF16 0.011601), order kept: Q8_0 is the reranker default. 9.78 GB resident instead of 16.29 GB, peak GTT 10.6 to 10.9 GiB instead of 15.7 to 16.1 GiB; slower: 0.63x (embedding set) and 0.72x (reranker set) the BF16 tokens/s, load about 1 s longer. Not run: engine_smoke device test, inputs over 1905 tokens or several images under Q8_0, cold Q8_0 loads from a network mount."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "b41430abf693d182e613e6434df320d157b07e88",
+      "digest": "sha256:d6d49074c6b14f249219835351400916f275a442c3ae3b76fa6c0de9a47bc5a3",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Qwen3-VL-Embedding-8B and Qwen3-VL-Reranker-8B as two providers (embeddings, rerank) of one extension, official BF16 safetensors, GPU only (gfx1151, HIP, Gufo v0.41.0); no CPU provider. Measured against FP32 references from the official model code: embedding, 24 cases, cosine min 0.998624, mean 0.999560 (text min 0.999786); the minimum for inputs with images is relaxed from 0.999 to 0.998 (official BF16 on CPU scores min 0.996975 against the same reference), see docs/QUALITY.md. Reranker, 16 pairs, max score difference 0.0116, order kept. Both serve through gufo serve (embedding, rerank), about 15.2 GiB resident each. Not run: engine_smoke device test, inputs over 1905 tokens, several images per input, images above 1000x667, speed without concurrent CPU load."
+    }
+  ]
+}

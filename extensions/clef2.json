@@ -16,14 +16,14 @@
   "image_input": false,
   "releases": [
     {
-      "version": "0.1.0",
-      "revision": "08fa09cb54ae7773e562aa190ea5de4f77d4ea24",
-      "digest": "sha256:be74d0ab00911538de814dd635a3576b599990dcf9b533a7a88d401800442574",
-      "api_version": ">= 0.3.76",
+      "version": "0.1.1",
+      "revision": "91994ee65d7e0c7bde59322800636db2b70b4e16",
+      "digest": "sha256:e9ce9749eacc1ae84afb50c01948117f0db19483a9998446a3584cb973dbf31c",
+      "api_version": ">= 0.3.110, < 0.3.111",
       "platforms": [
         "linux"
       ],
-      "notes": "First release. One provider (clef2, capability decision, HIP only) and one model (clef-2) from the official Cloudflare/clef-2 files at a pinned revision, on Gufo's shared Qwen4 engine: routed experts quantized to Q8_0 and dense projections to F16 at load, the joint schema head native in float32. Text only; one decode pass per input token (27 ms per token measured). Tested on Linux gfx1151 with Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured."
+      "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.110 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo e7b6c36e. GPU results in docs/QUALITY.md are from 0.1.0 on Gufo 0.41.0. Its maximum probability difference of 0.125 exceeded the 0.05 target. GPU parity on 0.1.1 remains unverified."
     }
   ]
 }

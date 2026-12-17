@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "privacy_filter",
+  "description": "OpenAI Privacy Filter (openai/privacy-filter): PII and secret span detection and redaction as a decision provider, served on the AMD XDNA NPU through Gufo's NPU programs; reproduces the reference runtime's spans",
+  "homepage": "https://github.com/mecattaf/privacy-filter-gufo-extension",
+  "license": "Apache-2.0 AND MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/privacy-filter-gufo-extension",
+  "base_model": "OpenAI Privacy Filter",
+  "quantization": [
+    "BF16",
+    "BFP16 (NPU)"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "1ea2437492b12974413c81f253690cdaf6a86c92",
+      "digest": "sha256:773ccd7c86d997f4a3388873022adcbd62134e19c2ccbb3c299edebcad088d96",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Same model, provider, format and NPU requirement as 0.1.0 (decision provider privacy-filter for openai/privacy-filter@7ffa9a04, bfp16 on the AMD XDNA NPU through Gufo's experimental BfpGemm program, attention, router and SwiGLU on 8 host threads; it refuses to start without an XDNA device), with packed expert matrices: 12 or 24 experts per NPU matrix, one BfpGemm instance instead of two, a reused host workspace, and each layer's expert tables released after its upload. Measured on a Strix Halo NPU (Linux 7.4.0-rc6, amdxdna, firmware 1.1.2.65, Gufo 0.41.0): 0.1.0 and 0.2.0 interleaved in one job on a quiet host: 300-token windows 203.5 to 118.5 ms, 512 tokens 240.5 to 158.0 ms, 4,096 tokens 1,447.5 to 917.5 ms (4,464 tokens/s), 128 tokens 93.5 to 97.5 ms; served 300-token requests p50 125 ms, p95 129 ms; 3.08 GiB resident while serving, 3.48 GiB peak (0.1.0: 8.30 GiB); host CPU 1.2 to 1.5 CPU-seconds per 1,000 tokens. Frozen evaluation (545 rows): number-format gate passes as in 0.1.0 (recall 0.20 and 0.29 point below FP32, no fixture span changed), spans equal to the 0.1.0 device run in 545 of 545 rows; the packed and unpacked layouts give bit-equal logits on the device. Service check: 24 concurrent answers equal to sequential ones, a 131,072-character request answered. Beside a second NPU extension (Qwen3Guard-Stream) both serve; the NPU is time-shared while both are busy, an idle neighbour costs nothing. q8 and q8x2 measured slower than bfp16 and not served. Not run: GPU and NPU work at once, a long soak. A redaction aid, not an anonymisation guarantee; output is opf's span schema, not moderation-shaped."
+    },
+    {
+      "version": "0.1.0",
+      "revision": "3792350cd1ffa7035fbac8469ef1fc29b80246d6",
+      "digest": "sha256:ea0df577d9d08929ea4d80462e68b0db3a19667a715a3a8d47dc3d37dbf6dd9e",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Decision provider privacy-filter for openai/privacy-filter@7ffa9a04 (original BF16 safetensors), served on the AMD XDNA NPU only (Gufo's experimental BfpGemm program, hence api_version >= 0.3.76): projections and expert products in bfp16 on the NPU, attention, router and SwiGLU on 8 host threads; it refuses to start without an XDNA device. Measured on a Strix Halo NPU (Linux 7.4.0-rc6, amdxdna, firmware 1.1.2.65, Gufo 0.41.0): frozen evaluation against the FP32 reference on 545 rows (300,425 tokens): no fixture span changed, span recall 0.20 point lower on PII-Masking-300k and 0.29 lower on SPY (gate: at most 0.5), 98.97% of spans equal to FP32, spans equal to the CPU emulation of bfp16 in 542 of 545 rows; serve smoke and decide through the installed module; about 2,100 tokens/s on 4,096-token windows (8-thread CPU in the same job: 1,477 to 1,688) on a busy host; about 8 GiB resident when serving. The CPU FP32 backend (tests and tools only) matches opf FP32 on 4,462 of 4,462 spans. Not run: a second concurrent NPU user, a long soak, a quiet host. Q8 formats are not served: Gufo 0.41.0's Q8Gemm instruction cache exhausted NPU buffer space on the device. A redaction aid, not an anonymisation guarantee (the card reports secret span F1 0.617 on CredData); output is opf's span schema, not moderation-shaped."
+    }
+  ]
+}
