@@ -15,6 +15,7 @@ from typing import Any, Iterable
 
 SCHEMA = "gufo-benchmarks/1"
 METRICS_SCHEMA = "gufo-benchmark-metrics/1"
+EVIDENCE_SCHEMA = "gufo-benchmark-evidence/1"
 STATUSES = ("measured", "todo", "unsupported", "inconclusive")
 ROLES = ("subject", "reference")
 BETTER = ("higher", "lower")
@@ -80,6 +81,151 @@ def dump(path: Path, document: dict[str, Any]) -> None:
     temporary = path.with_name(f".{path.name}.tmp")
     temporary.write_text(dumps(document), encoding="utf-8")
     temporary.replace(path)
+
+
+# ----- evidence side files ----------------------------------------------------------
+#
+# Raw per-sample `evidence` of a run and of its results lives beside the
+# results file, one file per run: artifacts/evidence/<run-id>.json
+# (`gufo-benchmark-evidence/1`). Two pull requests measuring one model add
+# different files, and benchmarks.json keeps only the small fields. `read`
+# returns the document with the evidence back in place, `write` splits it out.
+
+
+def evidence_dir(path: Path) -> Path:
+    """The evidence directory of the results file `path`."""
+    return path.parent / "artifacts" / "evidence"
+
+
+def split_evidence(document: dict[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """(the document without `evidence`, side files by run id).
+
+    A side file holds the run's own evidence and, keyed by suite and params,
+    the evidence of each result naming the run. Raises ValueError for evidence
+    on a result without a run: it has no file to go to.
+    """
+    document = json.loads(json.dumps(document))
+    sides: dict[str, dict[str, Any]] = {}
+
+    def side(run_id: str) -> dict[str, Any]:
+        return sides.setdefault(run_id, {"schema": EVIDENCE_SCHEMA, "run": run_id})
+
+    for run_id, run in document.get("runs", {}).items():
+        if "evidence" in run:
+            side(run_id)["evidence"] = run.pop("evidence")
+    for suite in document.get("suites", []):
+        for result in suite.get("results", []):
+            if "evidence" not in result:
+                continue
+            if not isinstance(result.get("run"), str):
+                raise ValueError(f"suites[{suite.get('id')}]: a result without a run cannot carry evidence "
+                                 f"(params {result.get('params')})")
+            side(result["run"]).setdefault("results", []).append(
+                {"suite": suite.get("id"), "params": result.get("params"), "evidence": result.pop("evidence")})
+    return document, sides
+
+
+def load_evidence(path: Path) -> dict[str, Any]:
+    """The side files of the results file `path`, by file stem (the run id they claim)."""
+    directory = evidence_dir(path)
+    if not directory.is_dir():
+        return {}
+    return {item.stem: load(item) for item in sorted(directory.glob("*.json"))}
+
+
+def validate_evidence(document: dict[str, Any], sides: dict[str, Any]) -> list[str]:
+    """Problems of evidence side files against the evidence-free `document`."""
+    problems: list[str] = []
+    runs = document.get("runs") if isinstance(document.get("runs"), dict) else {}
+    suites = {s.get("id"): s for s in document.get("suites") or [] if isinstance(s, dict)}
+    for stem, side in sides.items():
+        where = f"artifacts/evidence/{stem}.json"
+        if not isinstance(side, dict) or side.get("schema") != EVIDENCE_SCHEMA:
+            problems.append(f"{where}: schema must be {EVIDENCE_SCHEMA!r}")
+            continue
+        _check_finite(side, where, problems)
+        if side.get("run") != stem:
+            problems.append(f"{where}: run {side.get('run')!r} must equal the file name {stem!r}")
+        if stem not in runs:
+            problems.append(f"{where}: run {stem!r} is not in benchmarks.json")
+            continue
+        unknown = set(side) - {"schema", "run", "evidence", "results"}
+        if unknown:
+            problems.append(f"{where}: unknown fields {sorted(unknown)}")
+        if "evidence" in side and not isinstance(side["evidence"], dict):
+            problems.append(f"{where}.evidence: must be an object")
+        entries = side.get("results", [])
+        if not isinstance(entries, list):
+            problems.append(f"{where}.results: must be a list")
+            continue
+        seen: set[str] = set()
+        for index, entry in enumerate(entries):
+            at = f"{where}.results[{index}]"
+            if not isinstance(entry, dict) or set(entry) != {"suite", "params", "evidence"} \
+                    or not isinstance(entry["evidence"], dict):
+                problems.append(f"{at}: needs exactly suite, params and an evidence object")
+                continue
+            key = json.dumps([entry["suite"], entry["params"]], sort_keys=True, default=str)
+            if key in seen:
+                problems.append(f"{at}: duplicate suite and params")
+            seen.add(key)
+            suite = suites.get(entry["suite"]) if isinstance(entry["suite"], str) else None
+            if not any(isinstance(r, dict) and r.get("run") == stem and r.get("params") == entry["params"]
+                       for r in (suite or {}).get("results") or []):
+                problems.append(f"{at}: no result of {entry['suite']!r} with params {entry['params']} "
+                                f"names run {stem!r}")
+    return problems
+
+
+def inline_evidence(document: dict[str, Any]) -> list[str]:
+    """`evidence` kept inside a results file, which in-tree files move to side files."""
+    where = [f"runs.{key}" for key, run in (document.get("runs") or {}).items()
+             if isinstance(run, dict) and "evidence" in run]
+    where += [f"suites[{suite.get('id')}].results[{index}]" for suite in document.get("suites") or []
+              if isinstance(suite, dict) and isinstance(suite.get("results"), list)
+              for index, result in enumerate(suite["results"]) if isinstance(result, dict) and "evidence" in result]
+    return [f"{w}.evidence: move it to artifacts/evidence/<run>.json (`model-bench` writes it there)"
+            for w in where]
+
+
+def merge_evidence(document: dict[str, Any], sides: dict[str, Any]) -> dict[str, Any]:
+    """The document with each side file's evidence back on its run and results."""
+    problems = validate_evidence(document, sides)
+    if problems:
+        raise ValidationError(problems)
+    document = json.loads(json.dumps(document))
+    results = {}
+    for suite in document.get("suites", []):
+        for result in suite.get("results", []):
+            if "run" in result:
+                results[json.dumps([result["run"], suite["id"], result["params"]], sort_keys=True)] = result
+    for run_id, side in sides.items():
+        if "evidence" in side:
+            document["runs"][run_id]["evidence"] = side["evidence"]
+        for entry in side.get("results", []):
+            key = json.dumps([run_id, entry["suite"], entry["params"]], sort_keys=True)
+            results[key]["evidence"] = entry["evidence"]
+    return document
+
+
+def read(path: Path) -> dict[str, Any]:
+    """A results file with the evidence of its side files in place (what `write` split out)."""
+    return merge_evidence(load(path), load_evidence(path))
+
+
+def write(path: Path, document: dict[str, Any]) -> None:
+    """Write the results file and one evidence file per run; drop the files of runs it no longer has."""
+    stripped, sides = split_evidence(document)
+    directory = evidence_dir(path)
+    for run_id, side in sides.items():
+        target = directory / f"{run_id}.json"
+        if not target.exists() or target.read_text(encoding="utf-8") != dumps(side):
+            dump(target, side)
+    if directory.is_dir():
+        for stale in directory.glob("*.json"):
+            if stale.stem not in sides:
+                stale.unlink()
+    dump(path, stripped)
 
 
 class PatchIdError(RuntimeError):
@@ -166,6 +312,97 @@ def public_command(command: list[str]) -> list[str]:
         else:
             public.append(Path(part).name if "/" in part else part)
     return public
+
+
+# ----- platforms ---------------------------------------------------------------
+#
+# A platform is a hardware product line (APU family) whose numbers are compared
+# only with each other: a Gorgon Halo is a gfx1151 like a Strix Halo, but faster.
+# Every in-tree host names its `platform`; model-bench and `record` derive it
+# from the host fingerprint with these rules (the first match wins). New
+# hardware fails until a rule names it.
+
+DEFAULT_PLATFORM = "Strix Halo"
+PLATFORM_RULES: tuple[tuple[str, str, str], ...] = (
+    ("cpuModel", r"\bRyzen AI Max\+? (?:PRO )?3\d\d\b", "Strix Halo"),
+    ("cpuModel", r"\bRyzen AI Max\+? (?:PRO )?4\d\d\b", "Gorgon Halo"),
+    ("cpuModel", r"\bRyzen AI 9 (?:HX )?3[67]\d\b", "Strix Point"),
+    ("gpuName", r"\bRadeon 80[56]0S\b", "Strix Halo"),
+    ("gpuName", r"\bRadeon 8065S\b", "Gorgon Halo"),
+    ("gpuName", r"\bRadeon 8[89]0M\b", "Strix Point"),
+    ("gpuArchitecture", r"^gfx1150$", "Strix Point"),
+)
+PLATFORMS = tuple(dict.fromkeys(platform for _, _, platform in PLATFORM_RULES))
+
+
+class PlatformError(ValueError):
+    """A host fingerprint no PLATFORM_RULES entry recognizes."""
+
+
+def platform_for(host: dict[str, Any]) -> str:
+    """The platform of a host fingerprint (`canonical`); raises PlatformError for unknown hardware."""
+    for field, pattern, platform in PLATFORM_RULES:
+        value = host.get(field) if isinstance(host, dict) else None
+        if isinstance(value, str) and re.search(pattern, value, re.IGNORECASE):
+            return platform
+    described = ", ".join(f"{f} {host.get(f)!r}" for f in ("cpuModel", "gpuName", "gpuArchitecture")
+                          if isinstance(host, dict) and host.get(f))
+    raise PlatformError(f"unknown benchmark platform for host ({described or 'no CPU or GPU name'}); "
+                        f"add a rule to PLATFORM_RULES in tools/gufo/benchmarks/core.py")
+
+
+def host_entry(canonical: dict[str, Any]) -> dict[str, Any]:
+    """A host as benchmarks.json stores it: the fingerprint plus its derived `platform`."""
+    return {**canonical, "platform": platform_for(canonical)}
+
+
+def fingerprint_of(host: dict[str, Any]) -> dict[str, Any]:
+    """The fingerprint a stored host came from (without `platform`)."""
+    return {k: v for k, v in host.items() if k != "platform"}
+
+
+def platform_slug(platform: str) -> str:
+    """A platform as a marker suffix: `Strix Halo` -> `strix-halo` (`<!-- bench:<suite>@strix-halo -->`)."""
+    return re.sub(r"[^a-z0-9]+", "-", platform.lower()).strip("-")
+
+
+def default_platform(document: dict[str, Any]) -> str:
+    model = document.get("model") if isinstance(document, dict) else None
+    value = model.get("platform") if isinstance(model, dict) else None
+    return value if isinstance(value, str) and value else DEFAULT_PLATFORM
+
+
+def host_platform(host: Any) -> str | None:
+    """A stored host's platform: its field, else derived; None when neither is known."""
+    if not isinstance(host, dict):
+        return None
+    if isinstance(host.get("platform"), str) and host["platform"]:
+        return host["platform"]
+    try:
+        return platform_for(host)
+    except PlatformError:
+        return None
+
+
+def result_platform(document: dict[str, Any], result: dict[str, Any]) -> str:
+    """The platform a result was measured on; the model's default for results without a run."""
+    runs = document.get("runs") if isinstance(document.get("runs"), dict) else {}
+    hosts = document.get("hosts") if isinstance(document.get("hosts"), dict) else {}
+    run = runs.get(result.get("run")) if isinstance(result.get("run"), str) else None
+    host = hosts.get(run.get("host")) if isinstance(run, dict) and isinstance(run.get("host"), str) else None
+    return host_platform(host) or default_platform(document)
+
+
+def platform_results(document: dict[str, Any], suite: dict[str, Any], platform: str) -> list[dict[str, Any]]:
+    return [r for r in suite.get("results", []) if isinstance(r, dict)
+            and result_platform(document, r) == platform]
+
+
+def suite_platforms(document: dict[str, Any], suite: dict[str, Any]) -> list[str]:
+    """Platforms a suite has results on, the default first."""
+    found = {result_platform(document, r) for r in suite.get("results", []) if isinstance(r, dict)}
+    default = default_platform(document)
+    return [default] * (default in found) + sorted(found - {default})
 
 
 # ----- registry ----------------------------------------------------------------
@@ -381,6 +618,8 @@ def validate(document: Any, registry: dict[str, Any], *, model_dir: str | None =
     if "notes" in model and (not isinstance(model["notes"], list)
                              or not all(isinstance(n, str) for n in model["notes"])):
         problems.append("model.notes: must be a list of Markdown strings")
+    if "platform" in model and not _text(model["platform"]):
+        problems.append("model.platform: must be a non-empty platform name")
     if not isinstance(model.get("id"), str) or not MODEL_ID_RE.fullmatch(model["id"]):
         problems.append("model.id: required, lower-case letters, digits, '.', '_' and '-'")
     elif model_dir is not None and model["id"] != model_dir:
@@ -414,6 +653,18 @@ def validate(document: Any, registry: dict[str, Any], *, model_dir: str | None =
         for field in ("gpuName", "cpuModel", "kernelRelease", "rocmVersion", "osName"):
             if field in host and not isinstance(host[field], str):
                 problems.append(f"hosts.{key}.{field}: must be a string")
+        if "platform" in host:
+            if not _text(host["platform"]):
+                problems.append(f"hosts.{key}.platform: must be a non-empty platform name")
+            else:
+                try:
+                    derived = platform_for(host)
+                except PlatformError:
+                    derived = None
+                if derived is not None and derived != host["platform"]:
+                    problems.append(f"hosts.{key}.platform: {host['platform']!r}, but the fingerprint is {derived!r}")
+        elif in_tree:
+            problems.append(f"hosts.{key}.platform: required (Strix Halo, Gorgon Halo, Strix Point, ...)")
 
     engines = _keyed(document["engines"], "engines", problems)
     if not engines:
@@ -472,10 +723,12 @@ def validate(document: Any, registry: dict[str, Any], *, model_dir: str | None =
             problems.append(f"{where}: duplicate suite id")
         else:
             seen_suites.add(suite_id)
-        problems.extend(_validate_suite(suite, where, metrics_registry, parameters, engines, runs, variants))
+        problems.extend(_validate_suite(suite, where, metrics_registry, parameters, engines, runs, variants,
+                                        lambda r: result_platform(document, r)))
 
     if "highlights" in model:
-        problems.extend(_validate_highlights(model["highlights"], suites))
+        problems.extend(_validate_highlights(model["highlights"], suites, lambda r: result_platform(document, r),
+                                             default_platform(document)))
     referenced = {r.get("run") for s in suites if isinstance(s, dict) and isinstance(s.get("results"), list)
                   for r in s["results"] if isinstance(r, dict) and isinstance(r.get("run"), str)}
     for key in runs:
@@ -494,7 +747,7 @@ def validate(document: Any, registry: dict[str, Any], *, model_dir: str | None =
 
 def _validate_suite(suite: dict[str, Any], where: str, metrics_registry: dict[str, Any],
                     parameters: dict[str, Any], engines: dict[str, Any], runs: dict[str, Any],
-                    variants: dict[str, Any]) -> list[str]:
+                    variants: dict[str, Any], platform_of: Any = lambda r: DEFAULT_PLATFORM) -> list[str]:
     problems: list[str] = []
     if not _text(suite.get("title")):
         problems.append(f"{where}.title: required non-empty string")
@@ -553,9 +806,10 @@ def _validate_suite(suite: dict[str, Any], where: str, metrics_registry: dict[st
         for key, value in params.items():
             if key in parameters and (not _scalar(value) or not _typed(value, parameters[key]["type"])):
                 problems.append(f"{at}.params.{key}: must be a {parameters[key]['type']}")
-        identity = json.dumps([engine, sorted(params.items())], default=str)
+        platform = platform_of(result)
+        identity = json.dumps([engine, sorted(params.items()), platform], default=str)
         if identity in seen:
-            problems.append(f"{at}: duplicate result for engine {engine!r} and params {params}")
+            problems.append(f"{at}: duplicate result for engine {engine!r} and params {params} on {platform}")
         seen.add(identity)
         status = result.get("status")
         if status not in STATUSES:
@@ -571,6 +825,9 @@ def _validate_suite(suite: dict[str, Any], where: str, metrics_registry: dict[st
             problems.append(f"{at}.run: {status} results carry no run")
         if "reason" in result and not isinstance(result["reason"], str):
             problems.append(f"{at}.reason: must be a string")
+        if "declared" in result and (result["declared"] is not True or status != "unsupported"
+                                     or "run" in result):
+            problems.append(f"{at}.declared: only true, on an unsupported result without a run")
         if "evidence" in result and not isinstance(result["evidence"], dict):
             problems.append(f"{at}.evidence: must be an object")
         values = result.get("metrics", {})
@@ -586,6 +843,33 @@ def _validate_suite(suite: dict[str, Any], where: str, metrics_registry: dict[st
                 value = values.get(metric)
                 if not isinstance(value, dict) or "value" not in value:
                     problems.append(f"{at}.metrics.{metric}: measured results need every suite metric")
+    problems.extend(_validate_compare_platforms(suite, where, engines, platform_of))
+    return problems
+
+
+def _validate_compare_platforms(suite: dict[str, Any], where: str, engines: dict[str, Any],
+                                platform_of: Any) -> list[str]:
+    """A subject result and its `compare` reference at the same params share a platform."""
+    reference = suite.get("compare")
+    if not _in(reference, engines):
+        return []
+    measured: dict[str, dict[str, set[str]]] = {}
+    for result in suite.get("results", []):
+        if not isinstance(result, dict) or not isinstance(result.get("params"), dict) \
+                or result.get("status") not in ("measured", "inconclusive"):
+            continue
+        engine = result.get("engine")
+        side = "reference" if engine == reference else \
+            "subject" if _in(engine, engines) and engines[engine].get("role") == "subject" else None
+        if side:
+            key = json.dumps(sorted(result["params"].items()), default=str)
+            measured.setdefault(key, {"subject": set(), "reference": set()})[side].add(platform_of(result))
+    problems = []
+    for key, sides in measured.items():
+        if sides["subject"] and sides["reference"] and not sides["subject"] & sides["reference"]:
+            problems.append(f"{where}: params {dict(json.loads(key))}: the subject ran on "
+                            f"{', '.join(sorted(sides['subject']))} and {reference!r} on "
+                            f"{', '.join(sorted(sides['reference']))}; compare within one platform")
     return problems
 
 
@@ -656,7 +940,8 @@ def _validate_value(value: Any, where: str) -> list[str]:
     return problems
 
 
-def _validate_highlights(highlights: Any, suites: Iterable[Any]) -> list[str]:
+def _validate_highlights(highlights: Any, suites: Iterable[Any], platform_of: Any = lambda r: DEFAULT_PLATFORM,
+                         default: str = DEFAULT_PLATFORM) -> list[str]:
     if not isinstance(highlights, list):
         return ["model.highlights: must be a list"]
     by_id = {s["id"]: s for s in suites if isinstance(s, dict) and isinstance(s.get("id"), str)}
@@ -675,16 +960,23 @@ def _validate_highlights(highlights: Any, suites: Iterable[Any]) -> list[str]:
             problems.append(f"{where}.metric: {highlight.get('metric')!r} is not a metric of {suite['id']!r}")
         params = highlight.get("params")
         engine = highlight.get("engine")
+        if "platform" in highlight and not _text(highlight["platform"]):
+            problems.append(f"{where}.platform: must be a non-empty platform name")
+            continue
+        platform = highlight.get("platform", default)
         results = suite.get("results") if isinstance(suite.get("results"), list) else []
         if not isinstance(params, dict) or not any(
                 isinstance(r, dict) and r.get("params") == params and (engine is None or r.get("engine") == engine)
-                for r in results):
-            problems.append(f"{where}.params: no result of {suite['id']!r} has params {params}")
+                and platform_of(r) == platform for r in results):
+            problems.append(f"{where}.params: no result of {suite['id']!r} has params {params} on {platform}")
     return problems
 
 
 def prune(document: dict[str, Any]) -> None:
-    """Drop runs no result references, then hosts no run references (the validator rejects both)."""
+    """Drop runs no result references, then hosts no run references (the validator rejects both).
+
+    `write` then deletes the evidence files of the dropped runs.
+    """
     used = {r["run"] for s in document["suites"] for r in s["results"] if "run" in r}
     document["runs"] = {k: v for k, v in document["runs"].items() if k in used}
     hosts = {run.get("host") for run in document["runs"].values()}

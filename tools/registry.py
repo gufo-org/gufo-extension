@@ -234,6 +234,21 @@ def subject_engines(document):
             if _members(engine).get("role") == "subject"]
 
 
+def _list(value):
+    return value if isinstance(value, list) else []
+
+
+def subject_measured(document, subjects):
+    """The measured results of `document` from a run of a subject engine."""
+    runs = _members(document.get("runs"))
+    for suite in _list(document.get("suites")):
+        for result in map(_members, _list(_members(suite).get("results"))):
+            run = result.get("run")
+            if (result.get("status") == "measured" and result.get("engine") in subjects
+                    and isinstance(run, str) and _members(runs.get(run)).get("engine") in subjects):
+                yield result
+
+
 def benchmarks_errors(document, gufo, name, version):
     """Why `document` cannot be published as release `version` of extension
     `name`: gufo's own validator first, then the registry's provenance rules.
@@ -251,11 +266,21 @@ def benchmarks_errors(document, gufo, name, version):
     if len(subjects) != 1:
         fail(f"engines: exactly one engine has role \"subject\" (gufo running the "
              f"extension), found {sorted(subjects)}")
+    # gufo requires `platform` only in-tree; the catalogue groups by it, so
+    # the registry requires it too, as one of the platforms gufo knows.
+    platforms = getattr(gufo.core, "PLATFORMS", ())
     for host_id, host in _members(document.get("hosts")).items():
         architecture = _members(host).get("gpuArchitecture")
         if architecture not in BENCHMARK_ARCHITECTURES:
             fail(f"hosts.{host_id}: gpuArchitecture {architecture!r}; only "
                  f"{', '.join(sorted(BENCHMARK_ARCHITECTURES))} is accepted for now")
+        platform = _members(host).get("platform")
+        if platform not in platforms:
+            fail(f"hosts.{host_id}: platform {platform!r}; name one of "
+                 f"{', '.join(platforms)}")
+    model = _members(document.get("model"))
+    if "platform" in model and model["platform"] not in platforms:
+        fail(f"model.platform {model['platform']!r}; name one of {', '.join(platforms)}")
     for run_id, run in _members(document.get("runs")).items():
         run = _members(run)
         where = f"runs.{run_id}"
@@ -273,6 +298,9 @@ def benchmarks_errors(document, gufo, name, version):
         revision = extension.get("revision")
         if not isinstance(revision, str) or not REVISION.match(revision):
             fail(f"{where}: extension.revision must be the full 40-character measured commit")
+    if not any(subject_measured(document, subjects)):
+        fail("suites: no measured result from a run of the subject engine; "
+             "a file with only reference numbers measures nothing of the extension")
     return errors
 
 

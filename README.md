@@ -165,8 +165,9 @@ with metric, parameter and category ids from
    passing `--bench-dir <directory in your repository>` to write
    `benchmarks.json` there and `--extension NAME=VERSION@REVISION` to
    record the extension each run measured. Or write the file by hand.
-2. For an extension, the file differs from gufo's own in four ways
-   (model-bench with `--extension` does the first two):
+2. For an extension, the file differs from gufo's own in these ways
+   (model-bench with `--extension` does the first two, and writes each
+   host's `platform`):
    - leave out `model.sources`, which names gufo source paths;
    - every run of the subject engine (the one engine with
      `"role": "subject"`, gufo serving the extension) carries
@@ -175,13 +176,25 @@ with metric, parameter and category ids from
      measured;
    - exactly one engine has `"role": "subject"`; others, such as
      llama.cpp, are references;
+   - at least one result is `"status": "measured"` and comes from a run of
+     the subject engine; a file with only reference numbers is rejected;
    - every host has `"gpuArchitecture": "gfx1151"`, the only architecture
-     gufo benchmarks cover for now.
+     gufo benchmarks cover for now, and a `platform` gufo knows (`Strix
+     Halo` or `Gorgon Halo`; gufo derives it from the CPU and GPU names and
+     rejects a mismatch). gufo requires `platform` only in its own tree; the
+     registry requires it because the catalogue groups numbers by platform,
+     and gufo never compares a result with a reference measured on another
+     platform;
+   - raw `evidence` may stay inline on runs and results. gufo's own tree
+     moves it to `artifacts/evidence/<run>.json` side files; the registry
+     reads only the benchmarks file, so do not rely on side files.
 3. Commit the file in the extension's repository. A file cannot name the
-   commit that adds it, so `revision` may be an earlier commit, provided the
-   two trees differ only in the benchmarks file and regular Markdown files
-   (such as a generated `BENCHMARKS.md`), compared path by path with no
-   rename detection. Otherwise, measure the released code again. The file
+   commit that adds it, so `revision` may be any other commit whose tree
+   differs from the release's only in the benchmarks file and regular
+   Markdown files (such as a generated `BENCHMARKS.md`), compared path by
+   path with no rename detection. It need not be an ancestor of the release
+   and may come from the repository's fork network; only the tree matters.
+   Otherwise, measure the released code again. The file
    must be a regular file in Git (not a link), UTF-8, at most 8 MiB.
 4. Check it before tagging:
 

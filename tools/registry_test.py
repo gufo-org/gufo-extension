@@ -148,6 +148,20 @@ class BenchmarksTest(unittest.TestCase):
                     if result["engine"] == "gufo":
                         result["engine"] = "mine"
 
+        def only_reference(d):
+            for suite in d["suites"]:
+                suite["results"] = [r for r in suite["results"] if r["engine"] != "gufo"]
+            d["model"].pop("highlights")
+            for run_id in [k for k, run in d["runs"].items() if run["engine"] == "gufo"]:
+                d["runs"].pop(run_id)
+
+        def cross_platform(d):
+            # A second host on another platform measures llama.cpp only.
+            other = {**d["hosts"][HOST], "cpuModel": "AMD RYZEN AI MAX+ 495", "platform": "Gorgon Halo",
+                     "gpuName": "AMD Radeon 8065S Graphics"}
+            d["hosts"]["other"] = other
+            d["runs"][LLAMA_RUN]["host"] = "other"
+
         cases = {
             "model sources": (lambda d: d["model"].update(sources=["src/**"]), "model.sources"),
             "host arch": (lambda d: d["hosts"][HOST].update(gpuArchitecture="gfx1150"), "gfx1151"),
@@ -163,8 +177,16 @@ class BenchmarksTest(unittest.TestCase):
                              "exactly one engine"),
             "no subject": (lambda d: d["engines"]["gufo"].update(role="reference"),
                            "exactly one engine"),
+            "no host platform": (lambda d: d["hosts"][HOST].pop("platform"), "platform None"),
+            "unknown platform": (lambda d: d["hosts"][HOST].update(platform="Pentium"),
+                                 "platform 'Pentium'"),
+            "model platform": (lambda d: d["model"].update(platform="Pentium"), "model.platform"),
+            "reference only": (only_reference, "no measured result"),
             # gufo's own rules come from its validator.
             "gufo rule": (lambda d: d["suites"][0]["results"][0].update(run="nope"), "run"),
+            "platform mismatch": (lambda d: d["hosts"][HOST].update(platform="Gorgon Halo"),
+                                  "but the fingerprint is"),
+            "cross-platform compare": (cross_platform, "compare within one platform"),
         }
         for label, (change, message) in cases.items():
             with self.subTest(label):
@@ -172,6 +194,15 @@ class BenchmarksTest(unittest.TestCase):
                 change(document)
                 errors = self.errors(document)
                 self.assertTrue(any(message in e for e in errors), errors)
+
+    def test_inline_evidence_is_accepted(self):
+        # gufo moves evidence to side files only in its own tree; with
+        # require_sources=False its validator accepts it inline, and the
+        # registry reads only the benchmarks file.
+        document = benchmarks()
+        document["runs"][GUFO_RUN]["evidence"] = {"samples": [1, 2]}
+        document["suites"][0]["results"][0]["evidence"] = {"rows": [{"prefill": 1.0}]}
+        self.assertEqual(self.errors(document), [])
 
     def test_hostile_input_is_an_error_not_a_crash(self):
         with self.assertRaises(ValueError):

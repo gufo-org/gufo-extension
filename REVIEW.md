@@ -39,10 +39,16 @@ whole tree for a new extension) and confirms:
 - **Benchmarks, when listed.** The release's `benchmarks` file passes
   `tools/registry.py verify`: gufo's benchmark validator accepts it, its
   subject-engine runs name this extension and release and measured the
-  released code, and its hosts are gfx1151. The numbers are self-reported: the reviewer checks
-  format and provenance, not the results, and does not rerun them. A file
+  released code, at least one measured result comes from them, and its hosts
+  are gfx1151 with a known `platform`. The numbers are self-reported: the
+  reviewer checks format and provenance, not the results, and does not rerun
+  them. A file
   that claims results the extension cannot produce (an unsupported mode, a
   model it does not serve) is a truthful-metadata problem.
+  The measured commit may differ from the release in `*.md` files, which the
+  tree comparison exempts. Check that the build does not read Markdown files
+  (CMake `include(x.md)`, `#include "x.md"`, generated sources); otherwise a
+  `.md` change can hide a code change the review never sees.
 
 `tools/registry.py verify` covers the mechanical checks: the commit exists
 at `source`, the manifest fields match, every `speculative` id of the newest

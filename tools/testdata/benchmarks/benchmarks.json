@@ -45,6 +45,7 @@
       "kernelRelease": "7.3.3",
       "memoryTotalBytes": 134308986880,
       "memoryType": "LPDDR5X (Unified)",
+      "platform": "Strix Halo",
       "rocmVersion": "10.1.0",
       "schemaVersion": "1.0.0"
     }
@@ -149,7 +150,7 @@
           "params": {"depth": 0, "workload": "mixed"},
           "status": "unsupported",
           "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
-          "evidence": {"declared": true}
+          "declared": true
         }
       ]
     },
