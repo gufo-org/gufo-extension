@@ -1,0 +1,16 @@
+{
+  "schema": "gufo-benchmark-metrics/1",
+  "metrics": {
+    "prefill_tok_s": { "label": "Prefill", "unit": "tok/s", "better": "higher" },
+    "decode_tok_s": { "label": "Decode", "unit": "tok/s", "better": "higher" },
+    "load_ready_s": { "label": "Ready", "unit": "s", "better": "lower" }
+  },
+  "parameters": {
+    "depth": { "label": "Depth", "unit": "tokens", "type": "integer" },
+    "prompt_tokens": { "label": "Prompt", "unit": "tokens", "type": "integer" },
+    "output_tokens": { "label": "Output", "unit": "tokens", "type": "integer" }
+  },
+  "profiles": {
+    "llm": { "label": "Text generation", "required": ["single-ar", "loading"] }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "gufo-benchmarks/1",
+  "model": {
+    "id": "demo-1b",
+    "name": "Demo 1B",
+    "category": "llm",
+    "summary": "A test fixture: one measured depth against a reference engine.",
+    "highlights": [
+      { "suite": "single-ar", "params": { "depth": 0 }, "metric": "decode_tok_s", "label": "Decode" }
+    ]
+  },
+  "hosts": {
+    "fe5929d4": { "gpuArchitecture": "gfx1151", "gpuName": "Radeon 8060S" }
+  },
+  "engines": {
+    "gufo": { "name": "Gufo", "role": "subject" },
+    "llama.cpp": { "name": "llama.cpp", "role": "reference" }
+  },
+  "runs": {
+    "gufo-2026-12-18": {
+      "engine": "gufo",
+      "version": "f3ed14880000000000000000000000000000000a",
+      "date": "2026-12-18",
+      "host": "fe5929d4",
+      "command": ["gufo", "serve"],
+      "extension": { "name": "demo", "version": "0.2.0", "revision": "1111111111111111111111111111111111111111" }
+    },
+    "llama-b7000": { "engine": "llama.cpp", "version": "b7000", "date": "2026-12-18", "host": "fe5929d4" }
+  },
+  "suites": [
+    {
+      "id": "single-ar",
+      "title": "Single user, autoregressive",
+      "fixed": { "prompt_tokens": 2048, "output_tokens": 128 },
+      "axes": ["depth"],
+      "metrics": ["prefill_tok_s", "decode_tok_s"],
+      "compare": "llama.cpp",
+      "results": [
+        { "engine": "gufo", "params": { "depth": 0 }, "status": "measured", "run": "gufo-2026-12-18",
+          "metrics": { "prefill_tok_s": { "value": 1801.5, "sd": null, "n": 1 }, "decode_tok_s": { "value": 28.3, "n": 1 } } },
+        { "engine": "llama.cpp", "params": { "depth": 0 }, "status": "measured", "run": "llama-b7000",
+          "metrics": { "prefill_tok_s": { "value": 900.0, "n": 1 }, "decode_tok_s": { "value": null, "status": "unsupported" } } }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading",
+      "fixed": {},
+      "axes": [],
+      "metrics": ["load_ready_s"],
+      "results": [ { "engine": "gufo", "params": {}, "status": "todo" } ]
+    }
+  ]
+}

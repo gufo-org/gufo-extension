@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Test stand-in for gufo's schemas/benchmarks.schema.json, written from the gufo-benchmarks/1 contract. The registry check downloads the real one from gufo main.",
+  "title": "Gufo benchmarks (test stand-in)",
+  "type": "object",
+  "required": ["schema", "model", "hosts", "engines", "runs", "suites"],
+  "properties": {
+    "schema": { "const": "gufo-benchmarks/1" },
+    "model": {
+      "type": "object",
+      "required": ["id", "name", "category", "summary"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "short": { "type": "string", "minLength": 1 },
+        "category": { "type": "string" },
+        "summary": { "type": "string", "minLength": 1 },
+        "format": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" } },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["label"],
+            "properties": { "label": { "type": "string" }, "description": { "type": "string" } }
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["suite", "metric", "label"],
+            "properties": {
+              "suite": { "type": "string" },
+              "params": { "type": "object" },
+              "metric": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "hosts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["gpuArchitecture"],
+        "properties": { "gpuArchitecture": { "type": "string" } }
+      }
+    },
+    "engines": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "enum": ["subject", "reference"] },
+          "homepage": { "type": "string" }
+        }
+      }
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/run" }
+    },
+    "suites": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/suite" }
+    }
+  },
+  "$defs": {
+    "run": {
+      "type": "object",
+      "required": ["engine", "version", "date", "host"],
+      "properties": {
+        "engine": { "type": "string" },
+        "version": { "type": "string", "minLength": 1 },
+        "dirty": { "type": "boolean" },
+        "patch_id": { "type": "string" },
+        "build": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "host": { "type": "string" },
+        "command": { "type": "array", "items": { "type": "string" } },
+        "extension": {
+          "type": "object",
+          "required": ["name", "version", "revision"],
+          "properties": {
+            "name": { "type": "string" },
+            "version": { "type": "string" },
+            "revision": { "type": "string" }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "required": ["id", "title", "fixed", "axes", "metrics", "results"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "variant": { "type": "string" },
+        "fixed": { "type": "object" },
+        "axes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "metrics": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "compare": { "type": "string" },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/result" } }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["engine", "params", "status"],
+      "properties": {
+        "engine": { "type": "string" },
+        "params": { "type": "object" },
+        "status": { "enum": ["measured", "todo", "unsupported", "inconclusive"] },
+        "run": { "type": "string" },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": { "type": ["number", "null"] },
+              "sd": { "type": ["number", "null"] },
+              "n": { "type": "integer", "minimum": 1 },
+              "status": { "const": "unsupported" }
+            }
+          }
+        },
+        "evidence": { "type": "object" }
+      }
+    }
+  }
+}
