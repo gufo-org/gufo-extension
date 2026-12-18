@@ -168,12 +168,27 @@ def _not_json(constant):
     raise ValueError(f"{constant} is not a JSON number")
 
 
+MAX_JSON_DEPTH = 64
+
+
 def parse_json(text):
     """Strict JSON: no NaN or Infinity, which Python's parser accepts."""
     try:
-        return json.loads(text, parse_constant=_not_json)
+        value = json.loads(text, parse_constant=_not_json)
     except RecursionError:
         raise ValueError("nested too deeply") from None
+    # Some Python versions parse very deep nesting without a RecursionError;
+    # validators that walk the value recursively would then crash.
+    stack = [(value, 1)]
+    while stack:
+        item, depth = stack.pop()
+        if depth > MAX_JSON_DEPTH:
+            raise ValueError("nested too deeply")
+        if isinstance(item, dict):
+            stack.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            stack.extend((child, depth + 1) for child in item)
+    return value
 
 
 class GufoBenchmarks:
