@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "nemochonk",
+  "description": "NemoChonk-Nano-95B-A7B-Preview on Strix Halo from the released safetensors, with MTP drafting and tool calls",
+  "homepage": "https://github.com/lucasmcoleman/nemochonk-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@lucasmcoleman"
+  ],
+  "source": "https://github.com/lucasmcoleman/nemochonk-gufo-extension",
+  "base_model": "NemoChonk-Nano-95B-A7B",
+  "quantization": [
+    "MXFP4 experts, INT8 dense",
+    "MXFP4 experts, INT4 dense (opt-in)"
+  ],
+  "drafting": [
+    "mtp"
+  ],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.12",
+      "revision": "86e182955c7c729d545a64e260873d89b61281d8",
+      "digest": "sha256:3d633da78c78980c53179382c432bf778644b5214ac2a4664a904ad12beb943b",
+      "api_version": ">= 0.3.115",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "First registry release. Built with `gufo extension install` on Gufo main 3d8c00cc (extension API 0.3.115). Measured on Gufo v0.43.0-7 (4b866ba6) with the tool-call fix from gufo#2141. API 0.3.115 is the first revision with that fix, which the model's tool calls need. gfx1151 only, one session at a time."
+    }
+  ]
+}
