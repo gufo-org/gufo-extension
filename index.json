@@ -27,6 +27,34 @@
       ],
       "source": "https://github.com/D3rPapst/ace-step-gufo-extension"
     },
+    "call_diarization": {
+      "base_model": "Nemotron 3.5 Transcribe",
+      "description": "NVIDIA Nemotron 3.5 Transcribe 30B-A4B on Strix Halo: speaker-attributed transcription with word times and overlapping speakers, on Vulkan",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/call-diarization-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "IQ4_NL",
+        "F16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.110",
+          "digest": "sha256:aa74057b6bbbce426628c1965a5672a9e5bd2e07254de761f82c353451b2e618",
+          "notes": "Gufo API 0.3.110 or newer. Use this flake's patched NeMo-Speech.cpp 0.3.1 SDK even if an older ABI 3 library is installed. Vulkan only, one active request, no drafting. On Gufo c543aa52 (API 0.3.114) a 30 s gfx1151 test returned 54 aligned words and three speakers with identical verbose replays. The 0.1.2 AMI measurements used the same runner and SDK patch. One-hour provider limit. Longest recording measured 1049 s.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "1d773d984bec73377cb518b1fa3c320b8800b5f9",
+          "version": "0.1.3"
+        }
+      ],
+      "source": "https://github.com/mecattaf/call-diarization-gufo-extension"
+    },
     "clef2": {
       "base_model": "Clef-2",
       "description": "Cloudflare's Clef-2 decision model (choice, yes/no and score questions over a JSON state, text) as a decision provider on the GPU (HIP, gfx1151), from the official release files",
