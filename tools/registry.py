@@ -11,7 +11,9 @@
 
 verify and benchmarks read gufo's benchmark schemas from gufo main; pass
 --gufo-schemas DIR (holding benchmarks.schema.json and benchmark-metrics.json)
-to use local copies instead.
+to use local copies instead. verify --base REV checks benchmarks only of
+releases added or changed since registry commit REV: merged files were
+checked against the schema of their day.
 """
 import datetime
 import hashlib
@@ -453,24 +455,43 @@ def benchmarks_errors(document, schema, metrics, name, version):
         if not isinstance(revision, str) or not REVISION.match(revision):
             fail(f"{where}: extension.revision must be the full 40-character measured commit")
 
-    suites = _items(document.get("suites"))
-    suite_ids = [_members(s).get("id") for s in suites]
+    suites = [_members(s) for s in _items(document.get("suites"))]
+    suite_ids = [s.get("id") for s in suites]
     if len(set(suite_ids)) != len(suite_ids):
         fail("suite ids must be unique")
     for required in _items(_members(profiles.get(category)).get("required")):
-        if required not in suite_ids:
+        # Met by the suite itself, or by per-variant suites <id>-<variant>.
+        if not any(s.get("id") == required
+                   or (s.get("variant") and s.get("id") == f"{required}-{s['variant']}")
+                   for s in suites):
             fail(f"profile {category!r} requires suite {required!r} (it may be all todo)")
+
+    def typed(value, parameter):
+        kind = _members(known_parameters.get(parameter)).get("type")
+        if kind == "integer":
+            return isinstance(value, int) and not isinstance(value, bool)
+        if kind == "number":
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+        if kind == "string":
+            return isinstance(value, str)
+        return isinstance(value, bool)
+
     for suite in suites:
-        suite = _members(suite)
         where = f"suites.{suite.get('id')}"
         axes = _items(suite.get("axes"))
+        fixed = _members(suite.get("fixed"))
         suite_metrics = _items(suite.get("metrics"))
         for metric in suite_metrics:
             if metric not in known_metrics:
                 fail(f"{where}: metric {metric!r} is not in {BENCHMARK_METRICS}")
-        for parameter in list(axes) + list(_members(suite.get("fixed"))):
+        for parameter in list(axes) + list(fixed):
             if parameter not in known_parameters:
                 fail(f"{where}: parameter {parameter!r} is not in {BENCHMARK_METRICS}")
+        for parameter, value in fixed.items():
+            if parameter in known_parameters and not typed(value, parameter):
+                fail(f"{where}: fixed {parameter} has the wrong type")
+            if parameter in axes:
+                fail(f"{where}: {parameter!r} is both fixed and an axis")
         if "variant" in suite and suite["variant"] not in variants:
             fail(f"{where}: variant {suite['variant']!r} is not in model.variants")
         if "compare" in suite and suite["compare"] not in engines:
@@ -485,6 +506,9 @@ def benchmarks_errors(document, schema, metrics, name, version):
             params = _members(result.get("params"))
             if set(params) != set(axes):
                 fail(f"{at}: params {sorted(params)} must be exactly the axes {axes}")
+            for parameter, value in params.items():
+                if parameter in known_parameters and not typed(value, parameter):
+                    fail(f"{at}: param {parameter} has the wrong type")
             key = (engine, json.dumps(params, sort_keys=True))
             if key in seen:
                 fail(f"{at}: duplicate result for {engine!r} {params}")
@@ -497,18 +521,32 @@ def benchmarks_errors(document, schema, metrics, name, version):
                     fail(f"{at}: run {run!r} measured another engine")
             elif "run" in result:
                 fail(f"{at}: a {status} result carries no run")
+            values = _members(result.get("metrics"))
+            for metric, cell in values.items():
+                cell = _members(cell)
+                if metric not in suite_metrics:
+                    fail(f"{at}: {metric!r} is not a metric of the suite")
+                if cell.get("value") is None and cell.get("status") != "unsupported":
+                    fail(f"{at}: a null {metric!r} needs \"status\": \"unsupported\"")
             if status == "measured":
-                values = _members(result.get("metrics"))
                 for metric in suite_metrics:
-                    cell = _members(values.get(metric))
-                    if cell.get("value") is None and cell.get("status") != "unsupported":
+                    if "value" not in _members(values.get(metric)):
                         fail(f"{at}: measured result has no value for {metric!r}")
+    by_id = {s.get("id"): s for s in suites}
     for index, highlight in enumerate(_items(model.get("highlights"))):
         highlight = _members(highlight)
-        if highlight.get("suite") not in suite_ids:
-            fail(f"model.highlights[{index}]: suite {highlight.get('suite')!r} does not exist")
-        if highlight.get("metric") not in known_metrics:
-            fail(f"model.highlights[{index}]: metric {highlight.get('metric')!r} is unknown")
+        at = f"model.highlights[{index}]"
+        suite = by_id.get(highlight.get("suite"))
+        if suite is None:
+            fail(f"{at}: suite {highlight.get('suite')!r} does not exist")
+            continue
+        if highlight.get("metric") not in _items(suite.get("metrics")):
+            fail(f"{at}: metric {highlight.get('metric')!r} is not a metric of the suite")
+        engine = highlight.get("engine")
+        if not any(_members(r).get("params") == highlight.get("params")
+                   and engine in (None, _members(r).get("engine"))
+                   for r in _items(suite.get("results"))):
+            fail(f"{at}: no result has params {highlight.get('params')}")
     return errors
 
 
@@ -707,11 +745,24 @@ def fetch(source, revision, destination: Path):
         raise SystemExit(f"fetched {head}, expected {revision}")
 
 
-def verify(name, version=None, schemas_dir=None):
+def releases_at(base, name):
+    """The releases of `name` in registry commit `base`; [] when absent."""
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{base}:extensions/{name}.json"],
+                           capture_output=True, text=True)
+    if shown.returncode != 0:
+        return []
+    try:
+        return _items(_members(json.loads(shown.stdout)).get("releases"))
+    except ValueError:
+        return []
+
+
+def verify(name, version=None, schemas_dir=None, base=None):
     path = ENTRIES / f"{name}.json"
     if not path.exists():
         raise SystemExit(f"no entry {path.relative_to(ROOT)}")
     entry = load(path)
+    merged = releases_at(base, name) if base else []
     releases = [r for r in entry["releases"] if version in (None, r["version"])]
     if not releases:
         raise SystemExit(f"{name} has no release {version}")
@@ -737,7 +788,7 @@ def verify(name, version=None, schemas_dir=None):
             digest = tree_digest(source)
             if digest != release["digest"]:
                 problems.append(f"digest is {digest}, the entry says {release['digest']}")
-            if "benchmarks" in release:
+            if "benchmarks" in release and release not in merged:
                 problems += release_benchmarks_errors(entry, release, source,
                                                       gufo_schemas(schemas_dir))
             if problems:
@@ -771,21 +822,26 @@ def check_benchmarks(path, name, version, schemas_dir=None):
 
 def main(argv):
     argv = list(argv)
-    schemas_dir = None
-    if "--gufo-schemas" in argv:
-        at = argv.index("--gufo-schemas")
-        if at + 1 >= len(argv):
-            print(__doc__.strip(), file=sys.stderr)
-            return 2
-        schemas_dir = argv[at + 1]
-        del argv[at:at + 2]
+    options = {}
+    for flag in ("--gufo-schemas", "--base"):
+        if flag in argv:
+            at = argv.index(flag)
+            if at + 1 >= len(argv):
+                print(__doc__.strip(), file=sys.stderr)
+                return 2
+            options[flag] = argv[at + 1]
+            del argv[at:at + 2]
+    schemas_dir = options.get("--gufo-schemas")
+    if "--base" in options and argv[1:2] != ["verify"]:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
     if len(argv) >= 2 and argv[1] == "check" and len(argv) == 2:
         return check()
     if len(argv) == 2 and argv[1] == "index":
         INDEX.write_text(render(build_index()))
         return 0
     if len(argv) in (3, 4) and argv[1] == "verify":
-        return verify(*argv[2:], schemas_dir=schemas_dir)
+        return verify(*argv[2:], schemas_dir=schemas_dir, base=options.get("--base"))
     if len(argv) == 5 and argv[1] == "benchmarks":
         return check_benchmarks(*argv[2:], schemas_dir=schemas_dir)
     if len(argv) == 3 and argv[1] == "digest":

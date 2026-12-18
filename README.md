@@ -185,7 +185,9 @@ with metric, parameter and category ids from
    `tools/registry.py verify`, which CI runs on changed entries, reads the
    file at the release `revision`, validates it against gufo's schemas
    downloaded from gufo `main`, and fetches the measured commit to compare
-   its tree with the release.
+   its tree with the release. CI passes `--base`, so only releases the pull
+   request adds or changes are checked: a merged file stays valid against
+   the schema it was merged with, even after gufo's format moves on.
 
 Reviewers check only that the file is valid and that its runs belong to the
 release. They do not reproduce the numbers. Like the rest of the release, the
@@ -193,5 +195,5 @@ file is fixed once merged: new numbers come with a new release.
 
 `verify` and `benchmarks` take `--gufo-schemas DIR`, a directory holding
 `benchmarks.schema.json` and `benchmark-metrics.json`, to work offline or
-against an unreleased schema. The registry's own tests use stand-ins in
-`tools/testdata/benchmarks/`.
+against an unreleased schema. The registry's own tests use copies of gufo's
+schemas and a trimmed gufo `benchmarks.json` in `tools/testdata/benchmarks/`.

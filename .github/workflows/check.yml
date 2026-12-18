@@ -31,9 +31,12 @@ jobs:
           set -euo pipefail
           if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
             changed=$(ls extensions/*.json)
+            base=()
           else
             changed=$(git diff --name-only --diff-filter=AM "$BASE" HEAD -- 'extensions/*.json')
+            # Benchmarks of merged releases were checked when they merged.
+            base=(--base "$BASE")
           fi
           for file in $changed; do
-            python3 tools/registry.py verify "$(basename "$file" .json)"
+            python3 tools/registry.py verify "$(basename "$file" .json)" "${base[@]}"
           done

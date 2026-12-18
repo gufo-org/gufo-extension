@@ -1,5 +1,6 @@
 """Small source-digest, api_version and benchmarks contracts; no network or
-extension builds. The gufo benchmark schemas are stand-ins in testdata/."""
+extension builds. testdata/benchmarks holds copies of gufo's benchmark
+schemas and a trimmed model-bench benchmarks.json (Inkling 2 Mini)."""
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +14,9 @@ from registry import (api_version_error, benchmarks_errors, benchmarks_path_erro
                       SchemaUnsupported, tree_digest)
 
 TESTDATA = Path(__file__).resolve().parent / "testdata" / "benchmarks"
+GUFO_RUN = "gufo-2026-11-26-1d61903a-single-ar"
+LLAMA_RUN = "llama.cpp-2026-11-24-4c92c5bfb-single-ar"
+HOST = "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b"
 
 
 class TreeDigestTest(unittest.TestCase):
@@ -117,13 +121,14 @@ class BenchmarksTest(unittest.TestCase):
             change(document)
             return document
 
-        gufo_run = lambda d: d["runs"]["gufo-2026-12-18"]
+        named = lambda d, i: next(s for s in d["suites"] if s["id"] == i)
+        gufo_run = lambda d: d["runs"][GUFO_RUN]
         suite = lambda d: d["suites"][0]
         cases = {
             "schema version": (lambda d: d.update(schema="gufo-benchmarks/2"), "must be"),
             "model sources": (lambda d: d["model"].update(sources=["src/**"]), "model.sources"),
-            "category": (lambda d: d["model"].update(category="video"), "not a profile"),
-            "host arch": (lambda d: d["hosts"]["fe5929d4"].update(gpuArchitecture="gfx1150"),
+            "category": (lambda d: d["model"].update(category="hologram"), "not a profile"),
+            "host arch": (lambda d: d["hosts"][HOST].update(gpuArchitecture="gfx1150"),
                           "gfx1151"),
             "no extension": (lambda d: gufo_run(d).pop("extension"), "carries extension"),
             "extension name": (lambda d: gufo_run(d)["extension"].update(name="other"),
@@ -134,8 +139,8 @@ class BenchmarksTest(unittest.TestCase):
                                "40-character"),
             "date": (lambda d: gufo_run(d).update(date="2026-13-01"), "ISO date"),
             "run host": (lambda d: gufo_run(d).update(host="elsewhere"), "not in hosts"),
-            "unknown metric": (lambda d: suite(d)["metrics"].append("joules"), "metric 'joules'"),
-            "unknown axis": (lambda d: suite(d).update(axes=["width"]), "parameter 'width'"),
+            "unknown metric": (lambda d: suite(d)["metrics"].append("bogo_s"), "metric 'bogo_s'"),
+            "unknown axis": (lambda d: suite(d).update(axes=["furlongs"]), "parameter 'furlongs'"),
             "params": (lambda d: suite(d)["results"][0].update(params={}), "exactly the axes"),
             "duplicate": (lambda d: suite(d)["results"].append(suite(d)["results"][0]),
                           "duplicate result"),
@@ -143,22 +148,40 @@ class BenchmarksTest(unittest.TestCase):
                               "no value"),
             "unresolved run": (lambda d: suite(d)["results"][0].update(run="nope"),
                                "not in runs"),
-            "run of other engine": (lambda d: suite(d)["results"][0].update(run="llama-b7000"),
+            "run of other engine": (lambda d: suite(d)["results"][0].update(run=LLAMA_RUN),
                                     "another engine"),
-            "todo with run": (lambda d: d["suites"][1]["results"][0].update(run="gufo-2026-12-18"),
-                              "carries no run"),
+            "todo with run": (lambda d: named(d, "loading")["results"][0].update(run=GUFO_RUN),
+                              "must not match"),
             "compare": (lambda d: suite(d).update(compare="vllm"), "compare 'vllm'"),
-            "required suite": (lambda d: d["suites"].pop(1), "requires suite 'loading'"),
-            "highlight": (lambda d: d["model"]["highlights"][0].update(suite="multi-ar"),
+            "required suite": (lambda d: d["suites"].remove(named(d, "loading")), "requires suite 'loading'"),
+            "highlight": (lambda d: d["model"]["highlights"][0].update(suite="nope"),
                           "does not exist"),
             "infinite": (lambda d: suite(d)["results"][0]["metrics"]["decode_tok_s"]
                          .update(value=float("inf")), "non-finite"),
+            "null without unsupported": (lambda d: suite(d)["results"][0]["metrics"]
+                                         ["decode_tok_s"].update(value=None), "status"),
+            "foreign metric": (lambda d: suite(d)["results"][0]["metrics"].update(
+                load_ready_s={"value": 1.0}), "not a metric of the suite"),
+            "highlight params": (lambda d: d["model"]["highlights"][0].update(params={"depth": 7}),
+                                 "no result has params"),
+            "highlight metric": (lambda d: d["model"]["highlights"][0].update(
+                metric="load_ready_s"), "not a metric of the suite"),
+            "fixed type": (lambda d: suite(d)["fixed"].update(prompt_tokens="2048"), "wrong type"),
+            "axis also fixed": (lambda d: suite(d)["fixed"].update(depth=0), "both fixed"),
             "schema type": (lambda d: suite(d)["results"][0].update(status="done"), "one of"),
         }
         for label, (change, message) in cases.items():
             with self.subTest(label):
                 errors = self.errors(edit(change))
                 self.assertTrue(any(message in e for e in errors), errors)
+
+    def test_per_variant_suites_meet_a_required_suite(self):
+        document = benchmarks()
+        loading = next(s for s in document["suites"] if s["id"] == "loading")
+        loading.update(id="loading-default", variant="default")
+        self.assertEqual(self.errors(document), [])
+        loading.update(id="loading-other")
+        self.assertTrue(any("requires suite 'loading'" in e for e in self.errors(document)))
 
     def test_strict_json(self):
         with self.assertRaises(ValueError):
@@ -203,7 +226,9 @@ class ReleaseBenchmarksTest(unittest.TestCase):
         git(source, "commit", "--quiet", "-m", "code")
         measured = git(source, "rev-parse", "HEAD")
         document = benchmarks()
-        document["runs"]["gufo-2026-12-18"]["extension"]["revision"] = measured
+        for run in document["runs"].values():
+            if run["engine"] == "gufo":
+                run["extension"]["revision"] = measured
         (source / "docs").mkdir()
         (source / "docs" / "benchmarks.json").write_text(json.dumps(document))
         (source / "BENCHMARKS.md").write_text("generated\n")
