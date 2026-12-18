@@ -8,7 +8,7 @@
     "@mecattaf"
   ],
   "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
-  "base_model": "Qwen3Guard 0.6B, 4B, 8B",
+  "base_model": "Qwen3Guard 0.6B, 4B, 8B, Qwen3-4B-SafeRL",
   "quantization": [
     "BF16",
     "Q8_0 x2 (NPU)"
@@ -16,6 +16,16 @@
   "drafting": [],
   "image_input": false,
   "releases": [
+    {
+      "version": "0.3.1",
+      "revision": "de9c3178b7b1e4783f290c8c50e7c1e76a964246",
+      "digest": "sha256:81cbfeea7603b01ae59cd890b3bc0eeba9df916dedc980a046d8b12997fcac48",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Use explicit weight locations and document SafeRL as a bounded greedy decision provider. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.3.0."
+    },
     {
       "version": "0.3.0",
       "revision": "9f2a0671cc98741b0cd9f514644d2cd183c121d2",

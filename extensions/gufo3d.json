@@ -1,18 +1,28 @@
 {
   "schema": 1,
   "name": "gufo3d",
-  "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D mesh refiner as object_generation providers, with a print step (watertight STL/GLB)",
+  "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB)",
   "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
   "license": "MIT",
   "maintainers": [
     "@D3rPapst"
   ],
   "source": "https://github.com/D3rPapst/3d-gufo-extension",
-  "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D",
+  "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D, Direct3D-V3",
   "quantization": ["BF16", "FP32"],
   "drafting": [],
   "image_input": true,
   "releases": [
+    {
+      "version": "0.3.0",
+      "revision": "ff0b192d447e499a7d173af12b8be94c282f257f",
+      "digest": "sha256:7bc1540198a73fc141868c470e4d6fc75a36a3989d1af4e5124bc7de29b0add8",
+      "api_version": ">= 0.3.82",
+      "platforms": [
+        "windows"
+      ],
+      "notes": "Adds the Direct3D-V3-1.1 mesh refiner as provider direct3d (model direct3d-v3): coarse GLB as gufo.mesh plus the same image, cascade 512 / 1024 / 1536, options steps, guidance, gufo.max_tokens, gufo.max_faces; reads the official safetensors, image encoder DINOv3 ViT-H+/16 (gated, DINOv3 License; server option --direct3d-image-encoder). Parity with the original code on the GPU (whole 512 stage F-score@0.005 1.0). Through the provider route on gfx1151 / Windows a 1024 job took 223 s; 1536 took 590 s in the GPU test program. The other four providers are unchanged from 0.2.0. Weights are not bundled."
+    },
     {
       "version": "0.2.0",
       "revision": "f1f2b220284b4aeb669a4900f626fccb1006590a",

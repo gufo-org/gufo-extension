@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "name": "clef2",
+  "description": "Cloudflare's Clef-2 decision model (choice, yes/no and score questions over a JSON state, text) as a decision provider on the GPU (HIP, gfx1151), from the official release files",
+  "homepage": "https://github.com/mecattaf/clef2-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/clef2-gufo-extension",
+  "base_model": "Clef-2",
+  "quantization": [
+    "Q8_0"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.2.1",
+      "revision": "edef270dc344a5645141ff8850c6d1a81ffba624",
+      "digest": "sha256:ee0eb9829a624c61d99228601cc5043a3dab6a6f2b84b04260b0daa5659aeeb0",
+      "api_version": ">= 0.3.113, < 0.3.114",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Uses the experimental Qwen4 family header from Gufo #2122 for both Traits() and rocm::Ops(). Fixes configuration of the CPU tests with HIP disabled. Targets API 0.3.113 only. The original weights and optional Q8_0 path retain their previous probability limitations. See docs/Q8.md."
+    },
+    {
+      "version": "0.2.0",
+      "revision": "4740af2dff8735633b91e5dfc258810d31c9d6aa",
+      "digest": "sha256:29b202bd3b017512f8c8ed7f1c68ed3201858fd39426a98dc165ec4ee8c18272",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds an optional prepared ggml-org Clef-2 Q8_0 GGUF alongside the original Cloudflare files. See docs/Q8.md. Linux HIP with hipBLAS on Gufo API 0.3.111. On gfx1151 all 23 top answers matched the BF16 reference. Q8 mean and maximum absolute probability differences were 0.0215 and 0.3219, exceeding both G3 limits. See the 0.2.0 release asset for the comparison."
+    },
+    {
+      "version": "0.1.2",
+      "revision": "3522176322c35738b14cb8eb8c11a5460188f067",
+      "digest": "sha256:bab664a7fea89131564ecf768e591dd1ccf324d611ef28acef890c90a7b439db",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.111 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo 1669d55c. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.2 release asset for per-question measurements."
+    },
+    {
+      "version": "0.1.1",
+      "revision": "91994ee65d7e0c7bde59322800636db2b70b4e16",
+      "digest": "sha256:e9ce9749eacc1ae84afb50c01948117f0db19483a9998446a3584cb973dbf31c",
+      "api_version": ">= 0.3.110, < 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.110 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo e7b6c36e. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.1 release asset for per-question measurements."
+    }
+  ]
+}

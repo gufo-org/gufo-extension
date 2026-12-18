@@ -17,6 +17,26 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.1.2",
+      "revision": "9c2e457561d34ff88f844531a0946db1b4cd3f7f",
+      "digest": "sha256:4bd147204a5ca32ac5c819cbae9dd30689e646a88f83c75a7b89bc76a6ad59b5",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions."
+    },
+    {
+      "version": "0.1.1",
+      "revision": "73184983746287c999a75747b8a10c2f48aceb7f",
+      "digest": "sha256:c1e71e65adbe2e2016d071ec4f3ae0d311eb9174cfc14081ab8d93d76956c9a8",
+      "api_version": ">= 0.3.110, < 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions."
+    },
+    {
       "version": "0.1.0",
       "revision": "c2eefe0241db72c4e7b5a5e0cebd497a04b8a125",
       "digest": "sha256:1c9fce52f0c8e4935366591e3ae227822d918b15de656ce4d486cadc51609b2a",

@@ -17,6 +17,26 @@
   "image_input": true,
   "releases": [
     {
+      "version": "0.2.2",
+      "revision": "98b4a91f6aa9b4015cb00fa6998abf3881a2288e",
+      "digest": "sha256:e3587d8bf1b23e8c82219171b79556ed95c27b60d339a7e4187abce5241a4178",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions."
+    },
+    {
+      "version": "0.2.1",
+      "revision": "522996b78ae323b7b9d5ef0be345981851fd0086",
+      "digest": "sha256:f4ff275d191efb2365db23052249e00695232b598beb5dfc1acd0b3d976539a3",
+      "api_version": ">= 0.3.110, < 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions."
+    },
+    {
       "version": "0.2.0",
       "revision": "d0c686817e937277e80bfbd022b2c8217e8de77a",
       "digest": "sha256:e6f91e325e2971c9d9e276e80510e9b7f2038b6291dad7554020ecf7f3ab00e7",

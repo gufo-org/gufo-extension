@@ -16,6 +16,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.1.1",
+      "revision": "0b6a631039e174822e358a992d9938c7684cd567",
+      "digest": "sha256:a5ea24ac564f2f09bc024b5b6ed675d341b844c5a5bd30ebe65e539b9f64ac42",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Bound prompt configuration reads to 1 MiB before parsing and declare the HIP runtime dependency. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0."
+    },
+    {
       "version": "0.1.0",
       "revision": "42cb3e7fdd8c0e33eaa9a761311ba0ba15680eb5",
       "digest": "sha256:6b878fd45af7e35b2e215005dda4f08a4d85f5b6eceac0a4a039b60191a7c5b0",

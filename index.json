@@ -27,6 +27,63 @@
       ],
       "source": "https://github.com/D3rPapst/ace-step-gufo-extension"
     },
+    "clef2": {
+      "base_model": "Clef-2",
+      "description": "Cloudflare's Clef-2 decision model (choice, yes/no and score questions over a JSON state, text) as a decision provider on the GPU (HIP, gfx1151), from the official release files",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/clef2-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.113, < 0.3.114",
+          "digest": "sha256:ee0eb9829a624c61d99228601cc5043a3dab6a6f2b84b04260b0daa5659aeeb0",
+          "notes": "Uses the experimental Qwen4 family header from Gufo #2122 for both Traits() and rocm::Ops(). Fixes configuration of the CPU tests with HIP disabled. Targets API 0.3.113 only. The original weights and optional Q8_0 path retain their previous probability limitations. See docs/Q8.md.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "edef270dc344a5645141ff8850c6d1a81ffba624",
+          "version": "0.2.1"
+        },
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:29b202bd3b017512f8c8ed7f1c68ed3201858fd39426a98dc165ec4ee8c18272",
+          "notes": "Adds an optional prepared ggml-org Clef-2 Q8_0 GGUF alongside the original Cloudflare files. See docs/Q8.md. Linux HIP with hipBLAS on Gufo API 0.3.111. On gfx1151 all 23 top answers matched the BF16 reference. Q8 mean and maximum absolute probability differences were 0.0215 and 0.3219, exceeding both G3 limits. See the 0.2.0 release asset for the comparison.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "4740af2dff8735633b91e5dfc258810d31c9d6aa",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:bab664a7fea89131564ecf768e591dd1ccf324d611ef28acef890c90a7b439db",
+          "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.111 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo 1669d55c. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.2 release asset for per-question measurements.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3522176322c35738b14cb8eb8c11a5460188f067",
+          "version": "0.1.2"
+        },
+        {
+          "api_version": ">= 0.3.110, < 0.3.111",
+          "digest": "sha256:e9ce9749eacc1ae84afb50c01948117f0db19483a9998446a3584cb973dbf31c",
+          "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.110 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo e7b6c36e. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.1 release asset for per-question measurements.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "91994ee65d7e0c7bde59322800636db2b70b4e16",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/mecattaf/clef2-gufo-extension"
+    },
     "cohere_transcribe": {
       "base_model": "Cohere Transcribe 2",
       "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
@@ -411,6 +468,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:9ccfcb800993aa57a8a5de111743abb95be0db7df9124109245f6fb51a30cdbf",
+          "notes": "Correct the engine description and distinguish BF16 checkpoint storage from the F16 GPU representation. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5d36b47a7674bb8d7852b4b22f925b8ae6cfb052",
+          "version": "0.1.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:78d9f4c2d633688e8b992a0612db7d74d22ced583239a11315ee2e23c2e3f493",
           "notes": "Measured on gfx1151 (Linux 7.4.0-rc6, 2026-12-13, gufo 0.41.0): 270M parity (G0 108 checks, G1 with a revised cosine gate), 27B load and requests through gufo serve decision, 27B parity against an FP32 reference (37/37; against the BF16 reference one SAE misses the FVU gate, 0.0153 vs 0.01), steering and speed. Not run: sae-big and sae-wide on the 27B, 65k SAEs, parity past 30 generated tokens at 27B, device contexts past 16,384. GPU only: no CPU engine is selected by auto or hip.",
@@ -439,6 +506,16 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:47cacda01be1b6708fae0c35c92da881af937e573c351f02904f0bedb1ce1d36",
+          "notes": "Update SDK and flake integration, declare ROCm dependencies and document academic OCR tests and a process-local HIPRTC workaround for the separate Python layout pipeline. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "7301228201857e95d6fbd4ddcd5b353c8bf3912b",
+          "version": "0.1.3"
+        },
         {
           "api_version": ">= 0.3.65",
           "digest": "sha256:38b489385fed2c7f69ecbde9c53f2eb12539b08d0cbfd65f82175d6769499a56",
@@ -473,8 +550,8 @@
       "source": "https://github.com/mecattaf/granite-gufo-extension"
     },
     "gufo3d": {
-      "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D",
-      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D mesh refiner as object_generation providers, with a print step (watertight STL/GLB)",
+      "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D, Direct3D-V3",
+      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB)",
       "drafting": [],
       "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
       "image_input": true,
@@ -487,6 +564,16 @@
         "FP32"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.82",
+          "digest": "sha256:7bc1540198a73fc141868c470e4d6fc75a36a3989d1af4e5124bc7de29b0add8",
+          "notes": "Adds the Direct3D-V3-1.1 mesh refiner as provider direct3d (model direct3d-v3): coarse GLB as gufo.mesh plus the same image, cascade 512 / 1024 / 1536, options steps, guidance, gufo.max_tokens, gufo.max_faces; reads the official safetensors, image encoder DINOv3 ViT-H+/16 (gated, DINOv3 License; server option --direct3d-image-encoder). Parity with the original code on the GPU (whole 512 stage F-score@0.005 1.0). Through the provider route on gfx1151 / Windows a 1024 job took 223 s; 1536 took 590 s in the GPU test program. The other four providers are unchanged from 0.2.0. Weights are not bundled.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "ff0b192d447e499a7d173af12b8be94c282f257f",
+          "version": "0.3.0"
+        },
         {
           "api_version": ">= 0.3.82",
           "digest": "sha256:b1fb37a2f7f82afa819506e343883d982f1426b0bf3b34d6354097c90ed02780",
@@ -543,6 +630,16 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:70fffa147c5fe5e2c23b9af975972df633a3dcb3c55dcb8044585c84bfd7710f",
+          "notes": "Declare the ROCm and Rust build requirements and refresh the Gufo flake pin. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "889946fb0a2a29f09fe0d0fcdd532b7d46762c07",
+          "version": "0.1.3"
+        },
         {
           "api_version": ">= 0.3.65",
           "digest": "sha256:efaea043c5ae0ee6e447d68da8fa36e7632762fdc315fc1a2711d0b7962538b2",
@@ -751,6 +848,26 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:ed2ebe83c0026d84e16f49dd5cdf4f96ed8d8ffa9fbf189b887dbba653fdfecd",
+          "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "180c33dab31f91557dfac33eedfca39f715df58d",
+          "version": "0.2.2"
+        },
+        {
+          "api_version": ">= 0.3.110, < 0.3.111",
+          "digest": "sha256:b14839393e17b3b78fbdbd001a46c543fcb114a935b8341bdc613db9102f0517",
+          "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "56404101d5e3014e33389df57008257bf1d64fb2",
+          "version": "0.2.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:c3dc6e80156aa46e1957f7a0214fbf4008842d6007c6a88e1d8c05b5771b6ed0",
           "notes": "Adds the Q8_0 text file (ggml-org quantization of the BF16 file, model id medgemma-2-26B-A4B-it-Q8_0), served with the BF16 vision sidecar; the Q8_0 sidecar is not supported. BF16 unchanged. Measured on gfx1151 with Gufo 0.41.0 against the CPU reference on the same Q8_0 file: decode mean KL 5.0e-07 and 9.5e-05 on two prompts (limit 1e-4), one-call prefill 8.5e-06 and 9.5e-05 (limit 1e-3); both fail on e1-chads (4.6e-02 decode, 5.2e-02 prefill) because of a router near-tie (margin 2.1e-05, the smallest of 990), measured by replaying every device layer in FP32, not a code defect. One text and one image request through gufo serve llm complete: 30.5 GiB peak GPU memory at 131,072 context, 48.5 tok/s decode (median of three, idle host; BF16 28.1). Image parity at 1120 against the same reference fed the reference encoder's rows: mean KL 2.1e-02 (limit 4.505e-02, frozen from BF16). Not run: Q4_K_M and Q6_K, Q8_0 sidecar, gufo prompt on Q8_0, MTP, transformers reference, task agreement, multi-image.",
@@ -868,6 +985,16 @@
         "UD-Q6_K_XL"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:63f02cf1219dda32e237c17ba0e8d97e442856deb556e40fd0c4427a1afe4637",
+          "notes": "Keep the failed fast prefill experiment out of serving, make the local GGUF identifier path-only and update build and licensing details. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.4.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9f41c79d15168fabde67a6b1d28a1e636478e40d",
+          "version": "0.4.1"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:4f66a56f230a926601f0332768ea8c2f8a764ac5ad0b47e6072bc3c00e010182",
@@ -1157,6 +1284,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:54f8c325803bd245e299d15c22272bd63f52b64a26bbb8b680cbb86c04d68dc2",
+          "notes": "Declare the Rust toolchain and cover the Q8 header and arena size contract. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5ce5911fcaa1c8daad48ea108ef1ebfa225be0d3",
+          "version": "0.2.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:773ccd7c86d997f4a3388873022adcbd62134e19c2ccbb3c299edebcad088d96",
           "notes": "Same model, provider, format and NPU requirement as 0.1.0 (decision provider privacy-filter for openai/privacy-filter@7ffa9a04, bfp16 on the AMD XDNA NPU through Gufo's experimental BfpGemm program, attention, router and SwiGLU on 8 host threads; it refuses to start without an XDNA device), with packed expert matrices: 12 or 24 experts per NPU matrix, one BfpGemm instance instead of two, a reused host workspace, and each layer's expert tables released after its upload. Measured on a Strix Halo NPU (Linux 7.4.0-rc6, amdxdna, firmware 1.1.2.65, Gufo 0.41.0): 0.1.0 and 0.2.0 interleaved in one job on a quiet host: 300-token windows 203.5 to 118.5 ms, 512 tokens 240.5 to 158.0 ms, 4,096 tokens 1,447.5 to 917.5 ms (4,464 tokens/s), 128 tokens 93.5 to 97.5 ms; served 300-token requests p50 125 ms, p95 129 ms; 3.08 GiB resident while serving, 3.48 GiB peak (0.1.0: 8.30 GiB); host CPU 1.2 to 1.5 CPU-seconds per 1,000 tokens. Frozen evaluation (545 rows): number-format gate passes as in 0.1.0 (recall 0.20 and 0.29 point below FP32, no fixture span changed), spans equal to the 0.1.0 device run in 545 of 545 rows; the packed and unpacked layouts give bit-equal logits on the device. Service check: 24 concurrent answers equal to sequential ones, a 131,072-character request answered. Beside a second NPU extension (Qwen3Guard-Stream) both serve; the NPU is time-shared while both are busy, an idle neighbour costs nothing. q8 and q8x2 measured slower than bfp16 and not served. Not run: GPU and NPU work at once, a long soak. A redaction aid, not an anonymisation guarantee; output is opf's span schema, not moderation-shaped.",
@@ -1292,6 +1429,26 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:4bd147204a5ca32ac5c819cbae9dd30689e646a88f83c75a7b89bc76a6ad59b5",
+          "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9c2e457561d34ff88f844531a0946db1b4cd3f7f",
+          "version": "0.1.2"
+        },
+        {
+          "api_version": ">= 0.3.110, < 0.3.111",
+          "digest": "sha256:c1e71e65adbe2e2016d071ec4f3ae0d311eb9174cfc14081ab8d93d76956c9a8",
+          "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "73184983746287c999a75747b8a10c2f48aceb7f",
+          "version": "0.1.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:1c9fce52f0c8e4935366591e3ae227822d918b15de656ce4d486cadc51609b2a",
           "notes": "First release. One provider (qwen38-jlens, capability decision, key gguf:qwen27, depends on the in-tree qwen extension) and one model id (qwen3.8-27b-jlens) reading the unsloth UD-Q8_K_XL (default) or UD-Q4_K_XL GGUF and the eyes-ml Qwen3.8-27B jacobian lens; GPU (HIP) only. HOST DEPENDENCY: the per-layer lens needs hidden-state layer selection in Gufo (TextHiddenStateRequest::layers, gufo-org/gufo#2001). On stock Gufo 0.41.0 the extension installs and serves the anchor layer (63) only and rejects source layers with an error naming that pull request. Measured on gfx1151 against a bf16 reference (8 prompts, 193 positions): served Q8 top-1 0.979 over layers 16 to 62, anchor 0.984; docs/QUALITY.md says what was and was not measured.",
@@ -1306,7 +1463,7 @@
     },
     "qwen3_embedding": {
       "base_model": "Qwen3-Embedding 0.6B",
-      "description": "Qwen3-Embedding-0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
+      "description": "Qwen3-Embedding 0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
       "drafting": [],
       "homepage": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
       "image_input": false,
@@ -1315,9 +1472,21 @@
         "@twstagg"
       ],
       "quantization": [
-        "BF16"
+        "BF16",
+        "Q8_0",
+        "F16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.94",
+          "digest": "sha256:ebae7d38d125bfa84dc67ab002e07b1f34403cdc31328d6cba527a43f828514c",
+          "notes": "Fixes the GGUF query prompt so the Q8_0 and F16 install sets present queries exactly like BF16. A GGUF install set holds only its single .gguf file and no config_sentence_transformers.json, so the fallback now returns the released checkpoint's exact query template: `Instruct: Given a web search query, retrieve relevant passages that answer the query` followed by a newline and `Query:`. The first submitted 0.2.x revision used the bare instruction text without the `Instruct:` prefix or the newline and `Query:` suffix, so its GGUF query embeddings differed silently from BF16. Raises the API floor to >= 0.3.93, the first host API revision containing gufo-org/gufo#1970 (commit 12dbb0d9), which the GGUF tokenizer path relies on; 0.2.0 declared >= 0.3.0. Adds a CPU probe test covering a GGUF-only install set and the exact prompt. No weights or kernels changed.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "a6c8018b7f11732690c9d30f61e21f2785c42b52",
+          "version": "0.2.1"
+        },
         {
           "api_version": ">= 0.3.0",
           "digest": "sha256:3a65868010e7e53e7c50ce475a0d5d24f0798ec90caab7c0acc5caec2696eed0",
@@ -1346,6 +1515,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:a5ea24ac564f2f09bc024b5b6ed675d341b844c5a5bd30ebe65e539b9f64ac42",
+          "notes": "Bound prompt configuration reads to 1 MiB before parsing and declare the HIP runtime dependency. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "0b6a631039e174822e358a992d9938c7684cd567",
+          "version": "0.1.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:6b878fd45af7e35b2e215005dda4f08a4d85f5b6eceac0a4a039b60191a7c5b0",
           "notes": "New extension for Qwen3-Embedding-4B, a sibling of qwen3_embedding_8b with the same engine and the model shape passed at run time: no shared provider, key or model id with qwen3_embedding_8b or qwen3_embedding. One HIP provider (qwen3-embedding-4b, capability embeddings, key gguf:qwen3_embedding_4b) reading the official Qwen/Qwen3-Embedding-4B-GGUF Q8_0 file pinned in models.lock.json. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76): kernel tests pass at the 4B and 8B widths; vectors against a llama.cpp b9925 reference on 128 texts give min cosine 0.999263, mean 0.999728 (gate 0.999 / 0.9995), also over gufo serve embedding; against the original checkpoint in FP32, min 0.999570, mean 0.999813. 7.14 GB of GPU-visible memory when loaded. docs/QUALITY.md says what was and was not run.",
@@ -1373,6 +1552,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:3ade816827826d258feaa4cd1995db3519846edb8436206580e4272d4e03c0ed",
+          "notes": "Use the dedicated gguf:qwen3_embedding_8b key and declare the HIP runtime dependency. Served model IDs are unchanged. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d2fdd27da79696b30298cd7abaec1a5c557a8744",
+          "version": "0.2.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:e4e7d0a88a05d6e3eda335a572b8904d20e50df992b9976eaf5be766d6ee7b2d",
           "notes": "New extension for Qwen3-Embedding-8B, separate from qwen3_embedding (Qwen3-Embedding-0.6B): no shared provider, key or model id. One HIP provider (qwen3-embedding-8b, capability embeddings, key gguf:qwen3) reading the official Qwen/Qwen3-Embedding-8B-GGUF Q8_0 file pinned in models.lock.json. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76): kernel tests pass; vectors against a llama.cpp b9925 reference on 128 texts give min cosine 0.999063, mean 0.999743 (gate 0.999 / 0.9995), also over gufo serve embedding. The stricter 0.999508 target is not reached in the default exact mode (2 of 128 texts below it). docs/QUALITY.md says what was and was not run.",
@@ -1386,7 +1575,7 @@
       "source": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension"
     },
     "qwen3_guard": {
-      "base_model": "Qwen3Guard 0.6B, 4B, 8B",
+      "base_model": "Qwen3Guard 0.6B, 4B, 8B, Qwen3-4B-SafeRL",
       "description": "Qwen3Guard safety classifiers as decision providers: Gen 0.6B, 4B and 8B on the GPU (HIP, gfx1151), Stream 0.6B on the XDNA NPU and Stream 4B and 8B on the GPU, with prompt and response moderation, categories and refusal, OpenAI moderation-shaped results and token-by-token moderation of streamed replies; plus Qwen3-4B-SafeRL as a bounded greedy completion on the GPU",
       "drafting": [],
       "homepage": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
@@ -1400,6 +1589,16 @@
         "Q8_0 x2 (NPU)"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:81cbfeea7603b01ae59cd890b3bc0eeba9df916dedc980a046d8b12997fcac48",
+          "notes": "Use explicit weight locations and document SafeRL as a bounded greedy decision provider. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.3.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "de9c3178b7b1e4783f290c8c50e7c1e76a964246",
+          "version": "0.3.1"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:6e8ce47efe63d853ed510ed0c6d63c1e5a1f5fc8bb7634d70d181133cf7df9d1",
@@ -1449,6 +1648,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:e5ac4f89510ea253718113fbab39d908de9b992b6b5548a29656aecfe0b990cc",
+          "notes": "Declare the HIP runtime dependency and document how to select Q8_0. The -q8 suffix identifies a served model, not a separate download. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9ccacf9659ad6e5070a47f2a5db89f8c95c8d6ee",
+          "version": "0.2.1"
+        },
+        {
           "api_version": ">= 0.3.76",
           "digest": "sha256:3914c366439e5cd382d4b69623c16654ee72519eb234cf61d0b7ac2aaa9443e6",
           "notes": "Adds a Q8_0 form under --qwen3-reranker-8b-weights q8_0|bf16 (model id qwen3-reranker-8b-q8); the BF16 engine and id of 0.1.0 are unchanged and stay the default. Q8_0 is made at load from the official BF16 safetensors (no third-party file): the seven linears of every layer are quantized; the embedding table, norms and yes/no head rows keep their precision. Measured on gfx1151 with Gufo v0.41.0: Q8_0 misses the filed gate G1 (abs(dmargin) mean 0.0495, max 0.1701 against 0.030 and 0.15) and passes the pre-declared relaxation G1r, G2q (0.0017) and G4 on /v1/rerank and /v2/rerank (0.0186); top-1 6 of 6, tau 0.9897. The miss is the weight rounding: the engine is within 0.0047 of the FP32 official code on the same Q8_0-rounded weights. Hence opt-in. Q8_0 against BF16 in the same job: weights 8.03 against 14.26 GiB, peak GTT 11.9 against 16.9 GB, load 3.5 against 2.3 s from page cache, 2.7 to 3.6 times slower (836 against 2,240 tok/s on 8 short pairs). Not run: serving by model id, versions other than 0.41.0.",
@@ -1486,6 +1695,26 @@
         "Q8_0"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:e3587d8bf1b23e8c82219171b79556ed95c27b60d339a7e4187abce5241a4178",
+          "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "98b4a91f6aa9b4015cb00fa6998abf3881a2288e",
+          "version": "0.2.2"
+        },
+        {
+          "api_version": ">= 0.3.110, < 0.3.111",
+          "digest": "sha256:f4ff275d191efb2365db23052249e00695232b598beb5dfc1acd0b3d976539a3",
+          "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "522996b78ae323b7b9d5ef0be345981851fd0086",
+          "version": "0.2.1"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:e6f91e325e2971c9d9e276e80510e9b7f2038b6291dad7554020ecf7f3ab00e7",
@@ -1580,6 +1809,16 @@
         "NVFP4"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:c4c09c5280087715f6f56dc4511dec18039260f33e3b56c387be6197abe22614",
+          "notes": "Check mapped extents before NVFP4 uploads and remove unused files from the weight lock. Update attribution and build inputs. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "68237d0f5649a449239407e81e5985007adf7073",
+          "version": "0.1.1"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:aee5e421eb95475229bfe9f0fcc5b75ce823bc289cfb6ea0109a1161c8eb5d91",

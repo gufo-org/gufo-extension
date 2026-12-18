@@ -17,6 +17,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.2.1",
+      "revision": "9ccacf9659ad6e5070a47f2a5db89f8c95c8d6ee",
+      "digest": "sha256:e5ac4f89510ea253718113fbab39d908de9b992b6b5548a29656aecfe0b990cc",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Declare the HIP runtime dependency and document how to select Q8_0. The -q8 suffix identifies a served model, not a separate download. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0."
+    },
+    {
       "version": "0.2.0",
       "revision": "2a1bd07507819a1a76dc84467fc971243502891f",
       "digest": "sha256:3914c366439e5cd382d4b69623c16654ee72519eb234cf61d0b7ac2aaa9443e6",
