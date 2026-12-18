@@ -185,9 +185,11 @@ with metric, parameter and category ids from
      registry requires it because the catalogue groups numbers by platform,
      and gufo never compares a result with a reference measured on another
      platform;
-   - raw `evidence` may stay inline on runs and results. gufo's own tree
-     moves it to `artifacts/evidence/<run>.json` side files; the registry
-     reads only the benchmarks file, so do not rely on side files.
+   - do not publish raw `evidence`. gufo keeps it out of its repository and
+     model-bench moves it next to the local run logs, including when it
+     writes an extension's file. The validator still accepts inline
+     evidence on runs and results, but the registry reads only the
+     benchmarks file and never side files.
 3. Commit the file in the extension's repository. A file cannot name the
    commit that adds it, so `revision` may be any other commit whose tree
    differs from the release's only in the benchmarks file and regular

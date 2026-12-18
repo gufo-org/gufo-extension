@@ -196,9 +196,9 @@ class BenchmarksTest(unittest.TestCase):
                 self.assertTrue(any(message in e for e in errors), errors)
 
     def test_inline_evidence_is_accepted(self):
-        # gufo moves evidence to side files only in its own tree; with
-        # require_sources=False its validator accepts it inline, and the
-        # registry reads only the benchmarks file.
+        # gufo keeps evidence out of its own tree and model-bench never
+        # publishes it; with require_sources=False the validator still
+        # accepts it inline, and the registry reads only the benchmarks file.
         document = benchmarks()
         document["runs"][GUFO_RUN]["evidence"] = {"samples": [1, 2]}
         document["suites"][0]["results"][0]["evidence"] = {"rows": [{"prefill": 1.0}]}
