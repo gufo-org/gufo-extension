@@ -124,6 +124,11 @@ class BenchmarksTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNotNone(benchmarks_path_error(path))
 
+    def test_gufo_ref_stays_in_gufo(self):
+        for ref in ("main/../../../other/repo/main", "a..b", "main//x", "/main", "-x", ""):
+            with self.subTest(ref=ref), self.assertRaises(SystemExit):
+                gufo_benchmarks(ref=ref)
+
     def test_accepts_the_fixture(self):
         self.assertEqual(self.errors(benchmarks()), [])
         self.assertEqual(measured_revisions(benchmarks()), ["1" * 40])

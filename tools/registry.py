@@ -57,7 +57,9 @@ OPTIONAL_RELEASE_FIELDS = {"notes", "benchmarks"}
 # Self-reported benchmarks: a gufo benchmarks.json in the release tree,
 # validated by gufo's own validator and metric registry.
 GUFO_RAW = "https://raw.githubusercontent.com/gufo-org/gufo/{ref}/"
-GUFO_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+# A Git ref name: no ".." or "//", which raw.githubusercontent.com resolves
+# as path steps, to a file of another repository.
+GUFO_REF = re.compile(r"^(?!.*\.\.)(?!.*//)[A-Za-z0-9][A-Za-z0-9._/-]*$")
 GUFO_FILES = ("tools/gufo/benchmarks/core.py", "schemas/benchmark-metrics.json")
 BENCHMARK_SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 BENCHMARK_MAX_BYTES = 8 << 20
