@@ -9,18 +9,17 @@
   registry.py benchmarks FILE NAME VERSION
                                  validate a benchmarks.json before releasing it
 
-verify and benchmarks read gufo's benchmark schemas from gufo main; pass
---gufo-schemas DIR (holding benchmarks.schema.json and benchmark-metrics.json)
-to use local copies instead. verify --base REV checks benchmarks only of
-releases added or changed since registry commit REV: merged files were
-checked against the schema of their day.
+verify and benchmarks validate with gufo's own tools/gufo/benchmarks/core.py
+and schemas/benchmark-metrics.json, downloaded from gufo main (--gufo-ref REF
+for another ref), or read from a gufo checkout with --gufo-dir DIR. verify
+--base REV checks benchmarks only of releases added or changed since registry
+commit REV: merged files were checked against the format of their day.
 """
-import datetime
 import hashlib
+import importlib.util
 import json
-import math
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -56,12 +55,12 @@ RELEASE_FIELDS = {"version", "revision", "digest", "api_version", "platforms",
                   "notes", "benchmarks"}
 OPTIONAL_RELEASE_FIELDS = {"notes", "benchmarks"}
 # Self-reported benchmarks: a gufo benchmarks.json in the release tree,
-# validated against gufo's own schema and metric registry.
-GUFO_SCHEMAS = "https://raw.githubusercontent.com/gufo-org/gufo/main/schemas/"
-BENCHMARK_SCHEMA = "benchmarks.schema.json"
-BENCHMARK_METRICS = "benchmark-metrics.json"
-BENCHMARK_FORMAT = "gufo-benchmarks/1"
+# validated by gufo's own validator and metric registry.
+GUFO_RAW = "https://raw.githubusercontent.com/gufo-org/gufo/{ref}/"
+GUFO_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+GUFO_FILES = ("tools/gufo/benchmarks/core.py", "schemas/benchmark-metrics.json")
 BENCHMARK_SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
+BENCHMARK_MAX_BYTES = 8 << 20
 # gufo's benchmarks cover gfx1151 only for now.
 BENCHMARK_ARCHITECTURES = {"gfx1151"}
 GIT = ["git", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false"]
@@ -169,282 +168,100 @@ def _not_json(constant):
 
 def parse_json(text):
     """Strict JSON: no NaN or Infinity, which Python's parser accepts."""
-    return json.loads(text, parse_constant=_not_json)
+    try:
+        return json.loads(text, parse_constant=_not_json)
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
 
 
-# A subset of JSON Schema draft 2020-12, enough for gufo's benchmark schema.
-# A keyword outside it raises SchemaUnsupported, so the check fails loudly
-# instead of passing a rule it did not apply.
-class SchemaUnsupported(Exception):
-    pass
+class GufoBenchmarks:
+    """gufo's reference validator and metric registry, from one gufo ref."""
+
+    def __init__(self, core, registry, origin):
+        self.core, self.registry, self.origin = core, registry, origin
 
 
-SCHEMA_ANNOTATIONS = {"$schema", "$id", "$comment", "$defs", "definitions", "$anchor",
-                      "title", "description", "default", "examples", "deprecated",
-                      "readOnly", "writeOnly"}
-SCHEMA_KEYWORDS = {"$ref", "type", "const", "enum", "minLength", "maxLength", "pattern",
-                   "format", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
-                   "multipleOf", "items", "prefixItems", "minItems", "maxItems",
-                   "uniqueItems", "contains", "required", "properties",
-                   "patternProperties", "additionalProperties", "propertyNames",
-                   "minProperties", "maxProperties", "dependentRequired", "allOf",
-                   "anyOf", "oneOf", "not", "if", "then", "else"}
-ISO_DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+_gufo = {}
 
 
-def _is_type(value, name):
-    number = isinstance(value, (int, float)) and not isinstance(value, bool)
-    checks = {"null": value is None, "boolean": isinstance(value, bool),
-              "integer": number and float(value).is_integer(), "number": number,
-              "string": isinstance(value, str), "array": isinstance(value, list),
-              "object": isinstance(value, dict)}
-    if name not in checks:
-        raise SchemaUnsupported(f"unknown JSON Schema type {name!r}")
-    return checks[name]
-
-
-def _json_equal(a, b):
-    if isinstance(a, bool) or isinstance(b, bool):
-        return type(a) is type(b) and a == b
-    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        return a == b
-    if isinstance(a, list) and isinstance(b, list):
-        return len(a) == len(b) and all(map(_json_equal, a, b))
-    if isinstance(a, dict) and isinstance(b, dict):
-        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
-    return type(a) is type(b) and a == b
-
-
-def _resolve(reference, root):
-    if not isinstance(reference, str) or not reference.startswith("#"):
-        raise SchemaUnsupported(f"only local $ref is supported, not {reference!r}")
-    node = root
-    for token in reference[1:].split("/")[1:]:
-        token = token.replace("~1", "/").replace("~0", "~")
-        try:
-            node = node[int(token)] if isinstance(node, list) else node[token]
-        except (KeyError, IndexError, ValueError, TypeError):
-            raise SchemaUnsupported(f"$ref {reference!r} does not resolve") from None
-    return node
-
-
-def schema_errors(value, schema, root=None, where="$"):
-    """Where `value` breaks `schema`, as 'path: message' lines."""
-    errors = []
-    _apply(value, schema, schema if root is None else root, where, errors)
-    return errors
-
-
-def _apply(value, schema, root, where, errors):
-    if schema is True:
-        return
-    if schema is False:
-        errors.append(f"{where}: is not allowed")
-        return
-    if not isinstance(schema, dict):
-        raise SchemaUnsupported(f"a schema is an object or a boolean, not {schema!r}")
-    unsupported = set(schema) - SCHEMA_KEYWORDS - SCHEMA_ANNOTATIONS
-    if unsupported:
-        raise SchemaUnsupported(f"unsupported JSON Schema keywords {sorted(unsupported)}")
-
-    def add(message):
-        errors.append(f"{where}: {message}")
-
-    def passes(subschema, at=where, target=value):
-        found = []
-        _apply(target, subschema, root, at, found)
-        return not found
-
-    if "$ref" in schema:
-        _apply(value, _resolve(schema["$ref"], root), root, where, errors)
-    if "type" in schema:
-        types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
-        if not any(_is_type(value, t) for t in types):
-            return add(f"must be {' or '.join(types)}")
-    if "const" in schema and not _json_equal(value, schema["const"]):
-        add(f"must be {json.dumps(schema['const'])}")
-    if "enum" in schema and not any(_json_equal(value, v) for v in schema["enum"]):
-        add(f"must be one of {json.dumps(schema['enum'])}")
-
-    if isinstance(value, str):
-        if len(value) < schema.get("minLength", 0):
-            add(f"must have at least {schema['minLength']} characters")
-        if "maxLength" in schema and len(value) > schema["maxLength"]:
-            add(f"must have at most {schema['maxLength']} characters")
-        if "pattern" in schema and not re.search(schema["pattern"], value):
-            add(f"must match {schema['pattern']}")
-        if schema.get("format") == "date":
+def gufo_benchmarks(directory=None, ref="main"):
+    """gufo's tools/gufo/benchmarks/core.py (standard library only) and
+    schemas/benchmark-metrics.json, from the gufo checkout `directory` or
+    downloaded from gufo `ref`. core.py is gufo's hand-written equivalent of
+    schemas/benchmarks.schema.json, so the JSON Schema itself is not read."""
+    origin = str(Path(directory).resolve()) if directory else GUFO_RAW.format(ref=ref)
+    if origin in _gufo:
+        return _gufo[origin]
+    if not directory and not GUFO_REF.match(ref):
+        raise SystemExit(f"invalid gufo ref {ref!r}")
+    with tempfile.TemporaryDirectory() as temp:
+        files = {}
+        for name in GUFO_FILES:
+            target = Path(temp) / Path(name).name
             try:
-                valid = bool(ISO_DATE.match(value)) and bool(datetime.date.fromisoformat(value))
-            except ValueError:
-                valid = False
-            if not valid:
-                add("must be an ISO date YYYY-MM-DD")
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        for keyword, holds in (("minimum", lambda v, b: v >= b),
-                               ("maximum", lambda v, b: v <= b),
-                               ("exclusiveMinimum", lambda v, b: v > b),
-                               ("exclusiveMaximum", lambda v, b: v < b)):
-            if keyword in schema and not holds(value, schema[keyword]):
-                add(f"must satisfy {keyword} {schema[keyword]}")
-        if "multipleOf" in schema and not float(value / schema["multipleOf"]).is_integer():
-            add(f"must be a multiple of {schema['multipleOf']}")
-    if isinstance(value, list):
-        if len(value) < schema.get("minItems", 0):
-            add(f"must have at least {schema['minItems']} items")
-        if "maxItems" in schema and len(value) > schema["maxItems"]:
-            add(f"must have at most {schema['maxItems']} items")
-        if schema.get("uniqueItems") and any(_json_equal(a, b) for i, a in enumerate(value)
-                                             for b in value[i + 1:]):
-            add("items must be unique")
-        prefix = schema.get("prefixItems", [])
-        for index, item in enumerate(value):
-            subschema = prefix[index] if index < len(prefix) else schema.get("items", True)
-            _apply(item, subschema, root, f"{where}[{index}]", errors)
-        if "contains" in schema and not any(passes(schema["contains"], target=item)
-                                            for item in value):
-            add("must contain an item matching 'contains'")
-    if isinstance(value, dict):
-        for key in schema.get("required", []):
-            if key not in value:
-                add(f"missing {key!r}")
-        if len(value) < schema.get("minProperties", 0):
-            add(f"must have at least {schema['minProperties']} members")
-        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
-            add(f"must have at most {schema['maxProperties']} members")
-        for key, needed in schema.get("dependentRequired", {}).items():
-            if key in value:
-                for other in needed:
-                    if other not in value:
-                        add(f"{key!r} requires {other!r}")
-        properties = schema.get("properties", {})
-        patterns = schema.get("patternProperties", {})
-        for key, item in value.items():
-            at = f"{where}.{key}"
-            if "propertyNames" in schema:
-                _apply(key, schema["propertyNames"], root, f"{at} (name)", errors)
-            matched = key in properties
-            if matched:
-                _apply(item, properties[key], root, at, errors)
-            for pattern, subschema in patterns.items():
-                if re.search(pattern, key):
-                    matched = True
-                    _apply(item, subschema, root, at, errors)
-            if not matched and "additionalProperties" in schema:
-                if schema["additionalProperties"] is False:
-                    add(f"unknown member {key!r}")
+                if directory:
+                    target.write_bytes((Path(directory) / name).read_bytes())
                 else:
-                    _apply(item, schema["additionalProperties"], root, at, errors)
-
-    for subschema in schema.get("allOf", []):
-        _apply(value, subschema, root, where, errors)
-    if "anyOf" in schema and not any(passes(s) for s in schema["anyOf"]):
-        add("matches none of anyOf")
-    if "oneOf" in schema and sum(passes(s) for s in schema["oneOf"]) != 1:
-        add("must match exactly one of oneOf")
-    if "not" in schema and passes(schema["not"]):
-        add("matches a schema it must not match")
-    if "if" in schema:
-        branch = schema.get("then" if passes(schema["if"]) else "else", True)
-        _apply(value, branch, root, where, errors)
-
-
-def _non_finite(value, where="$"):
-    """Paths of numbers JSON cannot carry: 1e999 parses as infinity."""
-    if isinstance(value, float) and not math.isfinite(value):
-        return [where]
-    if isinstance(value, dict):
-        return [p for k, v in value.items() for p in _non_finite(v, f"{where}.{k}")]
-    if isinstance(value, list):
-        return [p for i, v in enumerate(value) for p in _non_finite(v, f"{where}[{i}]")]
-    return []
-
-
-_gufo_schemas = {}
-
-
-def gufo_schemas(directory=None):
-    """gufo's benchmarks.schema.json and benchmark-metrics.json, read from
-    `directory` when given, else downloaded from gufo main."""
-    key = str(directory or "")
-    if key in _gufo_schemas:
-        return _gufo_schemas[key]
-    loaded = []
-    for name in (BENCHMARK_SCHEMA, BENCHMARK_METRICS):
+                    with urllib.request.urlopen(origin + name, timeout=60) as response:
+                        target.write_bytes(response.read())
+            except OSError as error:
+                raise SystemExit(f"cannot read gufo's {name} from {origin}: {error}")
+            files[name] = target
+        spec = importlib.util.spec_from_file_location("gufo_benchmarks_core",
+                                                      files[GUFO_FILES[0]])
+        core = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = core
         try:
-            if directory:
-                text = (Path(directory) / name).read_text()
-            else:
-                with urllib.request.urlopen(GUFO_SCHEMAS + name, timeout=60) as response:
-                    text = response.read().decode()
-            loaded.append(parse_json(text))
-        except (OSError, ValueError) as error:
-            raise SystemExit(f"cannot read gufo's {name} from "
-                             f"{directory or GUFO_SCHEMAS}: {error}")
-    if (not isinstance(loaded[1], dict)
-            or loaded[1].get("schema") != "gufo-benchmark-metrics/1"):
-        raise SystemExit(f"{BENCHMARK_METRICS} is not gufo-benchmark-metrics/1")
-    _gufo_schemas[key] = tuple(loaded)
-    return _gufo_schemas[key]
+            spec.loader.exec_module(core)
+            registry = parse_json(files[GUFO_FILES[1]].read_text(encoding="utf-8"))
+            problems = core.validate_registry(registry)
+        except Exception as error:  # a broken gufo ref, not a broken release
+            raise SystemExit(f"cannot load gufo's benchmark validator from {origin}: {error!r}")
+    if problems:
+        raise SystemExit(f"gufo's {GUFO_FILES[1]} at {origin} is invalid: {problems[0]}")
+    _gufo[origin] = GufoBenchmarks(core, registry, origin)
+    return _gufo[origin]
 
 
 def _members(value):
     return value if isinstance(value, dict) else {}
 
 
-def _items(value):
-    return value if isinstance(value, list) else []
+def subject_engines(document):
+    return [key for key, engine in _members(_members(document).get("engines")).items()
+            if _members(engine).get("role") == "subject"]
 
 
-def benchmarks_errors(document, schema, metrics, name, version):
+def benchmarks_errors(document, gufo, name, version):
     """Why `document` cannot be published as release `version` of extension
-    `name`: gufo's schema, gufo's metric registry, then the registry's own
-    provenance rules. Empty when it can."""
-    errors = [f"non-finite number at {p}" for p in _non_finite(document)]
-    errors += schema_errors(document, schema)
-    if errors or not isinstance(document, dict):
-        return errors or ["a benchmarks file is a JSON object"]
+    `name`: gufo's own validator first, then the registry's provenance rules.
+    Empty when it can."""
+    try:
+        errors = list(gufo.core.validate(document, gufo.registry, require_sources=False))
+    except Exception as error:  # malformed input that crashes the validator
+        return [f"gufo's validator failed on the file: {error!r}"]
+    if not isinstance(document, dict):
+        return errors
     fail = errors.append
-    if document.get("schema") != BENCHMARK_FORMAT:
-        fail(f"schema must be {BENCHMARK_FORMAT!r}")
-    known_metrics = _members(metrics.get("metrics"))
-    known_parameters = _members(metrics.get("parameters"))
-    profiles = _members(metrics.get("profiles"))
-    model = _members(document.get("model"))
-    if "sources" in model:
+    if "sources" in _members(document.get("model")):
         fail("model.sources names gufo source paths; an extension leaves it out")
-    category = model.get("category")
-    if category not in profiles:
-        fail(f"model.category {category!r} is not a profile in {BENCHMARK_METRICS}")
-    variants = _members(model.get("variants"))
-    hosts = _members(document.get("hosts"))
-    engines = _members(document.get("engines"))
-    runs = _members(document.get("runs"))
-
-    for host_id, host in hosts.items():
+    subjects = subject_engines(document)
+    if len(subjects) != 1:
+        fail(f"engines: exactly one engine has role \"subject\" (gufo running the "
+             f"extension), found {sorted(subjects)}")
+    for host_id, host in _members(document.get("hosts")).items():
         architecture = _members(host).get("gpuArchitecture")
         if architecture not in BENCHMARK_ARCHITECTURES:
             fail(f"hosts.{host_id}: gpuArchitecture {architecture!r}; only "
                  f"{', '.join(sorted(BENCHMARK_ARCHITECTURES))} is accepted for now")
-    for run_id, run in runs.items():
+    for run_id, run in _members(document.get("runs")).items():
         run = _members(run)
         where = f"runs.{run_id}"
-        if run.get("engine") not in engines:
-            fail(f"{where}: engine {run.get('engine')!r} is not in engines")
-        if run.get("host") not in hosts:
-            fail(f"{where}: host {run.get('host')!r} is not in hosts")
-        date = run.get("date")
-        try:
-            if not (isinstance(date, str) and ISO_DATE.match(date)
-                    and datetime.date.fromisoformat(date)):
-                raise ValueError
-        except ValueError:
-            fail(f"{where}: date must be an ISO date YYYY-MM-DD")
-        if run.get("engine") != "gufo":
+        if run.get("engine") not in subjects:
             continue
         extension = run.get("extension")
         if not isinstance(extension, dict):
-            fail(f"{where}: a gufo run carries extension {{name, version, revision}}")
+            fail(f"{where}: a subject run carries extension {{name, version, revision}}")
             continue
         if extension.get("name") != name:
             fail(f"{where}: extension.name is {extension.get('name')!r}, the entry is {name!r}")
@@ -454,123 +271,66 @@ def benchmarks_errors(document, schema, metrics, name, version):
         revision = extension.get("revision")
         if not isinstance(revision, str) or not REVISION.match(revision):
             fail(f"{where}: extension.revision must be the full 40-character measured commit")
-
-    suites = [_members(s) for s in _items(document.get("suites"))]
-    suite_ids = [s.get("id") for s in suites]
-    if len(set(suite_ids)) != len(suite_ids):
-        fail("suite ids must be unique")
-    for required in _items(_members(profiles.get(category)).get("required")):
-        # Met by the suite itself, or by per-variant suites <id>-<variant>.
-        if not any(s.get("id") == required
-                   or (s.get("variant") and s.get("id") == f"{required}-{s['variant']}")
-                   for s in suites):
-            fail(f"profile {category!r} requires suite {required!r} (it may be all todo)")
-
-    def typed(value, parameter):
-        kind = _members(known_parameters.get(parameter)).get("type")
-        if kind == "integer":
-            return isinstance(value, int) and not isinstance(value, bool)
-        if kind == "number":
-            return isinstance(value, (int, float)) and not isinstance(value, bool)
-        if kind == "string":
-            return isinstance(value, str)
-        return isinstance(value, bool)
-
-    for suite in suites:
-        where = f"suites.{suite.get('id')}"
-        axes = _items(suite.get("axes"))
-        fixed = _members(suite.get("fixed"))
-        suite_metrics = _items(suite.get("metrics"))
-        for metric in suite_metrics:
-            if metric not in known_metrics:
-                fail(f"{where}: metric {metric!r} is not in {BENCHMARK_METRICS}")
-        for parameter in list(axes) + list(fixed):
-            if parameter not in known_parameters:
-                fail(f"{where}: parameter {parameter!r} is not in {BENCHMARK_METRICS}")
-        for parameter, value in fixed.items():
-            if parameter in known_parameters and not typed(value, parameter):
-                fail(f"{where}: fixed {parameter} has the wrong type")
-            if parameter in axes:
-                fail(f"{where}: {parameter!r} is both fixed and an axis")
-        if "variant" in suite and suite["variant"] not in variants:
-            fail(f"{where}: variant {suite['variant']!r} is not in model.variants")
-        if "compare" in suite and suite["compare"] not in engines:
-            fail(f"{where}: compare {suite['compare']!r} is not in engines")
-        seen = set()
-        for index, result in enumerate(_items(suite.get("results"))):
-            result = _members(result)
-            at = f"{where}.results[{index}]"
-            engine = result.get("engine")
-            if engine not in engines:
-                fail(f"{at}: engine {engine!r} is not in engines")
-            params = _members(result.get("params"))
-            if set(params) != set(axes):
-                fail(f"{at}: params {sorted(params)} must be exactly the axes {axes}")
-            for parameter, value in params.items():
-                if parameter in known_parameters and not typed(value, parameter):
-                    fail(f"{at}: param {parameter} has the wrong type")
-            key = (engine, json.dumps(params, sort_keys=True))
-            if key in seen:
-                fail(f"{at}: duplicate result for {engine!r} {params}")
-            seen.add(key)
-            status, run = result.get("status"), result.get("run")
-            if status in ("measured", "inconclusive"):
-                if run not in runs:
-                    fail(f"{at}: run {run!r} is not in runs")
-                elif _members(runs[run]).get("engine") != engine:
-                    fail(f"{at}: run {run!r} measured another engine")
-            elif "run" in result:
-                fail(f"{at}: a {status} result carries no run")
-            values = _members(result.get("metrics"))
-            for metric, cell in values.items():
-                cell = _members(cell)
-                if metric not in suite_metrics:
-                    fail(f"{at}: {metric!r} is not a metric of the suite")
-                if cell.get("value") is None and cell.get("status") != "unsupported":
-                    fail(f"{at}: a null {metric!r} needs \"status\": \"unsupported\"")
-            if status == "measured":
-                for metric in suite_metrics:
-                    if "value" not in _members(values.get(metric)):
-                        fail(f"{at}: measured result has no value for {metric!r}")
-    by_id = {s.get("id"): s for s in suites}
-    for index, highlight in enumerate(_items(model.get("highlights"))):
-        highlight = _members(highlight)
-        at = f"model.highlights[{index}]"
-        suite = by_id.get(highlight.get("suite"))
-        if suite is None:
-            fail(f"{at}: suite {highlight.get('suite')!r} does not exist")
-            continue
-        if highlight.get("metric") not in _items(suite.get("metrics")):
-            fail(f"{at}: metric {highlight.get('metric')!r} is not a metric of the suite")
-        engine = highlight.get("engine")
-        if not any(_members(r).get("params") == highlight.get("params")
-                   and engine in (None, _members(r).get("engine"))
-                   for r in _items(suite.get("results"))):
-            fail(f"{at}: no result has params {highlight.get('params')}")
     return errors
 
 
 def measured_revisions(document):
-    """The extension commits the gufo runs of `document` measured."""
-    runs = _members(_members(document).get("runs"))
-    return sorted({_members(run.get("extension")).get("revision")
-                   for run in map(_members, runs.values())
-                   if run.get("engine") == "gufo"
-                   and REVISION.match(str(_members(run.get("extension")).get("revision")))})
+    """The extension commits the subject runs of `document` measured."""
+    subjects = subject_engines(document)
+    revisions = set()
+    for run in _members(_members(document).get("runs")).values():
+        run = _members(run)
+        revision = _members(run.get("extension")).get("revision")
+        if run.get("engine") in subjects and isinstance(revision, str) and REVISION.match(revision):
+            revisions.add(revision)
+    return sorted(revisions)
+
+
+def _git(tree, *args):
+    return subprocess.run(GIT + ["-C", str(tree), *args], check=True,
+                          capture_output=True).stdout
+
+
+def tree_entries(tree, revision):
+    """{path: (mode, type, object)} of every entry of `revision`, recursively;
+    no rename detection, so a moved file is a removal and an addition."""
+    entries = {}
+    for line in _git(tree, "ls-tree", "-r", "-z", "--full-tree", revision).split(b"\0"):
+        if line:
+            meta, path = line.split(b"\t", 1)
+            entries[path.decode("utf-8", "surrogateescape")] = tuple(meta.decode().split())
+    return entries
+
+
+def release_blob(tree, revision, path):
+    """The benchmarks file at `revision` as text: a regular blob, never a
+    link or the working tree, at most BENCHMARK_MAX_BYTES."""
+    entry = tree_entries(tree, revision).get(path)
+    if entry is None or entry[:2] != ("100644", "blob"):
+        raise ValueError(f"not a regular file at {revision}")
+    size = int(_git(tree, "cat-file", "-s", entry[2]))
+    if size > BENCHMARK_MAX_BYTES:
+        raise ValueError(f"{size} bytes, above the {BENCHMARK_MAX_BYTES} byte limit")
+    return _git(tree, "cat-file", "blob", entry[2]).decode("utf-8")
 
 
 def measured_tree_error(source, tree: Path, measured, release, benchmarks):
     """A file cannot name the commit that adds it, so a run may measure an
     earlier commit: one whose tree differs from the release's only in the
-    benchmarks file and Markdown. `tree` is a checkout of `release`."""
+    benchmarks file and regular Markdown files. `tree` holds `release`."""
     fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
                                     source, measured], capture_output=True, text=True)
     if fetched.returncode != 0:
         return f"measured revision {measured} is not available from {source}"
-    changed = subprocess.run(GIT + ["-C", str(tree), "diff", "--name-only", "-z",
-                                    measured, release],
-                             check=True, capture_output=True, text=True).stdout
-    code = [p for p in changed.split("\0") if p and p != benchmarks and not p.endswith(".md")]
+    before, after = tree_entries(tree, measured), tree_entries(tree, release)
+
+    def documentation(path):
+        sides = [e for e in (before.get(path), after.get(path)) if e]
+        return path == benchmarks or (path.endswith(".md")
+                                      and all(e[:2] == ("100644", "blob") for e in sides))
+
+    code = sorted(p for p in before.keys() | after.keys()
+                  if before.get(p) != after.get(p) and not documentation(p))
     if code:
         shown = ", ".join(code[:5]) + (", ..." if len(code) > 5 else "")
         return (f"measured revision {measured} differs from the release in {shown}; "
@@ -578,28 +338,26 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
     return None
 
 
-def release_benchmarks_errors(entry, release, tree: Path, schemas):
-    """Validate the benchmarks file of `release`, checked out at `tree`."""
+def release_benchmarks_errors(entry, release, tree: Path, gufo):
+    """Validate the benchmarks file of `release`; `tree` is a Git checkout
+    holding its revision."""
     path = release["benchmarks"]
-    file = tree / PurePosixPath(path)
-    if file.is_symlink() or not file.is_file():
-        return [f"benchmarks file {path} is not a regular file at {release['revision']}"]
     try:
-        document = parse_json(file.read_text())
-    except (UnicodeDecodeError, ValueError) as error:
-        return [f"{path}: invalid JSON: {error}"]
-    try:
-        errors = benchmarks_errors(document, *schemas, entry["name"], release["version"])
-    except SchemaUnsupported as error:
-        return [f"{path}: cannot apply gufo's schema: {error}"]
-    errors = [f"{path}: {error}" for error in errors]
-    for measured in measured_revisions(document):
-        if measured != release["revision"]:
-            problem = measured_tree_error(entry["source"], tree, measured,
-                                          release["revision"], path)
-            if problem:
-                errors.append(f"{path}: {problem}")
-    return errors
+        document = parse_json(release_blob(tree, release["revision"], path))
+        errors = [f"{path}: {e}" for e in
+                  benchmarks_errors(document, gufo, entry["name"], release["version"])]
+        for measured in measured_revisions(document):
+            if measured != release["revision"]:
+                problem = measured_tree_error(entry["source"], tree, measured,
+                                              release["revision"], path)
+                if problem:
+                    errors.append(f"{path}: {problem}")
+        return errors
+    except subprocess.CalledProcessError as error:
+        return [f"{path}: git {' '.join(map(str, error.cmd[len(GIT):]))} failed: "
+                f"{(error.stderr or b'').decode(errors='replace').strip()}"]
+    except (ValueError, OverflowError, RecursionError, MemoryError) as error:
+        return [f"{path}: {error}"]
 
 
 def validate(path: Path, entry, errors, warnings):
@@ -745,19 +503,20 @@ def fetch(source, revision, destination: Path):
         raise SystemExit(f"fetched {head}, expected {revision}")
 
 
-def releases_at(base, name):
+def releases_at(base, name, root=ROOT):
     """The releases of `name` in registry commit `base`; [] when absent."""
-    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{base}:extensions/{name}.json"],
+    shown = subprocess.run(["git", "-C", str(root), "show", f"{base}:extensions/{name}.json"],
                            capture_output=True, text=True)
     if shown.returncode != 0:
         return []
     try:
-        return _items(_members(json.loads(shown.stdout)).get("releases"))
-    except ValueError:
+        releases = json.loads(shown.stdout).get("releases")
+    except (ValueError, AttributeError):
         return []
+    return releases if isinstance(releases, list) else []
 
 
-def verify(name, version=None, schemas_dir=None, base=None):
+def verify(name, version=None, gufo=None, base=None):
     path = ENTRIES / f"{name}.json"
     if not path.exists():
         raise SystemExit(f"no entry {path.relative_to(ROOT)}")
@@ -790,7 +549,7 @@ def verify(name, version=None, schemas_dir=None, base=None):
                 problems.append(f"digest is {digest}, the entry says {release['digest']}")
             if "benchmarks" in release and release not in merged:
                 problems += release_benchmarks_errors(entry, release, source,
-                                                      gufo_schemas(schemas_dir))
+                                                      gufo_benchmarks(**(gufo or {})))
             if problems:
                 failures += 1
                 for problem in problems:
@@ -800,30 +559,27 @@ def verify(name, version=None, schemas_dir=None, base=None):
     return 1 if failures else 0
 
 
-def check_benchmarks(path, name, version, schemas_dir=None):
+def check_benchmarks(path, name, version, gufo=None):
     """An author's check of a benchmarks.json before tagging the release.
     verify later also compares the measured commit with the release."""
     try:
-        document = parse_json(Path(path).read_text())
+        document = parse_json(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as error:
         raise SystemExit(f"{path}: {error}")
-    try:
-        errors = benchmarks_errors(document, *gufo_schemas(schemas_dir), name, version)
-    except SchemaUnsupported as error:
-        errors = [f"cannot apply gufo's schema: {error}"]
+    errors = benchmarks_errors(document, gufo_benchmarks(**(gufo or {})), name, version)
     for error in errors:
         print(f"error: {path}: {error}")
     if errors:
         return 1
     print(f"PASS: {path} for {name} {version}; measured "
-          f"{', '.join(measured_revisions(document)) or 'no gufo run'}")
+          f"{', '.join(measured_revisions(document)) or 'no subject run'}")
     return 0
 
 
 def main(argv):
     argv = list(argv)
     options = {}
-    for flag in ("--gufo-schemas", "--base"):
+    for flag in ("--gufo-dir", "--gufo-ref", "--base"):
         if flag in argv:
             at = argv.index(flag)
             if at + 1 >= len(argv):
@@ -831,7 +587,7 @@ def main(argv):
                 return 2
             options[flag] = argv[at + 1]
             del argv[at:at + 2]
-    schemas_dir = options.get("--gufo-schemas")
+    gufo = {"directory": options.get("--gufo-dir"), "ref": options.get("--gufo-ref", "main")}
     if "--base" in options and argv[1:2] != ["verify"]:
         print(__doc__.strip(), file=sys.stderr)
         return 2
@@ -841,9 +597,9 @@ def main(argv):
         INDEX.write_text(render(build_index()))
         return 0
     if len(argv) in (3, 4) and argv[1] == "verify":
-        return verify(*argv[2:], schemas_dir=schemas_dir, base=options.get("--base"))
+        return verify(*argv[2:], gufo=gufo, base=options.get("--base"))
     if len(argv) == 5 and argv[1] == "benchmarks":
-        return check_benchmarks(*argv[2:], schemas_dir=schemas_dir)
+        return check_benchmarks(*argv[2:], gufo=gufo)
     if len(argv) == 3 and argv[1] == "digest":
         print(tree_digest(Path(argv[2]).resolve()))
         return 0

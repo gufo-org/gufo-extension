@@ -37,9 +37,9 @@ whole tree for a new extension) and confirms:
   weights are not bundled without the right to do so.
 - **Accountability.** Listed maintainers are reachable.
 - **Benchmarks, when listed.** The release's `benchmarks` file passes
-  `tools/registry.py verify`: it follows gufo's benchmark schema, its gufo
-  runs name this extension and release and measured the released code, and
-  its hosts are gfx1151. The numbers are self-reported: the reviewer checks
+  `tools/registry.py verify`: gufo's benchmark validator accepts it, its
+  subject-engine runs name this extension and release and measured the
+  released code, and its hosts are gfx1151. The numbers are self-reported: the reviewer checks
   format and provenance, not the results, and does not rerun them. A file
   that claims results the extension cannot produce (an unsupported mode, a
   model it does not serve) is a truthful-metadata problem.

@@ -112,8 +112,7 @@
           "metrics": {
             "prefill_tok_s": {"value": 2295.93, "sd": null, "n": 1},
             "decode_tok_s": {"value": 47.42, "sd": null, "n": 1}
-          },
-          "evidence": {"workload": "prose"}
+          }
         },
         {
           "engine": "llama.cpp",
@@ -123,8 +122,7 @@
           "metrics": {
             "prefill_tok_s": {"value": 346.56, "sd": null, "n": 1},
             "decode_tok_s": {"value": 21.95, "sd": null, "n": 1}
-          },
-          "evidence": {"workload": "prose"}
+          }
         }
       ]
     },
@@ -176,17 +174,17 @@
       "id": "loading",
       "title": "Loading time",
       "fixed": {"context": 262144, "concurrency": 1},
-      "axes": ["variant"],
+      "axes": ["model_variant"],
       "metrics": ["load_ready_s"],
       "compare": "llama.cpp",
-      "results": [{"engine": "gufo", "params": {"variant": "default"}, "status": "todo"}]
+      "results": [{"engine": "gufo", "params": {"model_variant": "default"}, "status": "todo"}]
     },
     {
       "id": "memory",
       "title": "Memory occupation",
       "fixed": {"context": 133121, "mode": "ar", "concurrency": 1},
       "axes": ["workload"],
-      "metrics": ["peak_device_memory_gib"],
+      "metrics": ["peak_device_memory_bytes"],
       "compare": "llama.cpp",
       "results": [{"engine": "gufo", "params": {"workload": "16K prefix, pp4096 + tg128"}, "status": "todo"}]
     }

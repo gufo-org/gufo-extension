@@ -1,19 +1,22 @@
 """Small source-digest, api_version and benchmarks contracts; no network or
-extension builds. testdata/benchmarks holds copies of gufo's benchmark
-schemas and a trimmed model-bench benchmarks.json (Inkling 2 Mini)."""
+extension builds. testdata/gufo is a minimal gufo tree (the benchmark
+validator and metric registry); GUFO_DIR=<gufo checkout> also checks that it
+matches that checkout. testdata/benchmarks holds a trimmed model-bench
+benchmarks.json (Inkling 2 Mini)."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-from registry import (api_version_error, benchmarks_errors, benchmarks_path_error,
-                      drafting_error, gufo_schemas, measured_revisions, model_fields_error,
-                      parse_json, release_benchmarks_errors, schema_errors,
-                      SchemaUnsupported, tree_digest)
+from registry import (GUFO_FILES, api_version_error, benchmarks_errors, benchmarks_path_error,
+                      drafting_error, gufo_benchmarks, measured_revisions, model_fields_error,
+                      parse_json, release_benchmarks_errors, releases_at, tree_digest)
 
-TESTDATA = Path(__file__).resolve().parent / "testdata" / "benchmarks"
+TESTDATA = Path(__file__).resolve().parent / "testdata"
+GUFO_TREE = TESTDATA / "gufo"
 GUFO_RUN = "gufo-2026-11-26-1d61903a-single-ar"
 LLAMA_RUN = "llama.cpp-2026-11-24-4c92c5bfb-single-ar"
 HOST = "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b"
@@ -91,15 +94,25 @@ class ModelFieldsTest(unittest.TestCase):
 
 
 def benchmarks():
-    return json.loads((TESTDATA / "benchmarks.json").read_text())
+    return json.loads((TESTDATA / "benchmarks" / "benchmarks.json").read_text())
+
+
+@unittest.skipUnless(os.environ.get("GUFO_DIR"), "set GUFO_DIR to a gufo checkout")
+class GufoCopyTest(unittest.TestCase):
+    def test_testdata_matches_gufo(self):
+        for name in GUFO_FILES:
+            with self.subTest(name=name):
+                self.assertEqual((GUFO_TREE / name).read_bytes(),
+                                 (Path(os.environ["GUFO_DIR"]) / name).read_bytes(),
+                                 f"refresh tools/testdata/gufo/{name}")
 
 
 class BenchmarksTest(unittest.TestCase):
     def setUp(self):
-        self.schemas = gufo_schemas(TESTDATA)
+        self.gufo = gufo_benchmarks(GUFO_TREE)
 
     def errors(self, document, name="demo", version="0.2.0"):
-        return benchmarks_errors(document, *self.schemas, name, version)
+        return benchmarks_errors(document, self.gufo, name, version)
 
     def test_release_path(self):
         for path in ("benchmarks.json", "docs/models/demo/benchmarks.json", "a_b/c-1.json"):
@@ -115,97 +128,54 @@ class BenchmarksTest(unittest.TestCase):
         self.assertEqual(self.errors(benchmarks()), [])
         self.assertEqual(measured_revisions(benchmarks()), ["1" * 40])
 
-    def test_rejects_invalid_variants(self):
-        def edit(change):
-            document = benchmarks()
-            change(document)
-            return document
+    def test_registry_rules(self):
+        subject_run = lambda d: d["runs"][GUFO_RUN]
 
-        named = lambda d, i: next(s for s in d["suites"] if s["id"] == i)
-        gufo_run = lambda d: d["runs"][GUFO_RUN]
-        suite = lambda d: d["suites"][0]
+        def rename_subject(d):
+            # The subject is whatever engine has role subject, not the id "gufo".
+            d["engines"]["mine"] = d["engines"].pop("gufo")
+            for run in d["runs"].values():
+                if run["engine"] == "gufo":
+                    run["engine"] = "mine"
+                    run.pop("extension")
+            for suite in d["suites"]:
+                for result in suite["results"]:
+                    if result["engine"] == "gufo":
+                        result["engine"] = "mine"
+
         cases = {
-            "schema version": (lambda d: d.update(schema="gufo-benchmarks/2"), "must be"),
             "model sources": (lambda d: d["model"].update(sources=["src/**"]), "model.sources"),
-            "category": (lambda d: d["model"].update(category="hologram"), "not a profile"),
-            "host arch": (lambda d: d["hosts"][HOST].update(gpuArchitecture="gfx1150"),
-                          "gfx1151"),
-            "no extension": (lambda d: gufo_run(d).pop("extension"), "carries extension"),
-            "extension name": (lambda d: gufo_run(d)["extension"].update(name="other"),
+            "host arch": (lambda d: d["hosts"][HOST].update(gpuArchitecture="gfx1150"), "gfx1151"),
+            "no extension": (lambda d: subject_run(d).pop("extension"), "carries extension"),
+            "extension name": (lambda d: subject_run(d)["extension"].update(name="other"),
                                "extension.name"),
-            "extension version": (lambda d: gufo_run(d)["extension"].update(version="0.1.0"),
+            "extension version": (lambda d: subject_run(d)["extension"].update(version="0.1.0"),
                                   "extension.version"),
-            "short revision": (lambda d: gufo_run(d)["extension"].update(revision="1111111"),
+            "short revision": (lambda d: subject_run(d)["extension"].update(revision="1111111"),
                                "40-character"),
-            "date": (lambda d: gufo_run(d).update(date="2026-13-01"), "ISO date"),
-            "run host": (lambda d: gufo_run(d).update(host="elsewhere"), "not in hosts"),
-            "unknown metric": (lambda d: suite(d)["metrics"].append("bogo_s"), "metric 'bogo_s'"),
-            "unknown axis": (lambda d: suite(d).update(axes=["furlongs"]), "parameter 'furlongs'"),
-            "params": (lambda d: suite(d)["results"][0].update(params={}), "exactly the axes"),
-            "duplicate": (lambda d: suite(d)["results"].append(suite(d)["results"][0]),
-                          "duplicate result"),
-            "missing value": (lambda d: suite(d)["results"][0]["metrics"].pop("decode_tok_s"),
-                              "no value"),
-            "unresolved run": (lambda d: suite(d)["results"][0].update(run="nope"),
-                               "not in runs"),
-            "run of other engine": (lambda d: suite(d)["results"][0].update(run=LLAMA_RUN),
-                                    "another engine"),
-            "todo with run": (lambda d: named(d, "loading")["results"][0].update(run=GUFO_RUN),
-                              "must not match"),
-            "compare": (lambda d: suite(d).update(compare="vllm"), "compare 'vllm'"),
-            "required suite": (lambda d: d["suites"].remove(named(d, "loading")), "requires suite 'loading'"),
-            "highlight": (lambda d: d["model"]["highlights"][0].update(suite="nope"),
-                          "does not exist"),
-            "infinite": (lambda d: suite(d)["results"][0]["metrics"]["decode_tok_s"]
-                         .update(value=float("inf")), "non-finite"),
-            "null without unsupported": (lambda d: suite(d)["results"][0]["metrics"]
-                                         ["decode_tok_s"].update(value=None), "status"),
-            "foreign metric": (lambda d: suite(d)["results"][0]["metrics"].update(
-                load_ready_s={"value": 1.0}), "not a metric of the suite"),
-            "highlight params": (lambda d: d["model"]["highlights"][0].update(params={"depth": 7}),
-                                 "no result has params"),
-            "highlight metric": (lambda d: d["model"]["highlights"][0].update(
-                metric="load_ready_s"), "not a metric of the suite"),
-            "fixed type": (lambda d: suite(d)["fixed"].update(prompt_tokens="2048"), "wrong type"),
-            "axis also fixed": (lambda d: suite(d)["fixed"].update(depth=0), "both fixed"),
-            "schema type": (lambda d: suite(d)["results"][0].update(status="done"), "one of"),
+            "renamed subject": (rename_subject, "carries extension"),
+            "two subjects": (lambda d: d["engines"]["llama.cpp"].update(role="subject"),
+                             "exactly one engine"),
+            "no subject": (lambda d: d["engines"]["gufo"].update(role="reference"),
+                           "exactly one engine"),
+            # gufo's own rules come from its validator.
+            "gufo rule": (lambda d: d["suites"][0]["results"][0].update(run="nope"), "run"),
         }
         for label, (change, message) in cases.items():
             with self.subTest(label):
-                errors = self.errors(edit(change))
+                document = benchmarks()
+                change(document)
+                errors = self.errors(document)
                 self.assertTrue(any(message in e for e in errors), errors)
 
-    def test_per_variant_suites_meet_a_required_suite(self):
-        document = benchmarks()
-        loading = next(s for s in document["suites"] if s["id"] == "loading")
-        loading.update(id="loading-default", variant="default")
-        self.assertEqual(self.errors(document), [])
-        loading.update(id="loading-other")
-        self.assertTrue(any("requires suite 'loading'" in e for e in self.errors(document)))
-
-    def test_strict_json(self):
+    def test_hostile_input_is_an_error_not_a_crash(self):
         with self.assertRaises(ValueError):
             parse_json('{"value": NaN}')
-
-    def test_unsupported_schema_keywords_fail_loudly(self):
-        with self.assertRaises(SchemaUnsupported):
-            schema_errors({}, {"unevaluatedProperties": False})
-        with self.assertRaises(SchemaUnsupported):
-            schema_errors({}, {"$ref": "https://example.com/other.json"})
-
-    def test_schema_subset(self):
-        schema = {"type": "object", "additionalProperties": False,
-                  "properties": {"a": {"oneOf": [{"type": "integer"}, {"type": "string"}]},
-                                 "b": {"type": "array", "prefixItems": [{"const": 1}],
-                                       "items": {"type": "boolean"}}},
-                  "if": {"required": ["a"]}, "then": {"required": ["b"]}}
-        self.assertEqual(schema_errors({"a": 1, "b": [1, True]}, schema), [])
-        self.assertEqual(schema_errors({}, schema), [])
-        self.assertTrue(schema_errors({"a": 1}, schema))
-        self.assertTrue(schema_errors({"a": 1.5, "b": [1]}, schema))
-        self.assertTrue(schema_errors({"a": 1, "b": [True]}, schema))
-        self.assertTrue(schema_errors({"a": 1, "b": [1, 0]}, schema))
-        self.assertTrue(schema_errors({"a": 1, "b": [1], "c": 0}, schema))
+        with self.assertRaises(ValueError):
+            parse_json("[" * 100000 + "]" * 100000)
+        self.assertTrue(self.errors([]))
+        self.assertTrue(self.errors({"schema": "gufo-benchmarks/1", "model": 3, "hosts": [],
+                                     "engines": None, "runs": "x", "suites": {}}))
 
 
 def git(directory, *args):
@@ -214,53 +184,114 @@ def git(directory, *args):
                           check=True, capture_output=True, text=True).stdout.strip()
 
 
+def commit(repository, message):
+    git(repository, "add", "-A")
+    git(repository, "commit", "--quiet", "-m", message)
+    return git(repository, "rev-parse", "HEAD")
+
+
 class ReleaseBenchmarksTest(unittest.TestCase):
     """The release commit adds the file, so a run measures the commit before."""
 
-    def release(self, directory, extra_change=None):
+    def release(self, directory, change=None, benchmarks_path="docs/benchmarks.json"):
         source = Path(directory) / "source"
         source.mkdir()
         git(source, "init", "--quiet")
         (source / "module.cpp").write_text("int x;\n")
-        git(source, "add", ".")
-        git(source, "commit", "--quiet", "-m", "code")
-        measured = git(source, "rev-parse", "HEAD")
+        (source / "README.md").write_text("readme\n")
+        measured = commit(source, "code")
         document = benchmarks()
         for run in document["runs"].values():
             if run["engine"] == "gufo":
                 run["extension"]["revision"] = measured
-        (source / "docs").mkdir()
-        (source / "docs" / "benchmarks.json").write_text(json.dumps(document))
+        target = source / benchmarks_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if change:
+            change(source)
+        target.write_text(json.dumps(document))
         (source / "BENCHMARKS.md").write_text("generated\n")
-        if extra_change:
-            (source / "module.cpp").write_text(extra_change)
-        git(source, "add", ".")
-        git(source, "commit", "--quiet", "-m", "benchmarks")
-        revision = git(source, "rev-parse", "HEAD")
+        revision = commit(source, "benchmarks")
         tree = Path(directory) / "tree"
         subprocess.run(["git", "clone", "--quiet", str(source), str(tree)], check=True)
         entry = {"name": "demo", "source": source.as_uri()}
-        release = {"version": "0.2.0", "revision": revision, "benchmarks": "docs/benchmarks.json"}
+        release = {"version": "0.2.0", "revision": revision, "benchmarks": benchmarks_path}
         return entry, release, tree
 
+    def errors(self, *args, **kwargs):
+        with tempfile.TemporaryDirectory() as directory:
+            entry, release, tree = self.release(directory, *args, **kwargs)
+            return release_benchmarks_errors(entry, release, tree, gufo_benchmarks(GUFO_TREE))
+
     def test_measured_parent_with_only_docs_changed(self):
+        self.assertEqual(self.errors(change=lambda s: (s / "README.md").write_text("new\n")), [])
+
+    def test_code_changes_fail(self):
+        def edit(source):
+            (source / "module.cpp").write_text("int y;\n")
+
+        def rename_to_markdown(source):
+            (source / "module.cpp").rename(source / "notes.md")
+
+        def rename_to_benchmarks(source):
+            (source / "module.cpp").rename(source / "docs" / "benchmarks.json")
+
+        def markdown_link(source):
+            (source / "README.md").unlink()
+            (source / "README.md").symlink_to("module.cpp")
+
+        for change in (edit, rename_to_markdown, rename_to_benchmarks, markdown_link):
+            with self.subTest(change.__name__):
+                errors = self.errors(change=change)
+                self.assertTrue(any("differs from the release" in e for e in errors), errors)
+
+    def test_file_must_be_a_regular_blob(self):
         with tempfile.TemporaryDirectory() as directory:
             entry, release, tree = self.release(directory)
-            self.assertEqual(release_benchmarks_errors(entry, release, tree,
-                                                       gufo_schemas(TESTDATA)), [])
+            gufo = gufo_benchmarks(GUFO_TREE)
+            for path in ("missing.json", "docs"):
+                with self.subTest(path=path):
+                    errors = release_benchmarks_errors(entry, {**release, "benchmarks": path},
+                                                       tree, gufo)
+                    self.assertIn("not a regular file", errors[0])
 
-    def test_measured_parent_with_code_changed(self):
         with tempfile.TemporaryDirectory() as directory:
-            entry, release, tree = self.release(directory, extra_change="int y;\n")
-            errors = release_benchmarks_errors(entry, release, tree, gufo_schemas(TESTDATA))
-            self.assertTrue(any("module.cpp" in e for e in errors), errors)
-
-    def test_missing_file(self):
-        with tempfile.TemporaryDirectory() as directory:
-            entry, release, tree = self.release(directory)
-            release = {**release, "benchmarks": "missing.json"}
-            errors = release_benchmarks_errors(entry, release, tree, gufo_schemas(TESTDATA))
+            entry, release, tree = self.release(directory, benchmarks_path="docs/other.json")
+            (Path(directory) / "source" / "docs" / "link.json").symlink_to("other.json")
+            revision = commit(Path(directory) / "source", "link")
+            git(tree, "fetch", "--quiet", "origin")
+            errors = release_benchmarks_errors(
+                entry, {**release, "revision": revision, "benchmarks": "docs/link.json"},
+                tree, gufo_benchmarks(GUFO_TREE))
             self.assertIn("not a regular file", errors[0])
+
+    def test_oversized_and_non_utf8_files(self):
+        for content, message in ((b" " * (8 << 20) + b"{}", "byte limit"),
+                                 (b'{"a": "\xff"}', "utf-8")):
+            with self.subTest(message), tempfile.TemporaryDirectory() as directory:
+                entry, release, tree = self.release(directory)
+                source = Path(directory) / "source"
+                (source / "docs" / "benchmarks.json").write_bytes(content)
+                revision = commit(source, "replace")
+                git(tree, "fetch", "--quiet", "origin")
+                errors = release_benchmarks_errors(entry, {**release, "revision": revision},
+                                                   tree, gufo_benchmarks(GUFO_TREE))
+                self.assertIn(message, errors[0])
+
+
+class ReleasesAtTest(unittest.TestCase):
+    def test_reads_releases_of_a_registry_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            git(root, "init", "--quiet")
+            (root / "extensions").mkdir()
+            releases = [{"version": "0.1.0", "benchmarks": "b.json"}]
+            (root / "extensions" / "demo.json").write_text(json.dumps({"releases": releases}))
+            (root / "extensions" / "odd.json").write_text("[]")
+            base = commit(root, "base")
+            self.assertEqual(releases_at(base, "demo", root), releases)
+            self.assertEqual(releases_at(base, "absent", root), [])
+            self.assertEqual(releases_at(base, "odd", root), [])
+            self.assertEqual(releases_at("0" * 40, "demo", root), [])
 
 
 if __name__ == "__main__":

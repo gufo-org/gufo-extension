@@ -42,8 +42,8 @@ Read [README.md](../../../README.md) (format, client rules) and
    - fetches each new release's source with Git, LFS smudging off;
    - compares the source's digest and its `extension.json` with the entry;
    - lists non-text files and Git LFS pointers;
-   - for a release with `benchmarks`, validates the file against gufo's
-     schemas from gufo `main` and compares the measured commit's tree with
+   - for a release with `benchmarks`, validates the file with gufo's
+     benchmark validator from gufo `main` and compares the measured commit's tree with
      the release, as `tools/registry.py verify` does;
    - for an update, fetches the previous reviewed release and prints the diff
      stat since it.
@@ -155,8 +155,9 @@ extension maintainer; check schema and provenance, never reproduce them, and
 never run gufo or the bench tools for it.
 
 - `prepare.py` printed `benchmarks: <path> valid`; any `STOP` about the file
-  (schema, `model.sources`, `run.extension` name or version, host
-  architecture, measured commit with code changes) blocks approval.
+  (gufo's validator, `model.sources`, the single subject engine and its
+  runs' `run.extension` name or version, host architecture, measured commit
+  with code changes) blocks approval.
 - Read the file. Suites, variants and modes must be ones the extension
   serves (for example, no speculative decoding suite without a `drafting`
   method), and `model.name` must match `base_model`. A mismatch is a
@@ -220,7 +221,7 @@ Approval body, with plain sentences and no praise:
 Reviewed the source at <revision> per REVIEW.md: <what was read fully; what by targeted reads>.
 
 - Digest matches; extension.json name, version, api_version and platforms match the entry; `registry.py check` passes.
-- <when listed: benchmarks file valid against gufo's schema and measured <revision>; numbers self-reported, not reproduced>
+- <when listed: benchmarks file accepted by gufo's validator and measured <revision>; numbers self-reported, not reproduced>
 - <install-time code: what extension.cmake does and does not do>
 - <shipped code: network/process/file/dynamic-loading result>
 - <public surface; model sources and pins>

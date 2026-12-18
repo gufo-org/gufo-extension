@@ -13,8 +13,9 @@ review can start from the code:
   OUT_DIR/<name>-<version> (Git only, LFS smudging off), its tree digest is
   compared with `digest`, its extension.json with the entry, and non-text
   files and Git LFS pointers are listed;
-- a release with `benchmarks`: the file is validated against gufo's benchmark
-  schema and the measured commit compared with the release (as `verify` does);
+- a release with `benchmarks`: the file is validated with gufo's benchmark
+  validator from gufo main and the measured commit compared with the release
+  (as `verify` does);
 - when the extension already has a reviewed release, the previous release is
   fetched into the same repository and the diff stat since it is printed.
 
@@ -31,7 +32,7 @@ REPO = Path(__file__).resolve().parents[4]
 GH_REPO = "gufo-org/gufo-extension"
 sys.dont_write_bytecode = True  # leave no __pycache__ in tools/
 sys.path.insert(0, str(REPO / "tools"))
-from registry import gufo_schemas, release_benchmarks_errors, tree_digest  # noqa: E402  (trusted copy from this checkout)
+from registry import gufo_benchmarks, release_benchmarks_errors, tree_digest  # noqa: E402  (trusted copy from this checkout)
 
 GIT = ["git", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false",
        "-c", "core.hooksPath=/dev/null"]
@@ -173,9 +174,9 @@ def main(argv):
             if "benchmarks" in release:
                 # Self-reported numbers: check schema and provenance only.
                 try:
-                    problems = release_benchmarks_errors(entry, release, tree, gufo_schemas())
-                except SystemExit as error:
-                    problems = [str(error)]
+                    problems = release_benchmarks_errors(entry, release, tree, gufo_benchmarks())
+                except (SystemExit, Exception) as error:  # report, never crash the review
+                    problems = [f"benchmarks check failed: {error}"]
                 stops += [f"{name} {version}: {problem}" for problem in problems]
                 if not problems:
                     print(f"   benchmarks: {release['benchmarks']} valid (self-reported)")

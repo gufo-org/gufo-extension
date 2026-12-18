@@ -161,20 +161,28 @@ the same format gufo uses for its own models, described by gufo's
 with metric, parameter and category ids from
 [schemas/benchmark-metrics.json](https://github.com/gufo-org/gufo/blob/main/schemas/benchmark-metrics.json).
 
-1. Measure the release's code with gufo's `tools/bench/model-bench.py`, which
-   writes `benchmarks.json`, or write the file by hand.
-2. For an extension, the file differs from gufo's own in three ways:
+1. Measure the release's code with gufo's `tools/bench/model-bench.py`,
+   passing `--bench-dir <directory in your repository>` to write
+   `benchmarks.json` there and `--extension NAME=VERSION@REVISION` to
+   record the extension each run measured. Or write the file by hand.
+2. For an extension, the file differs from gufo's own in four ways
+   (model-bench with `--extension` does the first two):
    - leave out `model.sources`, which names gufo source paths;
-   - every run with `"engine": "gufo"` carries
+   - every run of the subject engine (the one engine with
+     `"role": "subject"`, gufo serving the extension) carries
      `"extension": {"name": ..., "version": ..., "revision": ...}`, with the
      registry name, the version of the release, and the full commit you
      measured;
+   - exactly one engine has `"role": "subject"`; others, such as
+     llama.cpp, are references;
    - every host has `"gpuArchitecture": "gfx1151"`, the only architecture
      gufo benchmarks cover for now.
 3. Commit the file in the extension's repository. A file cannot name the
    commit that adds it, so `revision` may be an earlier commit, provided the
-   two trees differ only in the benchmarks file and Markdown files (such as a
-   generated `BENCHMARKS.md`). Otherwise, measure the released code again.
+   two trees differ only in the benchmarks file and regular Markdown files
+   (such as a generated `BENCHMARKS.md`), compared path by path with no
+   rename detection. Otherwise, measure the released code again. The file
+   must be a regular file in Git (not a link), UTF-8, at most 8 MiB.
 4. Check it before tagging:
 
    ```sh
@@ -183,17 +191,22 @@ with metric, parameter and category ids from
 
 5. Add `"benchmarks": "<path in the repository>"` to the release entry.
    `tools/registry.py verify`, which CI runs on changed entries, reads the
-   file at the release `revision`, validates it against gufo's schemas
-   downloaded from gufo `main`, and fetches the measured commit to compare
-   its tree with the release. CI passes `--base`, so only releases the pull
-   request adds or changes are checked: a merged file stays valid against
-   the schema it was merged with, even after gufo's format moves on.
+   file at the release `revision`, validates it with gufo's own validator
+   (`tools/gufo/benchmarks/core.py` and `schemas/benchmark-metrics.json`,
+   downloaded from gufo `main`), applies the rules above, and fetches the
+   measured commit to compare its tree with the release. CI passes `--base`,
+   so only releases the pull request adds or changes are checked: a merged
+   file stays valid against the format it was merged with, even after
+   gufo's format moves on.
 
 Reviewers check only that the file is valid and that its runs belong to the
 release. They do not reproduce the numbers. Like the rest of the release, the
 file is fixed once merged: new numbers come with a new release.
 
-`verify` and `benchmarks` take `--gufo-schemas DIR`, a directory holding
-`benchmarks.schema.json` and `benchmark-metrics.json`, to work offline or
-against an unreleased schema. The registry's own tests use copies of gufo's
-schemas and a trimmed gufo `benchmarks.json` in `tools/testdata/benchmarks/`.
+`verify` and `benchmarks` take `--gufo-dir DIR`, a gufo checkout, to work
+offline or against an unmerged gufo change, or `--gufo-ref REF` to download
+from another gufo ref. The registry's own tests use the minimal gufo tree in
+`tools/testdata/gufo/`; `GUFO_DIR=<gufo checkout> python3 tools/registry_test.py`
+also checks that it matches that checkout. Because the check reads gufo
+`main`, gufo's benchmark format must be merged there before the registry
+accepts benchmarks, and a format change lands in gufo first.
