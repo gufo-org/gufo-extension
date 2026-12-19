@@ -55,6 +55,33 @@
       ],
       "source": "https://github.com/mecattaf/call-diarization-gufo-extension"
     },
+    "clef": {
+      "base_model": "Clef",
+      "description": "Cloudflare's Clef and Clef-Flash decision models (yes/no, choice, score; text and pictures) on Strix Halo",
+      "drafting": [],
+      "homepage": "https://github.com/ConjunctionCreature/clef-gufo-extension",
+      "image_input": true,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@TMcManus"
+      ],
+      "quantization": [
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.112",
+          "digest": "sha256:844f9aed58ed39f48d815b6d754e07aeb42c2ec04488ef516d00b57d2035499a",
+          "notes": "First listed release. Decision provider for Clef and Clef-Flash (GGUF Q8_0 with BF16 head on Hugging Face: ConjunctionCreature/Clef-GGUF and ConjunctionCreature/Clef-Flash-GGUF). Uses experimental headers, so it targets API 0.3.111 (gufo 0.43.0) only. Tested on Linux gfx1151 only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "7da8063661d059f81fb53e571ddd0e11144e06d5",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/ConjunctionCreature/clef-gufo-extension"
+    },
     "clef2": {
       "base_model": "Clef-2",
       "description": "Cloudflare's Clef-2 decision model (choice, yes/no and score questions over a JSON state, text) as a decision provider on the GPU (HIP, gfx1151), from the official release files",
