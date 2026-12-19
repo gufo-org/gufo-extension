@@ -4,7 +4,7 @@
   registry.py check              validate every entry and the generated index
   registry.py index              regenerate index.json from extensions/
   registry.py verify NAME [VER]  fetch a release and compare it with its entry,
-                                 including its benchmarks file
+                                 including its benchmarks files
   registry.py digest DIR         print the source digest gufo computes for DIR
   registry.py benchmarks FILE NAME VERSION
                                  validate a benchmarks.json before releasing it
@@ -12,8 +12,9 @@
 verify and benchmarks validate with gufo's own tools/gufo/benchmarks/core.py
 and schemas/benchmark-metrics.json, downloaded from gufo main (--gufo-ref REF
 for another ref), or read from a gufo checkout with --gufo-dir DIR. verify
---base REV checks benchmarks only of releases added or changed since registry
-commit REV: merged files were checked against the format of their day.
+--base REV checks only releases added or changed since registry commit REV,
+which must publish benchmarks; merged files were checked against the format
+of their day.
 """
 import hashlib
 import importlib.util
@@ -155,12 +156,25 @@ def drafting_error(entry, manifest):
     return None
 
 
-def benchmarks_path_error(path):
-    """A release's benchmarks field: a repo-relative POSIX path of a .json file."""
-    if (not isinstance(path, str) or not path.endswith(".json")
-            or not all(BENCHMARK_SEGMENT.match(part) for part in path.split("/"))):
+def benchmark_paths(release):
+    """The benchmarks files a release names: one path, a list of them, or none."""
+    value = release.get("benchmarks")
+    if value is None:
+        return []
+    return [value] if isinstance(value, str) else list(value)
+
+
+def benchmarks_path_error(value):
+    """A release's benchmarks field: a repo-relative POSIX path of a .json file,
+    or a non-empty list of distinct ones (one file per model and category)."""
+    paths = value if isinstance(value, list) else [value]
+    if (not paths or not all(isinstance(path, str) for path in paths)
+            or len(set(paths)) != len(paths)
+            or not all(path.endswith(".json")
+                       and all(BENCHMARK_SEGMENT.match(part) for part in path.split("/"))
+                       for path in paths)):
         return ("benchmarks must be a repo-relative path of a .json file, such as "
-                "\"benchmarks.json\" or \"docs/benchmarks.json\"")
+                "\"benchmarks.json\" or \"docs/benchmarks.json\", or a list of distinct ones")
     return None
 
 
@@ -264,10 +278,11 @@ def subject_measured(document, subjects):
                 yield result
 
 
-def benchmarks_errors(document, gufo, name, version):
+def benchmarks_errors(document, gufo, name, version, earlier=()):
     """Why `document` cannot be published as release `version` of extension
     `name`: gufo's own validator first, then the registry's provenance rules.
-    Empty when it can."""
+    Empty when it can. A run may name an `earlier` release instead: the tree
+    check then shows that the code it measured is the release's."""
     try:
         errors = list(gufo.core.validate(document, gufo.registry, require_sources=False))
     except Exception as error:  # malformed input that crashes the validator
@@ -307,9 +322,9 @@ def benchmarks_errors(document, gufo, name, version):
             continue
         if extension.get("name") != name:
             fail(f"{where}: extension.name is {extension.get('name')!r}, the entry is {name!r}")
-        if extension.get("version") != version:
+        if extension.get("version") != version and extension.get("version") not in earlier:
             fail(f"{where}: extension.version is {extension.get('version')!r}, "
-                 f"the release is {version!r}")
+                 f"neither the release {version!r} nor an earlier release")
         revision = extension.get("revision")
         if not isinstance(revision, str) or not REVISION.match(revision):
             fail(f"{where}: extension.revision must be the full 40-character measured commit")
@@ -359,20 +374,47 @@ def release_blob(tree, revision, path):
     return _git(tree, "cat-file", "blob", entry[2]).decode("utf-8")
 
 
+def _same_manifest(tree, sides):
+    """Two extension.json blobs that differ at most in `version`: a release
+    that only renames the code it ships."""
+    try:
+        manifests = [json.loads(_git(tree, "cat-file", "blob", e[2])) for e in sides]
+    except ValueError:
+        return False
+    if not all(isinstance(m, dict) for m in manifests):
+        return False
+    for manifest in manifests:
+        manifest.pop("version", None)
+    return manifests[0] == manifests[1]
+
+
 def measured_tree_error(source, tree: Path, measured, release, benchmarks):
     """A file cannot name the commit that adds it, so a run may measure an
     earlier commit: one whose tree differs from the release's only in the
-    benchmarks file and regular Markdown files. `tree` holds `release`."""
+    benchmarks files, model-bench's inputs and samples beside them
+    (`artifacts/bench.json`, `samples/`), regular Markdown files and the
+    `version` of extension.json. `tree` holds `release`."""
     fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
                                     source, measured], capture_output=True, text=True)
     if fetched.returncode != 0:
         return f"measured revision {measured} is not available from {source}"
     before, after = tree_entries(tree, measured), tree_entries(tree, release)
 
+    beside = set()
+    for path in benchmarks:
+        directory = path.rpartition("/")[0]
+        beside.add(f"{directory}/" if directory else "")
+
     def documentation(path):
         sides = [e for e in (before.get(path), after.get(path)) if e]
-        return path == benchmarks or (path.endswith(".md")
-                                      and all(e[:2] == ("100644", "blob") for e in sides))
+        regular = all(e[:2] == ("100644", "blob") for e in sides)
+        if path in benchmarks:
+            return True
+        if path == "extension.json":
+            return len(sides) == 2 and regular and _same_manifest(tree, sides)
+        if any(path == f"{d}artifacts/bench.json" or path.startswith(f"{d}samples/") for d in beside):
+            return regular
+        return path.endswith(".md") and regular
 
     code = sorted(p for p in before.keys() | after.keys()
                   if before.get(p) != after.get(p) and not documentation(p))
@@ -383,26 +425,47 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
     return None
 
 
+def earlier_versions(entry, version):
+    """The versions of the entry's releases older than `version`."""
+    older = []
+    for release in entry.get("releases", []):
+        try:
+            if version_key(release["version"]) < version_key(version):
+                older.append(release["version"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    return older
+
+
 def release_benchmarks_errors(entry, release, tree: Path, gufo):
-    """Validate the benchmarks file of `release`; `tree` is a Git checkout
+    """Validate the benchmarks files of `release`; `tree` is a Git checkout
     holding its revision."""
-    path = release["benchmarks"]
-    try:
-        document = parse_json(release_blob(tree, release["revision"], path))
-        errors = [f"{path}: {e}" for e in
-                  benchmarks_errors(document, gufo, entry["name"], release["version"])]
-        for measured in measured_revisions(document):
-            if measured != release["revision"]:
-                problem = measured_tree_error(entry["source"], tree, measured,
-                                              release["revision"], path)
-                if problem:
-                    errors.append(f"{path}: {problem}")
-        return errors
-    except subprocess.CalledProcessError as error:
-        return [f"{path}: git {' '.join(map(str, error.cmd[len(GIT):]))} failed: "
-                f"{(error.stderr or b'').decode(errors='replace').strip()}"]
-    except (ValueError, OverflowError, RecursionError, MemoryError) as error:
-        return [f"{path}: {error}"]
+    paths = benchmark_paths(release)
+    earlier = earlier_versions(entry, release["version"])
+    errors, models = [], {}
+    for path in paths:
+        try:
+            document = parse_json(release_blob(tree, release["revision"], path))
+            errors += [f"{path}: {e}" for e in
+                       benchmarks_errors(document, gufo, entry["name"], release["version"], earlier)]
+            model = _members(_members(document).get("model")).get("id")
+            if isinstance(model, str):
+                if model in models:
+                    errors.append(f"{path}: model.id {model!r} is also the model of {models[model]}; "
+                                  "each file describes its own model")
+                models.setdefault(model, path)
+            for measured in measured_revisions(document):
+                if measured != release["revision"]:
+                    problem = measured_tree_error(entry["source"], tree, measured,
+                                                  release["revision"], paths)
+                    if problem:
+                        errors.append(f"{path}: {problem}")
+        except subprocess.CalledProcessError as error:
+            errors.append(f"{path}: git {' '.join(map(str, error.cmd[len(GIT):]))} failed: "
+                          f"{(error.stderr or b'').decode(errors='replace').strip()}")
+        except (ValueError, OverflowError, RecursionError, MemoryError) as error:
+            errors.append(f"{path}: {error}")
+    return errors
 
 
 def validate(path: Path, entry, errors, warnings):
@@ -592,9 +655,14 @@ def verify(name, version=None, gufo=None, base=None):
             digest = tree_digest(source)
             if digest != release["digest"]:
                 problems.append(f"digest is {digest}, the entry says {release['digest']}")
-            if "benchmarks" in release and release not in merged:
-                problems += release_benchmarks_errors(entry, release, source,
-                                                      gufo_benchmarks(**(gufo or {})))
+            if release not in merged:
+                if benchmark_paths(release):
+                    problems += release_benchmarks_errors(entry, release, source,
+                                                          gufo_benchmarks(**(gufo or {})))
+                elif base:
+                    # A release added or changed by a pull request publishes its numbers.
+                    problems.append("a new release lists benchmarks: measure it with gufo's "
+                                    "model-bench (see README, Publish benchmarks)")
             if problems:
                 failures += 1
                 for problem in problems:
@@ -611,7 +679,9 @@ def check_benchmarks(path, name, version, gufo=None):
         document = parse_json(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as error:
         raise SystemExit(f"{path}: {error}")
-    errors = benchmarks_errors(document, gufo_benchmarks(**(gufo or {})), name, version)
+    entry = ENTRIES / f"{name}.json"
+    earlier = earlier_versions(load(entry), version) if entry.exists() else []
+    errors = benchmarks_errors(document, gufo_benchmarks(**(gufo or {})), name, version, earlier)
     for error in errors:
         print(f"error: {path}: {error}")
     if errors:

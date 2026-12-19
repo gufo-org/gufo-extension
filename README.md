@@ -25,9 +25,9 @@ An entry in `extensions/<name>.json` means that, for every listed release:
 
 It does **not** promise model quality or speed. Extensions document those
 themselves, along with their limitations and their model weight licenses.
-A release may [publish benchmarks](#publish-benchmarks); those numbers are
-reported by the extension maintainer, and review checks only their format and
-provenance.
+A new release must [publish benchmarks](#publish-benchmarks); those numbers
+are reported by the extension maintainer, and review checks only their format
+and provenance.
 Review is a defense against malicious or careless code, not a sandbox: an
 installed extension runs native code with the user's permissions.
 
@@ -85,8 +85,10 @@ against, and publish a new release when Gufo moves past it. Because
 releases are never edited, the bound has to be right when the release is
 added.
 
-`notes` and `benchmarks` are optional. They were added without changing
-`"schema": 1`, because an optional field is additive: gufo and the website
+`notes` is optional. `benchmarks` is required of every release a pull request
+adds, and absent from some releases merged before that rule; it is a path or a
+list of paths. Both were added without changing `"schema": 1`, because an
+optional field is additive: gufo and the website
 read the fields they know and ignore the rest. Removing or renaming a field,
 or changing its meaning, would bump `schema`.
 
@@ -153,9 +155,11 @@ The tools need Python 3.10+ and Git only.
 
 ## Publish benchmarks
 
-A release can point to a benchmarks file so that the
+Every new release points to its benchmarks so that the
 [catalogue](https://gufo.blog/extensions) shows its numbers, labelled as
-reported by the extension maintainer. The file is a gufo `benchmarks.json`:
+reported by the extension maintainer; CI fails a pull request that adds a
+release without them. Each file is a gufo `benchmarks.json`, describing one
+model in one category:
 the same format gufo uses for its own models, described by gufo's
 [schemas/benchmarks.schema.json](https://github.com/gufo-org/gufo/blob/main/schemas/benchmarks.schema.json),
 with metric, parameter and category ids from
@@ -173,7 +177,9 @@ with metric, parameter and category ids from
      `"role": "subject"`, gufo serving the extension) carries
      `"extension": {"name": ..., "version": ..., "revision": ...}`, with the
      registry name, the version of the release, and the full commit you
-     measured;
+     measured. A run may instead name an earlier release of the extension
+     when the code is unchanged (see step 3), so a release that adds numbers
+     for one model keeps those of the others;
    - exactly one engine has `"role": "subject"`; others, such as
      llama.cpp, are references;
    - at least one result is `"status": "measured"` and comes from a run of
@@ -190,11 +196,15 @@ with metric, parameter and category ids from
      writes an extension's file. The validator still accepts inline
      evidence on runs and results, but the registry reads only the
      benchmarks file and never side files.
-3. Commit the file in the extension's repository. A file cannot name the
+3. Commit the files in the extension's repository. A file cannot name the
    commit that adds it, so `revision` may be any other commit whose tree
-   differs from the release's only in the benchmarks file and regular
-   Markdown files (such as a generated `BENCHMARKS.md`), compared path by
-   path with no rename detection. It need not be an ancestor of the release
+   differs from the release's only in:
+   - the release's benchmarks files;
+   - beside each, model-bench's `artifacts/bench.json` and `samples/`;
+   - regular Markdown files (such as a generated `BENCHMARKS.md`);
+   - the `version` field of `extension.json`.
+
+   Paths are compared one by one with no rename detection. It need not be an ancestor of the release
    and may come from the repository's fork network; only the tree matters.
    Otherwise, measure the released code again. The file
    must be a regular file in Git (not a link), UTF-8, at most 8 MiB.
@@ -204,7 +214,10 @@ with metric, parameter and category ids from
    python3 tools/registry.py benchmarks docs/benchmarks.json lfm3 0.4.0
    ```
 
-5. Add `"benchmarks": "<path in the repository>"` to the release entry.
+5. Add `"benchmarks": "<path in the repository>"` to the release entry, or
+   a list of paths when the extension serves several models or a model in
+   several categories. Each file describes its own model: two files with the
+   same `model.id` are rejected.
    `tools/registry.py verify`, which CI runs on changed entries, reads the
    file at the release `revision`, validates it with gufo's own validator
    (`tools/gufo/benchmarks/core.py` and `schemas/benchmark-metrics.json`,

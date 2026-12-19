@@ -5,6 +5,12 @@
   "description": "One reviewed extension: extensions/<name>.json. tools/registry.py check enforces the same rules.",
   "type": "object",
   "additionalProperties": false,
+  "$defs": {
+    "benchmarksPath": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*\\.json$"
+    }
+  },
   "required": ["schema", "name", "description", "homepage", "license", "maintainers", "source",
                "base_model", "quantization", "drafting", "image_input", "releases"],
   "properties": {
@@ -96,9 +102,11 @@
           },
           "notes": { "type": "string" },
           "benchmarks": {
-            "description": "Optional self-reported benchmarks: the repo-relative path of a gufo benchmarks.json (schema gufo-benchmarks/1) in the tree at this revision. tools/registry.py verify validates it with gufo's tools/gufo/benchmarks/core.py and schemas/benchmark-metrics.json, plus the registry's provenance rules.",
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*\\.json$"
+            "description": "Self-reported benchmarks, required of every release a pull request adds (releases merged before the rule may have none): the repo-relative path of a gufo benchmarks.json in the tree at this revision, or a list of them, one per model and category. tools/registry.py verify validates each with gufo's tools/gufo/benchmarks/core.py and schemas/benchmark-metrics.json, plus the registry's provenance rules.",
+            "oneOf": [
+              { "$ref": "#/$defs/benchmarksPath" },
+              { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/benchmarksPath" } }
+            ]
           }
         }
       }

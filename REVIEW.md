@@ -36,24 +36,26 @@ whole tree for a new extension) and confirms:
 - **License.** A source license that allows redistribution and use. Model
   weights are not bundled without the right to do so.
 - **Accountability.** Listed maintainers are reachable.
-- **Benchmarks, when listed.** The release's `benchmarks` file passes
+- **Benchmarks, required.** A new release lists `benchmarks`; without them
+  the review stops and asks the author to publish them. Each listed file passes
   `tools/registry.py verify`: gufo's benchmark validator accepts it, its
-  subject-engine runs name this extension and release and measured the
-  released code, at least one measured result comes from them, and its hosts
+  subject-engine runs name this extension and this release (or an earlier
+  one, when the code is unchanged) and measured the released code, at least one measured result comes from them, and its hosts
   are gfx1151 with a known `platform`. The numbers are self-reported: the
   reviewer checks format and provenance, not the results, and does not rerun
   them. A file
   that claims results the extension cannot produce (an unsupported mode, a
   model it does not serve) is a truthful-metadata problem.
-  The measured commit may differ from the release in `*.md` files, which the
-  tree comparison exempts. Check that the build does not read Markdown files
+  The measured commit may differ from the release in `*.md` files, the
+  `version` of `extension.json`, and `artifacts/bench.json` and `samples/`
+  beside each file, which the tree comparison exempts. Check that the build does not read Markdown files
   (CMake `include(x.md)`, `#include "x.md"`, generated sources); otherwise a
   `.md` change can hide a code change the review never sees.
 
 `tools/registry.py verify` covers the mechanical checks: the commit exists
 at `source`, the manifest fields match, every `speculative` id of the newest
-release is listed in `drafting`, the digest matches, and a listed
-benchmarks file is valid and measured the released code. It does not
+release is listed in `drafting`, the digest matches, a new release lists
+benchmarks, and each listed file is valid and measured the released code. It does not
 replace reading the code.
 
 ## Withdrawal

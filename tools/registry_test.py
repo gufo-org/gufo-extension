@@ -118,6 +118,10 @@ class BenchmarksTest(unittest.TestCase):
         for path in ("benchmarks.json", "docs/models/demo/benchmarks.json", "a_b/c-1.json"):
             with self.subTest(path=path):
                 self.assertIsNone(benchmarks_path_error(path))
+        self.assertIsNone(benchmarks_path_error(["docs/a.json", "docs/b/benchmarks.json"]))
+        for paths in ([], ["a.json", "a.json"], ["a.json", 3], ["a.json", "../b.json"]):
+            with self.subTest(paths=paths):
+                self.assertIsNotNone(benchmarks_path_error(paths))
         for path in (None, "", "benchmarks.yaml", "/benchmarks.json", "../benchmarks.json",
                      "docs/../benchmarks.json", "./benchmarks.json", "docs//b.json",
                      ".hidden/benchmarks.json", "docs\\benchmarks.json"):
@@ -312,6 +316,77 @@ class ReleaseBenchmarksTest(unittest.TestCase):
                 errors = release_benchmarks_errors(entry, {**release, "revision": revision},
                                                    tree, gufo_benchmarks(GUFO_TREE))
                 self.assertIn(message, errors[0])
+
+
+class ReleaseBenchmarkListTest(unittest.TestCase):
+    """A release lists one file per model; runs may come from an earlier
+    release whose code is the same."""
+
+    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b")):
+        source = Path(directory) / "source"
+        source.mkdir()
+        git(source, "init", "--quiet")
+        (source / "module.cpp").write_text("int x;\n")
+        (source / "extension.json").write_text(json.dumps({"name": "demo", "version": "0.1.0"}))
+        measured = commit(source, "code")
+        (source / "extension.json").write_text(json.dumps({"name": "demo", "version": "0.2.0"}))
+        if change:
+            change(source)
+        paths = []
+        for index, model in enumerate(model_ids):
+            document = benchmarks()
+            document["model"]["id"] = model
+            for run in document["runs"].values():
+                if run["engine"] == "gufo":
+                    run["extension"].update(revision=measured, version=version)
+            path = f"docs/m{index}/benchmarks.json"
+            (source / path).parent.mkdir(parents=True, exist_ok=True)
+            (source / path).write_text(json.dumps(document))
+            (source / f"docs/m{index}/artifacts").mkdir()
+            (source / f"docs/m{index}/artifacts/bench.json").write_text("{}")
+            (source / f"docs/m{index}/samples").mkdir()
+            (source / f"docs/m{index}/samples/clip.opus").write_bytes(b"OggS")
+            paths.append(path)
+        revision = commit(source, "benchmarks")
+        tree = Path(directory) / "tree"
+        subprocess.run(["git", "clone", "--quiet", str(source), str(tree)], check=True)
+        entry = {"name": "demo", "source": source.as_uri(),
+                 "releases": [{"version": "0.2.0"}, {"version": "0.1.0"}]}
+        release = {"version": "0.2.0", "revision": revision, "benchmarks": paths}
+        return release_benchmarks_errors(entry, release, tree, gufo_benchmarks(GUFO_TREE))
+
+    def errors(self, **kwargs):
+        with tempfile.TemporaryDirectory() as directory:
+            return self.release(directory, **kwargs)
+
+    def ruled_out(self, errors, text):
+        self.assertTrue(errors and all(text in e for e in errors), errors)
+
+    def test_earlier_release_of_the_same_code(self):
+        self.assertEqual(self.errors(), [])
+        self.assertEqual(self.errors(version="0.2.0"), [])
+
+    def test_unknown_or_later_version(self):
+        for version in ("0.0.9", "0.3.0"):
+            with self.subTest(version):
+                self.assertTrue(any("neither the release" in e for e in self.errors(version=version)))
+
+    def test_manifest_change_beyond_version(self):
+        def options(source):
+            (source / "extension.json").write_text(
+                json.dumps({"name": "demo", "version": "0.2.0", "options": []}))
+        self.ruled_out(self.errors(change=options), "differs from the release in extension.json")
+
+    def test_code_beside_the_files(self):
+        def code(source):
+            (source / "docs" / "m0").mkdir(parents=True)
+            (source / "docs" / "m0" / "build.cmake").write_text("x")
+        self.ruled_out(self.errors(change=code), "docs/m0/build.cmake")
+
+    def test_one_file_per_model(self):
+        errors = self.errors(model_ids=("demo", "demo"))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("also the model of docs/m0/benchmarks.json", errors[0])
 
 
 class ReleasesAtTest(unittest.TestCase):
