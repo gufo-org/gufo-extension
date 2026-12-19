@@ -746,6 +746,18 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.65",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:f759661773d90961285b8fde1733eb0e2864aa84ca53db9498d4676f6022c220",
+          "notes": "Builds against current Gufo (the GGUF block-size helpers moved to gufo::core), speaks replies when tools are set and honours per-reply instructions, tool_choice none and out-of-band replies, and publishes LFM3 1.7B benchmarks on Strix Halo and Gorgon Halo.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "565c0e23d3dcbc21496b7fde6f6779de9b5acaf0",
+          "version": "0.8.0"
+        },
+        {
           "api_version": ">= 0.3.50",
           "digest": "sha256:bb7ce2caad53ad48998518157fc5f15c5d1fdc3c1b4aca2e8f62657449ec28ab",
           "notes": "Open WebUI realtime voice calls: conversations list their voice (female, the only one replies speak) and delete rejected user turns. Needs Gufo with extension API 0.3.50 (conversation turn transcripts).",
