@@ -94,7 +94,12 @@
             "uniqueItems": true,
             "items": { "enum": ["linux", "windows"] }
           },
-          "notes": { "type": "string" }
+          "notes": { "type": "string" },
+          "benchmarks": {
+            "description": "Optional self-reported benchmarks: the repo-relative path of a gufo benchmarks.json (schema gufo-benchmarks/1) in the tree at this revision. tools/registry.py verify validates it with gufo's tools/gufo/benchmarks/core.py and schemas/benchmark-metrics.json, plus the registry's provenance rules.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*\\.json$"
+          }
         }
       }
     }

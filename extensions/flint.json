@@ -14,6 +14,16 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.5.1",
+      "revision": "af7b0461bdcbde134ac3a11e5ad1102b8069d23a",
+      "digest": "sha256:355091e3fa3df1828d1d2f20a190608908749d95023f456438c8fa6ad34726e7",
+      "api_version": ">= 0.3.92",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Compatibility revalidation on Gufo v0.42.0 (API 0.3.92); no behavior change. The 0.36.0 -> 0.42.0 migration repoints EncodedSizeBytes and QuantizedBlockElements to the public gufo::core, replaces private source-path includes with the public <gufo/ext/...> headers 0.42 now enforces, and qualifies the vendored quant tier's internal calls against the new gufo::core overloads (ADL). 12 files, +16/-19. API floor is >= 0.3.92, the oldest revision built and tested against; the release was additionally built and tested on Gufo main eef8f48 (API 0.3.115), so no exclusive upper bound is declared. Validation: build green, ctest 15/15, artifact gates 5/5 (target_adapter, engine_snapshot, prefill_split, prefill_split_tile4136, ring_snapshot) on flint-UD-Q6_K_XL.gguf, provider available on gfx1151. The oracle parity battery and DFlash2 drafter gates were not re-run; see docs/QUALITY.md in the source."
+    },
+    {
       "version": "0.5.0",
       "revision": "dcccec1bec9941973c6e6e0e66273b8db1953c89",
       "digest": "sha256:8508f149c1f80429cdf584c84737a38892bc6589ee1b4bd92f900ecf704ebac6",

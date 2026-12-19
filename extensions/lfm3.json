@@ -14,6 +14,18 @@
   "image_input": true,
   "releases": [
     {
+      "version": "0.8.0",
+      "api_version": ">= 0.3.65",
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "revision": "565c0e23d3dcbc21496b7fde6f6779de9b5acaf0",
+      "digest": "sha256:f759661773d90961285b8fde1733eb0e2864aa84ca53db9498d4676f6022c220",
+      "benchmarks": "docs/benchmarks.json",
+      "notes": "Builds against current Gufo (the GGUF block-size helpers moved to gufo::core), speaks replies when tools are set and honours per-reply instructions, tool_choice none and out-of-band replies, and publishes LFM3 1.7B benchmarks on Strix Halo and Gorgon Halo."
+    },
+    {
       "version": "0.7.0",
       "api_version": ">= 0.3.50",
       "platforms": [

@@ -18,14 +18,14 @@
   "image_input": false,
   "releases": [
     {
-      "version": "0.1.3",
-      "revision": "a335a307da23c71de7f5771a121e2026a2c10936",
-      "digest": "sha256:fc90e5d7ffe654c9ab875abfaf9380f5ef492134a62e05f29e431dd8f5fa9c16",
-      "api_version": ">= 0.3.110, < 0.3.115",
+      "version": "0.1.4",
+      "revision": "bd2558b8926f9a58266346906983ff674f7008be",
+      "digest": "sha256:1c5be388ba93060eda19c410d72e1e4099b1400c693d51788e7873bea57bde7f",
+      "api_version": ">= 0.3.110, < 0.3.118",
       "platforms": [
         "linux"
       ],
-      "notes": "Gufo API 0.3.110 through 0.3.114 with HIP and AOTriton 0.14.50 gfx115x images. The experimental Qwen tokenizer requires a bounded API range. Control tokens in context or language are rejected without disabling the server. On Gufo c543aa52, valid transcripts matched after every rejection with and without DFlash2. The community draft is downloaded by default and used only with --vibevoice-draft. At most one hour per request, subject to context. Utterance times only. Events and some unintelligible speech have no speaker."
+      "notes": "HIP and AOTriton 0.14.50 with gfx115x images. The experimental Qwen tokenizer limits compatibility to APIs 0.3.110 through 0.3.117. Gufo with #2147 returns HTTP 400 for invalid prompt or language hints. The optional community DFlash2 model downloads by default and requires --vibevoice-draft to run. Utterance times only. Some events have no speaker."
     }
   ]
 }

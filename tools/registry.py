@@ -3,10 +3,20 @@
 
   registry.py check              validate every entry and the generated index
   registry.py index              regenerate index.json from extensions/
-  registry.py verify NAME [VER]  fetch a release and compare it with its entry
+  registry.py verify NAME [VER]  fetch a release and compare it with its entry,
+                                 including its benchmarks file
   registry.py digest DIR         print the source digest gufo computes for DIR
+  registry.py benchmarks FILE NAME VERSION
+                                 validate a benchmarks.json before releasing it
+
+verify and benchmarks validate with gufo's own tools/gufo/benchmarks/core.py
+and schemas/benchmark-metrics.json, downloaded from gufo main (--gufo-ref REF
+for another ref), or read from a gufo checkout with --gufo-dir DIR. verify
+--base REV checks benchmarks only of releases added or changed since registry
+commit REV: merged files were checked against the format of their day.
 """
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,6 +24,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRIES = ROOT / "extensions"
@@ -41,7 +52,20 @@ CORE = {"deepseek41flash", "embedding_gemma2", "inkling2", "loom", "minimax_h3",
 # plus prompt-lookup, which needs no draft model.
 DRAFTING = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 RELEASE_FIELDS = {"version", "revision", "digest", "api_version", "platforms",
-                  "notes"}
+                  "notes", "benchmarks"}
+OPTIONAL_RELEASE_FIELDS = {"notes", "benchmarks"}
+# Self-reported benchmarks: a gufo benchmarks.json in the release tree,
+# validated by gufo's own validator and metric registry.
+GUFO_RAW = "https://raw.githubusercontent.com/gufo-org/gufo/{ref}/"
+# A Git ref name: no ".." or "//", which raw.githubusercontent.com resolves
+# as path steps, to a file of another repository.
+GUFO_REF = re.compile(r"^(?!.*\.\.)(?!.*//)[A-Za-z0-9][A-Za-z0-9._/-]*$")
+GUFO_FILES = ("tools/gufo/benchmarks/core.py", "schemas/benchmark-metrics.json")
+BENCHMARK_SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
+BENCHMARK_MAX_BYTES = 8 << 20
+# gufo's benchmarks cover gfx1151 only for now.
+BENCHMARK_ARCHITECTURES = {"gfx1151"}
+GIT = ["git", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false"]
 
 
 def tree_digest(root: Path) -> str:
@@ -131,6 +155,256 @@ def drafting_error(entry, manifest):
     return None
 
 
+def benchmarks_path_error(path):
+    """A release's benchmarks field: a repo-relative POSIX path of a .json file."""
+    if (not isinstance(path, str) or not path.endswith(".json")
+            or not all(BENCHMARK_SEGMENT.match(part) for part in path.split("/"))):
+        return ("benchmarks must be a repo-relative path of a .json file, such as "
+                "\"benchmarks.json\" or \"docs/benchmarks.json\"")
+    return None
+
+
+def _not_json(constant):
+    raise ValueError(f"{constant} is not a JSON number")
+
+
+MAX_JSON_DEPTH = 64
+
+
+def parse_json(text):
+    """Strict JSON: no NaN or Infinity, which Python's parser accepts."""
+    try:
+        value = json.loads(text, parse_constant=_not_json)
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
+    # Some Python versions parse very deep nesting without a RecursionError;
+    # validators that walk the value recursively would then crash.
+    stack = [(value, 1)]
+    while stack:
+        item, depth = stack.pop()
+        if depth > MAX_JSON_DEPTH:
+            raise ValueError("nested too deeply")
+        if isinstance(item, dict):
+            stack.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            stack.extend((child, depth + 1) for child in item)
+    return value
+
+
+class GufoBenchmarks:
+    """gufo's reference validator and metric registry, from one gufo ref."""
+
+    def __init__(self, core, registry, origin):
+        self.core, self.registry, self.origin = core, registry, origin
+
+
+_gufo = {}
+
+
+def gufo_benchmarks(directory=None, ref="main"):
+    """gufo's tools/gufo/benchmarks/core.py (standard library only) and
+    schemas/benchmark-metrics.json, from the gufo checkout `directory` or
+    downloaded from gufo `ref`. core.py is gufo's hand-written equivalent of
+    schemas/benchmarks.schema.json, so the JSON Schema itself is not read."""
+    origin = str(Path(directory).resolve()) if directory else GUFO_RAW.format(ref=ref)
+    if origin in _gufo:
+        return _gufo[origin]
+    if not directory and not GUFO_REF.match(ref):
+        raise SystemExit(f"invalid gufo ref {ref!r}")
+    with tempfile.TemporaryDirectory() as temp:
+        files = {}
+        for name in GUFO_FILES:
+            target = Path(temp) / Path(name).name
+            try:
+                if directory:
+                    target.write_bytes((Path(directory) / name).read_bytes())
+                else:
+                    with urllib.request.urlopen(origin + name, timeout=60) as response:
+                        target.write_bytes(response.read())
+            except OSError as error:
+                raise SystemExit(f"cannot read gufo's {name} from {origin}: {error}")
+            files[name] = target
+        spec = importlib.util.spec_from_file_location("gufo_benchmarks_core",
+                                                      files[GUFO_FILES[0]])
+        core = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = core
+        try:
+            spec.loader.exec_module(core)
+            registry = parse_json(files[GUFO_FILES[1]].read_text(encoding="utf-8"))
+            problems = core.validate_registry(registry)
+        except Exception as error:  # a broken gufo ref, not a broken release
+            raise SystemExit(f"cannot load gufo's benchmark validator from {origin}: {error!r}")
+    if problems:
+        raise SystemExit(f"gufo's {GUFO_FILES[1]} at {origin} is invalid: {problems[0]}")
+    _gufo[origin] = GufoBenchmarks(core, registry, origin)
+    return _gufo[origin]
+
+
+def _members(value):
+    return value if isinstance(value, dict) else {}
+
+
+def subject_engines(document):
+    return [key for key, engine in _members(_members(document).get("engines")).items()
+            if _members(engine).get("role") == "subject"]
+
+
+def _list(value):
+    return value if isinstance(value, list) else []
+
+
+def subject_measured(document, subjects):
+    """The measured results of `document` from a run of a subject engine."""
+    runs = _members(document.get("runs"))
+    for suite in _list(document.get("suites")):
+        for result in map(_members, _list(_members(suite).get("results"))):
+            run = result.get("run")
+            if (result.get("status") == "measured" and result.get("engine") in subjects
+                    and isinstance(run, str) and _members(runs.get(run)).get("engine") in subjects):
+                yield result
+
+
+def benchmarks_errors(document, gufo, name, version):
+    """Why `document` cannot be published as release `version` of extension
+    `name`: gufo's own validator first, then the registry's provenance rules.
+    Empty when it can."""
+    try:
+        errors = list(gufo.core.validate(document, gufo.registry, require_sources=False))
+    except Exception as error:  # malformed input that crashes the validator
+        return [f"gufo's validator failed on the file: {error!r}"]
+    if not isinstance(document, dict):
+        return errors
+    fail = errors.append
+    if "sources" in _members(document.get("model")):
+        fail("model.sources names gufo source paths; an extension leaves it out")
+    subjects = subject_engines(document)
+    if len(subjects) != 1:
+        fail(f"engines: exactly one engine has role \"subject\" (gufo running the "
+             f"extension), found {sorted(subjects)}")
+    # gufo requires `platform` only in-tree; the catalogue groups by it, so
+    # the registry requires it too, as one of the platforms gufo knows.
+    platforms = getattr(gufo.core, "PLATFORMS", ())
+    for host_id, host in _members(document.get("hosts")).items():
+        architecture = _members(host).get("gpuArchitecture")
+        if architecture not in BENCHMARK_ARCHITECTURES:
+            fail(f"hosts.{host_id}: gpuArchitecture {architecture!r}; only "
+                 f"{', '.join(sorted(BENCHMARK_ARCHITECTURES))} is accepted for now")
+        platform = _members(host).get("platform")
+        if platform not in platforms:
+            fail(f"hosts.{host_id}: platform {platform!r}; name one of "
+                 f"{', '.join(platforms)}")
+    model = _members(document.get("model"))
+    if "platform" in model and model["platform"] not in platforms:
+        fail(f"model.platform {model['platform']!r}; name one of {', '.join(platforms)}")
+    for run_id, run in _members(document.get("runs")).items():
+        run = _members(run)
+        where = f"runs.{run_id}"
+        if run.get("engine") not in subjects:
+            continue
+        extension = run.get("extension")
+        if not isinstance(extension, dict):
+            fail(f"{where}: a subject run carries extension {{name, version, revision}}")
+            continue
+        if extension.get("name") != name:
+            fail(f"{where}: extension.name is {extension.get('name')!r}, the entry is {name!r}")
+        if extension.get("version") != version:
+            fail(f"{where}: extension.version is {extension.get('version')!r}, "
+                 f"the release is {version!r}")
+        revision = extension.get("revision")
+        if not isinstance(revision, str) or not REVISION.match(revision):
+            fail(f"{where}: extension.revision must be the full 40-character measured commit")
+    if not any(subject_measured(document, subjects)):
+        fail("suites: no measured result from a run of the subject engine; "
+             "a file with only reference numbers measures nothing of the extension")
+    return errors
+
+
+def measured_revisions(document):
+    """The extension commits the subject runs of `document` measured."""
+    subjects = subject_engines(document)
+    revisions = set()
+    for run in _members(_members(document).get("runs")).values():
+        run = _members(run)
+        revision = _members(run.get("extension")).get("revision")
+        if run.get("engine") in subjects and isinstance(revision, str) and REVISION.match(revision):
+            revisions.add(revision)
+    return sorted(revisions)
+
+
+def _git(tree, *args):
+    return subprocess.run(GIT + ["-C", str(tree), *args], check=True,
+                          capture_output=True).stdout
+
+
+def tree_entries(tree, revision):
+    """{path: (mode, type, object)} of every entry of `revision`, recursively;
+    no rename detection, so a moved file is a removal and an addition."""
+    entries = {}
+    for line in _git(tree, "ls-tree", "-r", "-z", "--full-tree", revision).split(b"\0"):
+        if line:
+            meta, path = line.split(b"\t", 1)
+            entries[path.decode("utf-8", "surrogateescape")] = tuple(meta.decode().split())
+    return entries
+
+
+def release_blob(tree, revision, path):
+    """The benchmarks file at `revision` as text: a regular blob, never a
+    link or the working tree, at most BENCHMARK_MAX_BYTES."""
+    entry = tree_entries(tree, revision).get(path)
+    if entry is None or entry[:2] != ("100644", "blob"):
+        raise ValueError(f"not a regular file at {revision}")
+    size = int(_git(tree, "cat-file", "-s", entry[2]))
+    if size > BENCHMARK_MAX_BYTES:
+        raise ValueError(f"{size} bytes, above the {BENCHMARK_MAX_BYTES} byte limit")
+    return _git(tree, "cat-file", "blob", entry[2]).decode("utf-8")
+
+
+def measured_tree_error(source, tree: Path, measured, release, benchmarks):
+    """A file cannot name the commit that adds it, so a run may measure an
+    earlier commit: one whose tree differs from the release's only in the
+    benchmarks file and regular Markdown files. `tree` holds `release`."""
+    fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
+                                    source, measured], capture_output=True, text=True)
+    if fetched.returncode != 0:
+        return f"measured revision {measured} is not available from {source}"
+    before, after = tree_entries(tree, measured), tree_entries(tree, release)
+
+    def documentation(path):
+        sides = [e for e in (before.get(path), after.get(path)) if e]
+        return path == benchmarks or (path.endswith(".md")
+                                      and all(e[:2] == ("100644", "blob") for e in sides))
+
+    code = sorted(p for p in before.keys() | after.keys()
+                  if before.get(p) != after.get(p) and not documentation(p))
+    if code:
+        shown = ", ".join(code[:5]) + (", ..." if len(code) > 5 else "")
+        return (f"measured revision {measured} differs from the release in {shown}; "
+                "measure the released code")
+    return None
+
+
+def release_benchmarks_errors(entry, release, tree: Path, gufo):
+    """Validate the benchmarks file of `release`; `tree` is a Git checkout
+    holding its revision."""
+    path = release["benchmarks"]
+    try:
+        document = parse_json(release_blob(tree, release["revision"], path))
+        errors = [f"{path}: {e}" for e in
+                  benchmarks_errors(document, gufo, entry["name"], release["version"])]
+        for measured in measured_revisions(document):
+            if measured != release["revision"]:
+                problem = measured_tree_error(entry["source"], tree, measured,
+                                              release["revision"], path)
+                if problem:
+                    errors.append(f"{path}: {problem}")
+        return errors
+    except subprocess.CalledProcessError as error:
+        return [f"{path}: git {' '.join(map(str, error.cmd[len(GIT):]))} failed: "
+                f"{(error.stderr or b'').decode(errors='replace').strip()}"]
+    except (ValueError, OverflowError, RecursionError, MemoryError) as error:
+        return [f"{path}: {error}"]
+
+
 def validate(path: Path, entry, errors, warnings):
     def fail(message):
         errors.append(f"{path.relative_to(ROOT)}: {message}")
@@ -175,7 +449,7 @@ def validate(path: Path, entry, errors, warnings):
             fail(f"{where} must be an object")
             continue
         unknown = set(release) - RELEASE_FIELDS
-        missing = (RELEASE_FIELDS - {"notes"}) - set(release)
+        missing = (RELEASE_FIELDS - OPTIONAL_RELEASE_FIELDS) - set(release)
         if unknown:
             fail(f"{where}: unknown fields {sorted(unknown)}")
         if missing:
@@ -198,6 +472,10 @@ def validate(path: Path, entry, errors, warnings):
             fail(f"{where}: platforms must be distinct values of {sorted(PLATFORMS)}")
         if "notes" in release and not isinstance(release["notes"], str):
             fail(f"{where}: notes must be a string")
+        if "benchmarks" in release:
+            problem = benchmarks_path_error(release["benchmarks"])
+            if problem:
+                fail(f"{where}: {problem}")
     if len(set(versions)) != len(versions):
         fail("release versions must be unique")
     if versions != sorted(versions, key=version_key, reverse=True):
@@ -258,7 +536,7 @@ def check():
 
 def fetch(source, revision, destination: Path):
     # Exact bytes, as gufo fetches them: no line-ending conversion.
-    git = ["git", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false"]
+    git = GIT
     subprocess.run(git + ["init", "--quiet", str(destination)], check=True)
     subprocess.run(git + ["-C", str(destination), "fetch", "--quiet", "--depth", "1",
                           source, revision], check=True)
@@ -270,11 +548,25 @@ def fetch(source, revision, destination: Path):
         raise SystemExit(f"fetched {head}, expected {revision}")
 
 
-def verify(name, version=None):
+def releases_at(base, name, root=ROOT):
+    """The releases of `name` in registry commit `base`; [] when absent."""
+    shown = subprocess.run(["git", "-C", str(root), "show", f"{base}:extensions/{name}.json"],
+                           capture_output=True, text=True)
+    if shown.returncode != 0:
+        return []
+    try:
+        releases = json.loads(shown.stdout).get("releases")
+    except (ValueError, AttributeError):
+        return []
+    return releases if isinstance(releases, list) else []
+
+
+def verify(name, version=None, gufo=None, base=None):
     path = ENTRIES / f"{name}.json"
     if not path.exists():
         raise SystemExit(f"no entry {path.relative_to(ROOT)}")
     entry = load(path)
+    merged = releases_at(base, name) if base else []
     releases = [r for r in entry["releases"] if version in (None, r["version"])]
     if not releases:
         raise SystemExit(f"{name} has no release {version}")
@@ -300,6 +592,9 @@ def verify(name, version=None):
             digest = tree_digest(source)
             if digest != release["digest"]:
                 problems.append(f"digest is {digest}, the entry says {release['digest']}")
+            if "benchmarks" in release and release not in merged:
+                problems += release_benchmarks_errors(entry, release, source,
+                                                      gufo_benchmarks(**(gufo or {})))
             if problems:
                 failures += 1
                 for problem in problems:
@@ -309,14 +604,47 @@ def verify(name, version=None):
     return 1 if failures else 0
 
 
+def check_benchmarks(path, name, version, gufo=None):
+    """An author's check of a benchmarks.json before tagging the release.
+    verify later also compares the measured commit with the release."""
+    try:
+        document = parse_json(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        raise SystemExit(f"{path}: {error}")
+    errors = benchmarks_errors(document, gufo_benchmarks(**(gufo or {})), name, version)
+    for error in errors:
+        print(f"error: {path}: {error}")
+    if errors:
+        return 1
+    print(f"PASS: {path} for {name} {version}; measured "
+          f"{', '.join(measured_revisions(document)) or 'no subject run'}")
+    return 0
+
+
 def main(argv):
+    argv = list(argv)
+    options = {}
+    for flag in ("--gufo-dir", "--gufo-ref", "--base"):
+        if flag in argv:
+            at = argv.index(flag)
+            if at + 1 >= len(argv):
+                print(__doc__.strip(), file=sys.stderr)
+                return 2
+            options[flag] = argv[at + 1]
+            del argv[at:at + 2]
+    gufo = {"directory": options.get("--gufo-dir"), "ref": options.get("--gufo-ref", "main")}
+    if "--base" in options and argv[1:2] != ["verify"]:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
     if len(argv) >= 2 and argv[1] == "check" and len(argv) == 2:
         return check()
     if len(argv) == 2 and argv[1] == "index":
         INDEX.write_text(render(build_index()))
         return 0
     if len(argv) in (3, 4) and argv[1] == "verify":
-        return verify(*argv[2:])
+        return verify(*argv[2:], gufo=gufo, base=options.get("--base"))
+    if len(argv) == 5 and argv[1] == "benchmarks":
+        return check_benchmarks(*argv[2:], gufo=gufo)
     if len(argv) == 3 and argv[1] == "digest":
         print(tree_digest(Path(argv[2]).resolve()))
         return 0
