@@ -785,6 +785,22 @@
       "releases": [
         {
           "api_version": ">= 0.3.65",
+          "benchmarks": [
+            "docs/benchmarks.json",
+            "docs/audio/asr/benchmarks.json",
+            "docs/audio/tts/benchmarks.json"
+          ],
+          "digest": "sha256:97b403290f238b6f16f93cbd6005792f5cfa57192b0b77d0139227bac7d81eee",
+          "notes": "Same code as 0.8.0. Publishes LFM3-Audio 2B speech recognition and synthesis benchmarks, with samples, next to the LFM3 text benchmarks.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "a2d38df1c7364b1361191df00386e5aa3ed99024",
+          "version": "0.8.1"
+        },
+        {
+          "api_version": ">= 0.3.65",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:f759661773d90961285b8fde1733eb0e2864aa84ca53db9498d4676f6022c220",
           "notes": "Builds against current Gufo (the GGUF block-size helpers moved to gufo::core), speaks replies when tools are set and honours per-reply instructions, tool_choice none and out-of-band replies, and publishes LFM3 1.7B benchmarks on Strix Halo and Gorgon Halo.",

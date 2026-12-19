@@ -14,6 +14,22 @@
   "image_input": true,
   "releases": [
     {
+      "version": "0.8.1",
+      "api_version": ">= 0.3.65",
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "revision": "a2d38df1c7364b1361191df00386e5aa3ed99024",
+      "digest": "sha256:97b403290f238b6f16f93cbd6005792f5cfa57192b0b77d0139227bac7d81eee",
+      "benchmarks": [
+        "docs/benchmarks.json",
+        "docs/audio/asr/benchmarks.json",
+        "docs/audio/tts/benchmarks.json"
+      ],
+      "notes": "Same code as 0.8.0. Publishes LFM3-Audio 2B speech recognition and synthesis benchmarks, with samples, next to the LFM3 text benchmarks."
+    },
+    {
       "version": "0.8.0",
       "api_version": ">= 0.3.65",
       "platforms": [
