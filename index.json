@@ -44,13 +44,13 @@
       "releases": [
         {
           "api_version": ">= 0.3.110",
-          "digest": "sha256:aa74057b6bbbce426628c1965a5672a9e5bd2e07254de761f82c353451b2e618",
-          "notes": "Gufo API 0.3.110 or newer. Use this flake's patched NeMo-Speech.cpp 0.3.1 SDK even if an older ABI 3 library is installed. Vulkan only, one active request, no drafting. On Gufo c543aa52 (API 0.3.114) a 30 s gfx1151 test returned 54 aligned words and three speakers with identical verbose replays. The 0.1.2 AMI measurements used the same runner and SDK patch. One-hour provider limit. Longest recording measured 1049 s.",
+          "digest": "sha256:aa45c89bd492f84bc408fdcc105f32aa3ece5114fa5e0d6df73791af2c0f33f5",
+          "notes": "Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds.",
           "platforms": [
             "linux"
           ],
-          "revision": "1d773d984bec73377cb518b1fa3c320b8800b5f9",
-          "version": "0.1.3"
+          "revision": "538e585588781d7048f382c91ff1adda3610e2d3",
+          "version": "0.1.4"
         }
       ],
       "source": "https://github.com/mecattaf/call-diarization-gufo-extension"
@@ -337,6 +337,16 @@
         "UD-Q4_K_XL"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.92",
+          "digest": "sha256:355091e3fa3df1828d1d2f20a190608908749d95023f456438c8fa6ad34726e7",
+          "notes": "Compatibility revalidation on Gufo v0.42.0 (API 0.3.92); no behavior change. The 0.36.0 -> 0.42.0 migration repoints EncodedSizeBytes and QuantizedBlockElements to the public gufo::core, replaces private source-path includes with the public <gufo/ext/...> headers 0.42 now enforces, and qualifies the vendored quant tier's internal calls against the new gufo::core overloads (ADL). 12 files, +16/-19. API floor is >= 0.3.92, the oldest revision built and tested against; the release was additionally built and tested on Gufo main eef8f48 (API 0.3.115), so no exclusive upper bound is declared. Validation: build green, ctest 15/15, artifact gates 5/5 (target_adapter, engine_snapshot, prefill_split, prefill_split_tile4136, ring_snapshot) on flint-UD-Q6_K_XL.gguf, provider available on gfx1151. The oracle parity battery and DFlash2 drafter gates were not re-run; see docs/QUALITY.md in the source.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "af7b0461bdcbde134ac3a11e5ad1102b8069d23a",
+          "version": "0.5.1"
+        },
         {
           "api_version": ">= 0.3.0",
           "digest": "sha256:8508f149c1f80429cdf584c84737a38892bc6589ee1b4bd92f900ecf704ebac6",
@@ -774,6 +784,18 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.65",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:f759661773d90961285b8fde1733eb0e2864aa84ca53db9498d4676f6022c220",
+          "notes": "Builds against current Gufo (the GGUF block-size helpers moved to gufo::core), speaks replies when tools are set and honours per-reply instructions, tool_choice none and out-of-band replies, and publishes LFM3 1.7B benchmarks on Strix Halo and Gorgon Halo.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "565c0e23d3dcbc21496b7fde6f6779de9b5acaf0",
+          "version": "0.8.0"
+        },
+        {
           "api_version": ">= 0.3.50",
           "digest": "sha256:bb7ce2caad53ad48998518157fc5f15c5d1fdc3c1b4aca2e8f62657449ec28ab",
           "notes": "Open WebUI realtime voice calls: conversations list their voice (female, the only one replies speak) and delete rejected user turns. Needs Gufo with extension API 0.3.50 (conversation turn transcripts).",
@@ -972,6 +994,16 @@
         "UD-IQ3_S"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111",
+          "digest": "sha256:59ad7677f927dca9a06e025b3b4abc0fde11d9ad070b1be4d7a3f6a7f94b3830",
+          "notes": "Tool calls now work on Gufo 0.43.0, the first release with the keyed tag closers (gufo-org/gufo#2016) that the native dialect needs: several calls in one turn come back as separate calls, the grammar lets the model write a second call, and a streamed call no longer leaks its closing tag into the arguments or ends with an unsafe-stream error. Requires Gufo 0.43.0 or later (extension API 0.3.111). Two limits come from Gufo and are in the README: an array of objects can come back empty, and a number comes back as a string.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5df47fb3ca8c750654bc93c6e7a2bc252b217ca3",
+          "version": "0.2.1"
+        },
         {
           "api_version": ">= 0.3.97",
           "digest": "sha256:e55f5e91abf08d077cdcb76d98df5ad2479267944ff94205d93b5d810493414e",
@@ -1660,6 +1692,43 @@
       ],
       "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension"
     },
+    "qwen3_reranker_4b": {
+      "base_model": "Qwen3-Reranker-4B",
+      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: 2.43x-2.59x over llama.cpp with FP32-parity ranking, 2,680-2,841 tokens/s at 1-8 streams",
+      "drafting": [],
+      "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
+      "image_input": false,
+      "license": "MIT",
+      "maintainers": [
+        "@alextaujenis-ai"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.92, < 0.3.93",
+          "digest": "sha256:6817169fb731c5e5c201d84b96d5cf6fd8f7031ae0e4ba018890471dd9da39c0",
+          "notes": "v0.3.1 corrects the build documentation: the link proof in BUILD.md reads the static archive the build produces (anchored nm, verified 8 undefined host launches and 7 defined extension launches), quickstart commands run verbatim with an absolute extension path, test counts are 17 ctest and 121 harness, and the README covers generator reuse, toolchain needs, build time, and the 1_LogitScore/config.json weights requirement. No compiled line changed from 0.3.0, so its measurements stand: 2680.4 / 2692.7 / 2802.6 / 2841.3 prompt tokens/s at 1 / 2 / 4 / 8 streams on gfx1151 (warmed hipBLASLt plan cache, median of two sweeps, rank order identical, top_k_agreement 1.0), 2.43x-2.59x over llama.cpp b13171, FP32 golden parity PASS on both bands with zero rank flips and Spearman 1.0000. api_version admits exactly host API 0.3.92 (stock v0.42.0). Linux and gfx1151 only. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled. Limits: docs/BENCHMARKS.md.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "604ee4175e463acf76f129ac43cab92822055d62",
+          "version": "0.3.1"
+        },
+        {
+          "api_version": ">= 0.3.92, < 0.3.93",
+          "digest": "sha256:588452e1fd8176fc3b8383c7c13789cf80abf57365f0bda34acd999fc9e98904",
+          "notes": "A rerank provider for Qwen3-Reranker-4B: documents pack under one forward token budget (--max-batch-tokens, ceiling 8192) and waiting requests coalesce into one fused forward, with a tuned hipBLASLt plan database shipping in the repository. The concurrency curve keeps rising: throughput grows with streams because the packed WMMA key sweep opens at the row-block window. This release changes host-side plumbing only. The four launch signatures that live in Gufo's public qwen kernel headers now come from those headers through the extension's own device translation unit src/hip/portable/launch_thunks.hip instead of being hand-declared, the loader validates the checkpoint and the request frames it accepts, and the tokenizer defends the Encode/EncodeText frame at both doors. No kernel math and no packed-attention path changed, so scores are what 0.2.0 served: FP32 golden parity PASS on both bands (mean absolute margin delta 0.0083 in the decision zone and 0.0115 over all 16 documents, zero rank flips, Spearman 1.0000) with served scores byte-identical to 0.2.0's sha256 53b2cc9305c5ef70.... Measured on one gfx1151 host at this release, median of two independent sweeps, rank order identical, top_k_agreement 1.0: 2680.4 / 2692.7 / 2802.6 / 2841.3 prompt tokens/s at 1 / 2 / 4 / 8 streams, +0.6% to +1.3% over 0.2.0; beside llama.cpp b13171 bf16 on the same device (1102.5 / 1110.2 / 1098.8 / 1099.0) that is 2.43x / 2.43x / 2.55x / 2.59x. Every column was measured on a warmed hipBLASLt plan cache; the same binary on a cold cache measures 8-10% lower. api_version is bounded at >= 0.3.92, < 0.3.93, which admits exactly host API 0.3.92 (stock v0.42.0, core 4c07096a): four off-surface launch declarations remain in src/hip/portable/ops.hpp, so any other host revision is untested and a new registry release lands when Gufo moves past the bound. Linux and gfx1151 only. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled. Limits: docs/BENCHMARKS.md.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "1ed151ee85410016207272b5c979424af918e440",
+          "version": "0.3.0"
+        }
+      ],
+      "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo"
+    },
     "qwen3_reranker_8b": {
       "base_model": "Qwen3-Reranker 8B",
       "description": "Qwen3-Reranker-8B text reranking from the official BF16 safetensors on AMD Ryzen AI Max (gfx1151), served through gufo serve rerank as BF16 (default) or, opt-in, with the trunk linears quantized to Q8_0 at load",
@@ -1707,6 +1776,34 @@
         }
       ],
       "source": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension"
+    },
+    "qwen3_reranker_q8": {
+      "base_model": "Qwen3-Reranker 0.6B",
+      "description": "Qwen3-Reranker 0.6B cross-encoder reranking on AMD Strix Halo, Q8_0 GGUF with tokenizer from model metadata",
+      "drafting": [],
+      "homepage": "https://github.com/twstagg/qwen3-reranker-gufo-extension",
+      "image_input": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@twstagg"
+      ],
+      "quantization": [
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.94",
+          "digest": "sha256:b93f0ed2429c7cbf77cf54262d285af4a81ad4cfbc87fea7a0d8c3a413f67e2b",
+          "notes": "Qwen3-Reranker 0.6B served from the ggml-org Q8_0 GGUF as a single installed file, with the tokenizer read from model metadata, which requires the GGUF pre-tokenizer mapping merged as gufo-org/gufo#1970. Weights stay packed in device memory at row pitch (cols/32)*34 and decode inside the GEMM, so quantization recovers device bytes rather than trading host memory for nothing. The block scale is an fp16 field and is decoded as fp16 at both device sites, which is what had been collapsing every linear output to a constant vector. Core keeps the bf16 checkpoint, so this extension declares only the quantized id, and the served model name stays qwen3-reranker-0.6b so precision is not part of the consumer contract. A directory holding both model.safetensors and a .gguf is refused at load naming both files, and the loader reports the format it loaded, the path and the device byte total. Host tests cover the install set, the probe, the Q8 block geometry and the mixed-format refusal. Measured on a 128 GB Strix Halo host at this commit, one installed file, device_bytes 633073984 against 1235593216 for bf16, 298 prompt tokens on an identical request to both precisions, and relevance 0.999705 against 0.99968326 on the relevant document with ranking unchanged. No throughput figure is claimed.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "09b636e060ab2b50b61a4a691556c701b798af60",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/twstagg/qwen3-reranker-gufo-extension",
+      "variant_of": "qwen3_reranker"
     },
     "qwen3_vl_retrieval": {
       "base_model": "Qwen3-VL-8B",

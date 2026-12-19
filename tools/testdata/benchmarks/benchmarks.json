@@ -1,0 +1,193 @@
+{
+  "schema": "gufo-benchmarks/1",
+  "model": {
+    "id": "inkling-2-mini",
+    "name": "Inkling 2 Mini",
+    "short": "Inkling 2 Mini",
+    "category": "llm",
+    "summary": "Inkling 2 Mini served by Gufo with its DSpark drafter, against llama.cpp on the same weights; llama.cpp cannot load the drafter, so speculative comparisons are N/A.",
+    "format": "Unsloth UD-Q4_K_XL GGUF, Q8_0 DSpark drafter",
+    "variants": {"default": {"label": "UD-Q4_K_XL"}},
+    "highlights": [
+      {
+        "suite": "single-ar",
+        "params": {"depth": 0},
+        "metric": "prefill_tok_s",
+        "label": "Prefill, depth 0"
+      },
+      {
+        "suite": "single-ar",
+        "params": {"depth": 0},
+        "metric": "decode_tok_s",
+        "label": "Decode, depth 0"
+      },
+      {
+        "suite": "multi-ar",
+        "params": {"concurrency": 8},
+        "metric": "aggregate_decode_tok_s",
+        "label": "Decode, 8 users"
+      }
+    ]
+  },
+  "hosts": {
+    "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 15.3.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 40,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.3.3",
+      "memoryTotalBytes": 134308986880,
+      "memoryType": "LPDDR5X (Unified)",
+      "platform": "Strix Halo",
+      "rocmVersion": "10.1.0",
+      "schemaVersion": "1.0.0"
+    }
+  },
+  "engines": {
+    "gufo": {"name": "Gufo", "role": "subject"},
+    "llama.cpp": {"name": "llama.cpp", "role": "reference", "homepage": "https://github.com/ggml-org/llama.cpp"}
+  },
+  "runs": {
+    "gufo-2026-11-26-1d61903a-multi-ar-ar": {
+      "engine": "gufo",
+      "version": "1d61903a2ba61deec0d8b529439e587b4a4d3130",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-26",
+      "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "notes": ["gufo serve --port 36349 --sessions 8 llm --model Inkling-2-Mini-UD-Q4_K_XL.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8"],
+      "extension": {"name": "demo", "version": "0.2.0", "revision": "1111111111111111111111111111111111111111"}
+    },
+    "gufo-2026-11-26-1d61903a-single-ar": {
+      "engine": "gufo",
+      "version": "1d61903a2ba61deec0d8b529439e587b4a4d3130",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-26",
+      "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": ["gufo", "serve", "--port", "36443", "--sessions", "1", "llm", "--model", "Inkling-2-Mini-UD-Q4_K_XL.gguf", "--context", "134400", "--served-model-name", "bench", "--think", "off", "--max-pending-per-client", "8"],
+      "notes": ["pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows"],
+      "extension": {"name": "demo", "version": "0.2.0", "revision": "1111111111111111111111111111111111111111"}
+    },
+    "llama.cpp-2026-11-24-4c92c5bfb-single-ar": {
+      "engine": "llama.cpp",
+      "version": "b1627-4c92c5bfb",
+      "date": "2026-11-24",
+      "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": ["llama-server", "-m", "Inkling-2-Mini-UD-Q4_K_XL.gguf", "-c", "134400", "-np", "1", "--port", "47533", "--host", "127.0.0.1", "--alias", "bench", "-ngl", "999", "-fa", "on", "--cache-reuse", "0", "--jinja", "--reasoning", "off", "--cache-ram", "0"],
+      "notes": ["llama.cpp: llama-server version: 1.0.0-dev (build 1627, commit 4c92c5bfb)"]
+    },
+    "gufo-2026-11-26-1d61903a-single-dspark": {
+      "engine": "gufo",
+      "version": "1d61903a2ba61deec0d8b529439e587b4a4d3130",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-11-26",
+      "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": ["gufo", "serve", "--port", "46459", "--sessions", "1", "llm", "--model", "Inkling-2-Mini-UD-Q4_K_XL.gguf", "--context", "134400", "--served-model-name", "bench", "--think", "off", "--max-pending-per-client", "8", "--speculative", "dspark", "--dspark-model", "dspark-Inkling-2-Mini-Q8_0.gguf"],
+      "notes": ["pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows"],
+      "extension": {"name": "demo", "version": "0.2.0", "revision": "1111111111111111111111111111111111111111"}
+    }
+  },
+  "suites": [
+    {
+      "id": "single-ar",
+      "title": "Single user, autoregressive",
+      "fixed": {"prompt_tokens": 2048, "output_tokens": 128, "concurrency": 1, "mode": "ar"},
+      "axes": ["depth"],
+      "metrics": ["prefill_tok_s", "decode_tok_s"],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {"depth": 0},
+          "status": "measured",
+          "run": "gufo-2026-11-26-1d61903a-single-ar",
+          "metrics": {
+            "prefill_tok_s": {"value": 2295.93, "sd": null, "n": 1},
+            "decode_tok_s": {"value": 47.42, "sd": null, "n": 1}
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {"depth": 0},
+          "status": "measured",
+          "run": "llama.cpp-2026-11-24-4c92c5bfb-single-ar",
+          "metrics": {
+            "prefill_tok_s": {"value": 346.56, "sd": null, "n": 1},
+            "decode_tok_s": {"value": 21.95, "sd": null, "n": 1}
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-dspark",
+      "title": "Single user, DSpark",
+      "fixed": {"prompt_tokens": 2048, "output_tokens": 128, "concurrency": 1, "mode": "dspark"},
+      "axes": ["depth", "workload"],
+      "metrics": ["prefill_tok_s", "decode_tok_s"],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {"depth": 0, "workload": "mixed"},
+          "status": "measured",
+          "run": "gufo-2026-11-26-1d61903a-single-dspark",
+          "metrics": {
+            "prefill_tok_s": {"value": 2297.69, "sd": null, "n": 1},
+            "decode_tok_s": {"value": 59.35, "sd": null, "n": 1}
+          }
+        },
+        {
+          "engine": "llama.cpp",
+          "params": {"depth": 0, "workload": "mixed"},
+          "status": "unsupported",
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
+        }
+      ]
+    },
+    {
+      "id": "multi-ar",
+      "title": "Multiple users, autoregressive",
+      "fixed": {"prompt_tokens": 2048, "output_tokens": 128, "context": 4096, "mode": "ar"},
+      "axes": ["concurrency"],
+      "metrics": ["aggregate_decode_tok_s"],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {"concurrency": 8},
+          "status": "measured",
+          "run": "gufo-2026-11-26-1d61903a-multi-ar-ar",
+          "metrics": {"aggregate_decode_tok_s": {"value": 189.73828753745954, "n": 1}}
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading time",
+      "fixed": {"context": 262144, "concurrency": 1},
+      "axes": ["model_variant"],
+      "metrics": ["load_ready_s"],
+      "compare": "llama.cpp",
+      "results": [{"engine": "gufo", "params": {"model_variant": "default"}, "status": "todo"}]
+    },
+    {
+      "id": "memory",
+      "title": "Memory occupation",
+      "fixed": {"context": 133121, "mode": "ar", "concurrency": 1},
+      "axes": ["workload"],
+      "metrics": ["peak_device_memory_bytes"],
+      "compare": "llama.cpp",
+      "results": [{"engine": "gufo", "params": {"workload": "16K prefix, pp4096 + tg128"}, "status": "todo"}]
+    }
+  ]
+}

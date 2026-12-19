@@ -17,6 +17,16 @@
   "image_input": true,
   "releases": [
     {
+      "version": "0.2.1",
+      "revision": "5df47fb3ca8c750654bc93c6e7a2bc252b217ca3",
+      "digest": "sha256:59ad7677f927dca9a06e025b3b4abc0fde11d9ad070b1be4d7a3f6a7f94b3830",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Tool calls now work on Gufo 0.43.0, the first release with the keyed tag closers (gufo-org/gufo#2016) that the native dialect needs: several calls in one turn come back as separate calls, the grammar lets the model write a second call, and a streamed call no longer leaks its closing tag into the arguments or ends with an unsafe-stream error. Requires Gufo 0.43.0 or later (extension API 0.3.111). Two limits come from Gufo and are in the README: an array of objects can come back empty, and a number comes back as a string."
+    },
+    {
       "version": "0.2.0",
       "revision": "cb5ec22d5bc72157d3a57d5a3750ef24fac8992e",
       "digest": "sha256:e55f5e91abf08d077cdcb76d98df5ad2479267944ff94205d93b5d810493414e",

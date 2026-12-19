@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "qwen3_reranker_4b",
+  "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: 2.43x-2.59x over llama.cpp with FP32-parity ranking, 2,680-2,841 tokens/s at 1-8 streams",
+  "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
+  "license": "MIT",
+  "maintainers": [
+    "@alextaujenis-ai"
+  ],
+  "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
+  "base_model": "Qwen3-Reranker-4B",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.3.1",
+      "revision": "604ee4175e463acf76f129ac43cab92822055d62",
+      "digest": "sha256:6817169fb731c5e5c201d84b96d5cf6fd8f7031ae0e4ba018890471dd9da39c0",
+      "api_version": ">= 0.3.92, < 0.3.93",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "v0.3.1 corrects the build documentation: the link proof in BUILD.md reads the static archive the build produces (anchored nm, verified 8 undefined host launches and 7 defined extension launches), quickstart commands run verbatim with an absolute extension path, test counts are 17 ctest and 121 harness, and the README covers generator reuse, toolchain needs, build time, and the 1_LogitScore/config.json weights requirement. No compiled line changed from 0.3.0, so its measurements stand: 2680.4 / 2692.7 / 2802.6 / 2841.3 prompt tokens/s at 1 / 2 / 4 / 8 streams on gfx1151 (warmed hipBLASLt plan cache, median of two sweeps, rank order identical, top_k_agreement 1.0), 2.43x-2.59x over llama.cpp b13171, FP32 golden parity PASS on both bands with zero rank flips and Spearman 1.0000. api_version admits exactly host API 0.3.92 (stock v0.42.0). Linux and gfx1151 only. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled. Limits: docs/BENCHMARKS.md."
+    },
+    {
+      "version": "0.3.0",
+      "revision": "1ed151ee85410016207272b5c979424af918e440",
+      "digest": "sha256:588452e1fd8176fc3b8383c7c13789cf80abf57365f0bda34acd999fc9e98904",
+      "api_version": ">= 0.3.92, < 0.3.93",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "A rerank provider for Qwen3-Reranker-4B: documents pack under one forward token budget (--max-batch-tokens, ceiling 8192) and waiting requests coalesce into one fused forward, with a tuned hipBLASLt plan database shipping in the repository. The concurrency curve keeps rising: throughput grows with streams because the packed WMMA key sweep opens at the row-block window. This release changes host-side plumbing only. The four launch signatures that live in Gufo's public qwen kernel headers now come from those headers through the extension's own device translation unit src/hip/portable/launch_thunks.hip instead of being hand-declared, the loader validates the checkpoint and the request frames it accepts, and the tokenizer defends the Encode/EncodeText frame at both doors. No kernel math and no packed-attention path changed, so scores are what 0.2.0 served: FP32 golden parity PASS on both bands (mean absolute margin delta 0.0083 in the decision zone and 0.0115 over all 16 documents, zero rank flips, Spearman 1.0000) with served scores byte-identical to 0.2.0's sha256 53b2cc9305c5ef70.... Measured on one gfx1151 host at this release, median of two independent sweeps, rank order identical, top_k_agreement 1.0: 2680.4 / 2692.7 / 2802.6 / 2841.3 prompt tokens/s at 1 / 2 / 4 / 8 streams, +0.6% to +1.3% over 0.2.0; beside llama.cpp b13171 bf16 on the same device (1102.5 / 1110.2 / 1098.8 / 1099.0) that is 2.43x / 2.43x / 2.55x / 2.59x. Every column was measured on a warmed hipBLASLt plan cache; the same binary on a cold cache measures 8-10% lower. api_version is bounded at >= 0.3.92, < 0.3.93, which admits exactly host API 0.3.92 (stock v0.42.0, core 4c07096a): four off-surface launch declarations remain in src/hip/portable/ops.hpp, so any other host revision is untested and a new registry release lands when Gufo moves past the bound. Linux and gfx1151 only. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled. Limits: docs/BENCHMARKS.md."
+    }
+  ]
+}

@@ -17,6 +17,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # verify runs gufo's downloaded validator; keep no token in .git/config.
+          persist-credentials: false
 
       - name: Check entries and index
         run: python3 tools/registry.py check
@@ -31,9 +33,12 @@ jobs:
           set -euo pipefail
           if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
             changed=$(ls extensions/*.json)
+            base=()
           else
             changed=$(git diff --name-only --diff-filter=AM "$BASE" HEAD -- 'extensions/*.json')
+            # Benchmarks of merged releases were checked when they merged.
+            base=(--base "$BASE")
           fi
           for file in $changed; do
-            python3 tools/registry.py verify "$(basename "$file" .json)"
+            python3 tools/registry.py verify "$(basename "$file" .json)" "${base[@]}"
           done

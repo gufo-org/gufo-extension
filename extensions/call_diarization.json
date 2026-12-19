@@ -17,14 +17,14 @@
   "image_input": false,
   "releases": [
     {
-      "version": "0.1.3",
-      "revision": "1d773d984bec73377cb518b1fa3c320b8800b5f9",
-      "digest": "sha256:aa74057b6bbbce426628c1965a5672a9e5bd2e07254de761f82c353451b2e618",
+      "version": "0.1.4",
+      "revision": "538e585588781d7048f382c91ff1adda3610e2d3",
+      "digest": "sha256:aa45c89bd492f84bc408fdcc105f32aa3ece5114fa5e0d6df73791af2c0f33f5",
       "api_version": ">= 0.3.110",
       "platforms": [
         "linux"
       ],
-      "notes": "Gufo API 0.3.110 or newer. Use this flake's patched NeMo-Speech.cpp 0.3.1 SDK even if an older ABI 3 library is installed. Vulkan only, one active request, no drafting. On Gufo c543aa52 (API 0.3.114) a 30 s gfx1151 test returned 54 aligned words and three speakers with identical verbose replays. The 0.1.2 AMI measurements used the same runner and SDK patch. One-hour provider limit. Longest recording measured 1049 s."
+      "notes": "Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds."
     }
   ]
 }
