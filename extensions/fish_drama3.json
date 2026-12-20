@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "fish_drama3",
+  "description": "Fish Audio Drama-3 (35B MoE, 3B active, FP8 routed experts + BF16 attention/tower, 44.1 kHz Causal DAC) text-to-speech and zero-shot ICL voice cloning on AMD Strix Halo (gfx1151)",
+  "homepage": "https://github.com/rikaaa0928/fish-drama3-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@rikaaa0928"
+  ],
+  "source": "https://github.com/rikaaa0928/fish-drama3-gufo-extension",
+  "base_model": "Fish Audio Drama-3",
+  "quantization": [
+    "FP8",
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "097f56bf7b07bbab76f75fd1a20437e15a6cf629",
+      "digest": "sha256:48ab023c63415a89a2c25f977e53df61f9d51fade6d13b48643ff19dff7a5c4b",
+      "api_version": ">= 0.3.24",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": "docs/benchmarks.json",
+      "notes": "Native HIP inference for Fish Audio Drama-3 (fishaudio/drama-3) on AMD gfx1151 (Linux): 40-layer hybrid Slow-AR MoE (30 Gated DeltaNet + 10 Full-Attention layers, 256 routed experts top-8 with native F8_E4M3 + 128x128 F32 block scales), 13-layer Fast-AR codebook tower, 44.1 kHz Causal DAC codec with C++ codec.pth/codec.safetensors loader, dual-stream asynchronous codec/backbone pipeline (hardware_queues: 2), and GPU reference-prefix KV/recurrent state caching. Supports static GUFO_EXTENSION_DIRS and dynamic loadable modules (`gufo extension install`, with explicit icu-uc/icu-i18n/rocblas package declarations) on Gufo v0.43.0 (API 0.3.122). Verified via fish_drama3.config, fish_drama3.gpu (FP8 MoE cosine=1 max_abs_diff=8.77e-5; DeltaNet cosine=1 max_abs_diff=2.09e-7; streaming vs offline max_diff=0), HTTP/SSE/WebSocket byte-exact PCM parity, and gfx1151 TTS benchmarks (64 frames / 2.972 s Base ICL: 2.846 s buffered RTF 0.957x, 0.696 s first audio streamed, 49.48 GiB peak device memory, 0 extra GTT). Model weights are not bundled and carry the Fish Audio Community License Agreement (v1.0)."
+    }
+  ]
+}
