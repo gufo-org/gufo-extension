@@ -15,6 +15,17 @@
   "image_input": false,
   "releases": [
     {
+      "version": "0.3.1",
+      "revision": "5b4068a8de194793e32f3768aa1cf14a9f8db685",
+      "digest": "sha256:917dc665d0be5fd20bb42e1bca97373b6cfd0d91681509b8e09e059b3c14877a",
+      "api_version": ">= 0.3.67",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": "docs/bench/benchmarks.json",
+      "notes": "Registry benchmarks release. Adds `docs/bench/benchmarks.json` (`gufo-benchmarks/2`) and the rendered `docs/bench/BENCHMARKS.md`, satisfying the new registry requirement that releases publish benchmarks (gufo-extension#126; qwen4moe_flavors_gufo_extension#7). The card measures the four served flavors — AtomicChat AD-IQ4_XS, SC117 abliterated-UD UD-IQ4_XS, ISTA-DASLab GSQ-RCO IQ3_S and IQ3_XXS — with **gufo as the subject** (stock main@09ab80f1, Extension API 0.3.88) and **llama.cpp as the reference** (upstream master@60623daf3, built for ROCm/gfx1151), on Strix Halo (gfx1151), exclusive GPU, cold file cache. The extension code is identical to 0.3.0 (ad99fee): this release adds only the benchmark files, the card and the version stamp on top of the measured revision, satisfying the registry measured-tree rule."
+    },
+    {
       "version": "0.3.0",
       "revision": "ad99fee158b42407259f616369d3e49c73dedf3b",
       "digest": "sha256:a98929b9d495ee46ef3ec0c4b666b81053f59f55fab6925e50087488aa11e5cf",
