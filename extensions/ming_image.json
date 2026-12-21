@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "name": "ming_image",
+  "description": "inclusionAI Ming-Image-0.2-Design text-to-image on Strix Halo (gfx1151): BailingMoeV2 prompt encoder with experts streamed from the SSD, 30-layer DiT and RGBA VAE, official BF16 weights",
+  "homepage": "https://github.com/mminggmmingg/ming-image-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mminggmmingg"
+  ],
+  "source": "https://github.com/mminggmmingg/ming-image-gufo-extension",
+  "base_model": "Ming-Image-0.2-Design",
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": false,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "1cd92eda1c42f64f07b59bda9eed254ab08954d1",
+      "digest": "sha256:f6fcac92f4ead751d5ad589e09636c329f961ee5545ae4537c5a07032ef26acf",
+      "api_version": ">= 0.3.122, < 0.3.123",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": "docs/benchmarks.json",
+      "notes": "First release: text-to-image through `gufo serve image` (provider ming_image, model id ming-image-0.2-design), 12 steps by default, the reference 1024 and 2048 area buckets, RGBA output. Checked against the reference PyTorch pipeline on the official weights (1024x1024, seed 42): prompt tokens, language-model input, sigmas and timestep embedding identical, first DiT step relative L2 1.4 %, image PSNR 28.5 dB. Measured with Gufo's model-bench on Gufo 0.44.0 (6162ae2b, Nix build, module installed with gufo extension install): 1024x1024 47.2 s, 2048x2048 283.4 s, peak 13.8 / 16.8 GiB. Uses three experimental extension headers, hence the upper API bound."
+    }
+  ]
+}
