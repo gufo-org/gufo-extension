@@ -1414,6 +1414,54 @@
       ],
       "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension"
     },
+    "muse_legacy": {
+      "base_model": "Muse Glimmer 1.0 and 1.5 30B",
+      "classes": {
+        "muse-glimmer-1.5-30b": "medium-dense",
+        "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
+        "muse-glimmer-1.5-30b-q8-0": "medium-dense",
+        "muse-glimmer-1.5-30b-ud-q4-k-xl": "medium-dense",
+        "muse-glimmer-30b": "medium-dense",
+        "muse-glimmer-30b-jlens": "companion",
+        "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
+        "muse-glimmer-30b-ud-q6-k-xl": "medium-dense"
+      },
+      "description": "Meta Muse Glimmer 1.0 with its Jacobian lens, the 1.0 and 1.5 BF16 models and the GGUF profiles kept from muse_glimmer 0.1.0-0.5.0, on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models. New Muse Glimmer 1.5 installs use muse_glimmer.",
+      "drafting": [
+        "dflash2"
+      ],
+      "homepage": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Meta"
+      ],
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16",
+        "INT4 Q4_K",
+        "UD-Q4_K_XL",
+        "UD-Q6_K_XL",
+        "Q8_0"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.122",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:b3c6de169fa84bda30ef0a6fc4aa163c357a847eef4fec7218567476021f1a9b",
+          "notes": "muse_glimmer 0.1.0-0.5.0 renamed: manifest muse_legacy, providers muse_legacy, muse_legacy_jlens and muse_legacy_gguf; model ids, keys and --muse-* options unchanged. Engine unchanged from 0.5.0. Built, CPU-tested and measured on Gufo v0.44.0 (API 0.3.122); the module installs from the Git source once the tokenizer crates are fetched (cargo fetch --locked, see README). benchmarks: muse-glimmer-1.5-30b-int4-q4-k AR at depth 0, one user, loading and memory; no GPU unit tests, no drafter, 1.0 or lens runs. Cannot be installed beside muse_glimmer 0.2.0+: both declare gguf:muse-glimmer.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c8fca4e58fa9a2e0b26fa3d88b2d32685a323944",
+          "version": "0.6.1"
+        }
+      ],
+      "source": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+      "variant_of": "muse_glimmer"
+    },
     "nemotron": {
       "base_model": "Nemotron 3.5 Bolt 74B-A9B",
       "classes": {
