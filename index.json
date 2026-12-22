@@ -2484,7 +2484,7 @@
       "source": "https://github.com/mecattaf/reax-gufo-extension"
     },
     "strycast_qwen35moe": {
-      "base_model": "Qwen3.6-35B-A3B",
+      "base_model": "Qwen3.6-35B-A3B and Ornith 1.5 122B",
       "classes": {
         "qwen35moe": "medium-moe"
       },
@@ -2494,7 +2494,7 @@
         "mtp"
       ],
       "homepage": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
-      "image_input": false,
+      "image_input": true,
       "labs": [
         "Qwen"
       ],
@@ -2504,10 +2504,25 @@
       ],
       "quantization": [
         "UD-Q4_K_XL",
+        "UD-Q8_K_XL",
         "Q4_K_M",
         "Q8_0"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.123",
+          "benchmarks": [
+            "docs/bench/benchmarks.json",
+            "docs/bench/ornith/benchmarks.json"
+          ],
+          "digest": "sha256:2f8ee0211c575558b28528bd76942e7ddbc96f4af451a9c413b430c710ef5b7d",
+          "notes": "Builds against Gufo v0.44.0 (extension API 0.3.122). Published by Strycast's CI from Strycast de77f6cd (v0.44.0 base); the revision adds the benchmarks measured on that published code (053b94ad). 0.6.0 and 0.6.1 were published but are not listed. Since 0.6.0: Ornith 1.5 122B no longer aborts on its first request (the quantized decode route was built without its kernel); LoRA and steering files are rejected on these MoE models with a clear error; the continuation identity names the decode attention route, so cache entries from earlier releases are not reused; NOTICE and licenses/ are installed. Benchmarks: Strix Halo, Qwen3.6-35B-A3B UD-Q4_K_XL and UD-Q8_K_XL (AR, DFlash2, MTP) and Ornith 1.5 122B Q4_K_M (AR, MTP).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ef1774d14f5786b82c8250ee1e33c75abae4ff7d",
+          "version": "0.6.2"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:b9465479110e43ab7f1e37eb5e4e4f534b969762301746381d81635dfd4f8a11",
