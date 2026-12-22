@@ -9,10 +9,14 @@
   ],
   "source": "https://github.com/franzmoca/ds41-gufo-extension",
   "base_model": "DeepSeek V4.1 Flash",
+  "labs": ["DeepSeek"],
   "variant_of": "deepseek41flash",
   "quantization": ["IQ1_M", "UD-IQ1_M", "UD-IQ1_S", "UD-IQ2_XXS"],
   "drafting": ["dspark"],
   "image_input": true,
+  "classes": {
+    "DeepSeek V4.1 Flash": "frontier"
+  },
   "releases": [
     {
       "version": "0.5.1",

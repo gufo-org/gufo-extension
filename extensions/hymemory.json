@@ -9,11 +9,15 @@
   ],
   "source": "https://github.com/mecattaf/hy-memory-gufo-extension",
   "base_model": "Hy-Memory 30B-A3B",
+  "labs": ["Tencent"],
   "quantization": [
     "BF16"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "hy-memory-30b-a3b": "medium-moe"
+  },
   "releases": [
     {
       "version": "0.1.3",

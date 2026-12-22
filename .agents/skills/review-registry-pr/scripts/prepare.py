@@ -13,6 +13,9 @@ review can start from the code:
   OUT_DIR/<name>-<version> (Git only, LFS smudging off), its tree digest is
   compared with `digest`, its extension.json with the entry, and non-text
   files and Git LFS pointers are listed;
+- the newest release's models each have a class in `classes` (STOP
+  otherwise: the reviewer classifies them and pushes the entry), and the
+  entry names its `labs`;
 - each new release lists `benchmarks` (STOP otherwise: ask the author); each
   file is validated with gufo's benchmark validator from gufo main and the
   measured commit compared with the release (as `verify` does);
@@ -32,7 +35,7 @@ REPO = Path(__file__).resolve().parents[4]
 GH_REPO = "gufo-org/gufo-extension"
 sys.dont_write_bytecode = True  # leave no __pycache__ in tools/
 sys.path.insert(0, str(REPO / "tools"))
-from registry import benchmark_paths, gufo_benchmarks, release_benchmarks_errors, tree_digest  # noqa: E402  (trusted copy from this checkout)
+from registry import benchmark_paths, classes_error, gufo_benchmarks, manifest_models, release_benchmarks_errors, tree_digest  # noqa: E402  (trusted copy from this checkout)
 
 GIT = ["git", "-c", "maintenance.auto=false", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false",
        "-c", "core.hooksPath=/dev/null"]
@@ -171,6 +174,21 @@ def main(argv):
                 stops.append(f"{name} {version}: " + "; ".join(mismatches))
             else:
                 print("   manifest: match")
+            if index == 0:
+                # The reviewer classifies each model and pushes `classes` before approving.
+                problem = classes_error(entry, manifest)
+                if problem:
+                    capability = {p.get("id"): p.get("capability") for p in manifest.get("providers", [])}
+                    listed = [f"{m.get('id')} ({capability.get(m.get('provider'), '?')})"
+                              for m in manifest.get("models", []) if isinstance(m, dict)]
+                    listed = listed or manifest_models(manifest)
+                    stops.append(f"{name} {version}: {problem}; models: {'; '.join(listed)}")
+                else:
+                    print(f"   classes: {entry['classes']}")
+                if entry.get("labs"):
+                    print(f"   labs: {entry['labs']}")
+                else:
+                    stops.append(f"{name}: labs is missing: name the labs that made the models")
             if not benchmark_paths(release):
                 # Required of new releases: ask the author, never measure it here.
                 stops.append(f"{name} {version}: lists no benchmarks; ask the author to publish them")

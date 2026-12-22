@@ -10,10 +10,14 @@
   ],
   "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
   "base_model": "Qwen3.8 Flash-Next",
+  "labs": ["Qwen"],
   "variant_of": "qwen38_flash_next",
   "quantization": ["IQ1_M", "IQ3_S", "IQ4_NL", "Q4_K_M", "Q5_1"],
   "drafting": ["mtp"],
   "image_input": false,
+  "classes": {
+    "flash-next-flavors": "large-moe"
+  },
   "releases": [
     {
       "version": "0.3.0",

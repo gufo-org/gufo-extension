@@ -9,9 +9,15 @@
   ],
   "source": "https://github.com/franzmoca/gemma4-gufo-extension",
   "base_model": "Gemma 4",
+  "labs": ["Google"],
   "quantization": ["UD-Q4_K_XL", "UD-Q6_K_XL", "UD-Q8_K_XL", "Q4_0"],
   "drafting": ["mtp", "prompt-lookup"],
   "image_input": true,
+  "classes": {
+    "gemma-4-31B-it": "medium-dense",
+    "gemma-4-31B-it-qat": "medium-dense",
+    "gemma-4-26B-A4B-it": "medium-moe"
+  },
   "releases": [
     {
       "version": "0.3.0",

@@ -9,11 +9,15 @@
   ],
   "source": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension",
   "base_model": "Qwen3-Embedding 8B",
+  "labs": ["Qwen"],
   "quantization": [
     "Q8_0"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "qwen3-embedding-8b": "companion"
+  },
   "releases": [
     {
       "version": "0.2.1",

@@ -44,7 +44,11 @@ SOURCE = re.compile(r"^https://[^\s@]+$")
 PLATFORMS = {"linux", "windows"}
 FIELDS = {"schema", "name", "description", "homepage", "license", "maintainers",
           "source", "base_model", "quantization", "drafting", "image_input", "releases"}
-OPTIONAL_FIELDS = {"variant_of"}
+OPTIONAL_FIELDS = {"variant_of", "classes", "labs"}
+# Model classes, as gufo's benchmark registry (schemas/benchmark-metrics.json)
+# and the homepage's model tree group models.
+CLASSES = {"frontier", "large-moe", "medium-dense", "medium-moe", "small",
+           "companion", "studio"}
 # Core extensions, from gufo's extensions.lock: valid variant_of targets.
 CORE = {"deepseek41flash", "embedding_gemma2", "inkling2", "loom", "minimax_h3",
         "qwen", "qwen3_asr", "qwen3_reranker", "qwen3_tts", "qwen38_flash_next",
@@ -144,6 +148,44 @@ def model_fields_error(entry):
         return "drafting must list distinct speculative decoding methods such as \"mtp\", or be []"
     if not isinstance(entry["image_input"], bool):
         return "image_input must be true or false"
+    if "labs" in entry:
+        labs = entry["labs"]
+        if (not isinstance(labs, list) or not labs
+                or not all(isinstance(l, str) and l.strip() for l in labs)
+                or len(set(labs)) != len(labs)):
+            return "labs must list the distinct labs that made the models, such as [\"Qwen\"]"
+    if "classes" in entry:
+        classes = entry["classes"]
+        if (not isinstance(classes, dict) or not classes
+                or not all(isinstance(k, str) and k.strip() for k in classes)
+                or not all(c in CLASSES for c in classes.values())):
+            return ("classes must map each model id of extension.json to one of "
+                    f"{sorted(CLASSES)}")
+    return None
+
+
+def manifest_models(manifest):
+    """The model ids an extension.json installs: its `models`, or, in a
+    manifest without them, every provider's `model_ids`."""
+    models = [m.get("id") for m in manifest.get("models", []) if isinstance(m, dict)]
+    if models:
+        return models
+    return list(dict.fromkeys(i for p in manifest.get("providers", []) for i in p.get("model_ids", [])))
+
+
+def classes_error(entry, manifest):
+    """classes names a class for every model the manifest installs, and only its ids."""
+    if "classes" not in entry:
+        return "classes is missing: the review classifies each model (REVIEW.md)"
+    classes = entry["classes"]
+    known = {i for p in manifest.get("providers", []) for i in p.get("model_ids", [])}
+    known |= set(manifest_models(manifest))
+    unknown = sorted(set(classes) - known)
+    if unknown:
+        return f"classes names {unknown}, not model ids of extension.json"
+    missing = [i for i in manifest_models(manifest) if i not in classes]
+    if missing:
+        return f"classes has no class for {missing}"
     return None
 
 
@@ -490,6 +532,10 @@ def validate(path: Path, entry, errors, warnings):
     for field in ("description", "homepage", "license"):
         if not isinstance(entry[field], str) or not entry[field].strip():
             fail(f"{field} must be a non-empty string")
+    for field in ("classes", "labs"):
+        if field not in entry:
+            warnings.append(f"{path.relative_to(ROOT)}: no {field}; the review adds it "
+                            "before approving")
     if entry["license"] == "NOASSERTION":
         warnings.append(f"{path.relative_to(ROOT)}: the source has no license; "
                         "review requires one before merging")
@@ -557,7 +603,7 @@ def build_index():
             key: entry[key] for key in ("description", "homepage", "license",
                                         "maintainers", "source", "base_model",
                                         "variant_of", "quantization", "drafting",
-                                        "image_input", "releases")
+                                        "image_input", "classes", "labs", "releases")
             if key in entry}
     return {"schema": SCHEMA, "extensions": extensions}
 
@@ -647,11 +693,11 @@ def verify(name, version=None, gufo=None, base=None):
                 if manifest.get(field) != expected:
                     problems.append(f"extension.json {field} is {manifest.get(field)!r}, "
                                     f"the entry says {expected!r}")
-            # Only the newest release must match today's drafting list.
+            # Only the newest release must match today's drafting list and classes.
             if release is entry["releases"][0]:
-                problem = drafting_error(entry, manifest)
-                if problem:
-                    problems.append(problem)
+                for problem in (drafting_error(entry, manifest), classes_error(entry, manifest)):
+                    if problem:
+                        problems.append(problem)
             digest = tree_digest(source)
             if digest != release["digest"]:
                 problems.append(f"digest is {digest}, the entry says {release['digest']}")

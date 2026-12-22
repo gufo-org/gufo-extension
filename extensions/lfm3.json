@@ -9,9 +9,16 @@
   ],
   "source": "https://github.com/gufo-org/lfm3-gufo-extension",
   "base_model": "LFM3",
+  "labs": ["Liquid AI"],
   "quantization": ["Q8_0", "BF16"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "lfm3-1.7b": "small",
+    "lfm3-vl-2b": "small",
+    "lfm3-audio-2b": "companion",
+    "d1-omni-2b": "companion"
+  },
   "releases": [
     {
       "version": "0.8.1",

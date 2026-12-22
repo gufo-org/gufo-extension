@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
   "base_model": "Muse Glimmer 1.5 and 1.0 30B",
+  "labs": ["Meta"],
   "quantization": [
     "BF16",
     "INT4 Q4_K",
@@ -20,6 +21,16 @@
     "dflash2"
   ],
   "image_input": true,
+  "classes": {
+    "muse-glimmer-1.5-30b": "medium-dense",
+    "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
+    "muse-glimmer-30b": "medium-dense",
+    "muse-glimmer-30b-jlens": "companion",
+    "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
+    "muse-glimmer-30b-ud-q6-k-xl": "medium-dense",
+    "muse-glimmer-1.5-30b-ud-q4-k-xl": "medium-dense",
+    "muse-glimmer-1.5-30b-q8-0": "medium-dense"
+  },
   "releases": [
     {
       "version": "0.5.0",

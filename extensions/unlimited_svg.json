@@ -9,9 +9,13 @@
   ],
   "source": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
   "base_model": "Unlimited-SVG",
+  "labs": ["Baidu"],
   "quantization": ["BF16"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "unlimited-svg": "studio"
+  },
   "releases": [
     {
       "version": "0.2.0",

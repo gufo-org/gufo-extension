@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/mecattaf/granite-gufo-extension",
   "base_model": "IBM Granite",
+  "labs": ["IBM"],
   "quantization": [
     "BF16"
   ],
@@ -16,6 +17,10 @@
     "mtp"
   ],
   "image_input": true,
+  "classes": {
+    "granite-docling-v2-2b": "small",
+    "granite-vision-5.0-4b": "small"
+  },
   "releases": [
     {
       "version": "0.1.3",

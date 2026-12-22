@@ -9,11 +9,16 @@
   ],
   "source": "https://github.com/mecattaf/gemmascope-gufo-extension",
   "base_model": "Gemma Scope 2",
+  "labs": ["Google"],
   "quantization": [
     "BF16"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "gemma-scope-2-27b-it": "companion",
+    "gemma-scope-2-270m-it": "companion"
+  },
   "releases": [
     {
       "version": "0.1.1",

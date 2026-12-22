@@ -14,7 +14,7 @@ import unittest
 from unittest import mock
 
 from registry import (GUFO_FILES, api_version_error, benchmarks_errors, benchmarks_path_error,
-                      drafting_error, fetch, gufo_benchmarks, measured_revisions, model_fields_error,
+                      classes_error, drafting_error, fetch, gufo_benchmarks, measured_revisions, model_fields_error,
                       parse_json, release_benchmarks_errors, releases_at, tree_digest)
 
 TESTDATA = Path(__file__).resolve().parent / "testdata"
@@ -93,6 +93,32 @@ class ModelFieldsTest(unittest.TestCase):
         self.assertIn("dflash2", drafting_error(MODEL, manifest))
         self.assertIsNone(drafting_error({**MODEL, "drafting": ["dflash2", "mtp"]}, manifest))
         self.assertIsNone(drafting_error(MODEL, {"providers": [{}]}))
+
+    def test_labs_are_distinct_names(self):
+        self.assertIsNone(model_fields_error({**MODEL, "labs": ["Qwen", "Google"]}))
+        for labs in ([], [""], ["Qwen", "Qwen"], "Qwen"):
+            with self.subTest(labs=labs):
+                self.assertIn("labs", model_fields_error({**MODEL, "labs": labs}))
+
+    def test_classes_are_known_classes(self):
+        self.assertIsNone(model_fields_error({**MODEL, "classes": {"demo-7b": "small"}}))
+        for classes in ({}, {"demo-7b": "tiny"}, {"": "small"}, ["small"]):
+            with self.subTest(classes=classes):
+                self.assertIn("classes", model_fields_error({**MODEL, "classes": classes}))
+
+    def test_classes_cover_the_manifest(self):
+        manifest = {"models": [{"id": "demo-7b", "provider": "text"}, {"id": "demo-asr", "provider": "asr"}],
+                    "providers": [{"id": "text", "model_ids": ["Demo-7B", "demo-7b"]},
+                                  {"id": "asr", "model_ids": ["demo-asr"]}]}
+        both = {"demo-7b": "small", "demo-asr": "companion"}
+        self.assertIsNone(classes_error({**MODEL, "classes": both}, manifest))
+        self.assertIn("missing", classes_error(MODEL, manifest))
+        self.assertIn("demo-asr", classes_error({**MODEL, "classes": {"demo-7b": "small"}}, manifest))
+        self.assertIn("other", classes_error({**MODEL, "classes": {**both, "other": "small"}}, manifest))
+        # Without models, every provider's model_ids is a model.
+        ids = {"providers": [{"id": "text", "model_ids": ["Demo-7B", "demo-7b"]}]}
+        self.assertIsNone(classes_error({**MODEL, "classes": {"Demo-7B": "small", "demo-7b": "small"}}, ids))
+        self.assertIn("demo-7b", classes_error({**MODEL, "classes": {"Demo-7B": "small"}}, ids))
 
 
 def benchmarks():

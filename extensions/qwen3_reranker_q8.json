@@ -9,12 +9,16 @@
   ],
   "source": "https://github.com/twstagg/qwen3-reranker-gufo-extension",
   "base_model": "Qwen3-Reranker 0.6B",
+  "labs": ["Qwen"],
   "variant_of": "qwen3_reranker",
   "quantization": [
     "Q8_0"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "qwen3-reranker-0.6b-q8_0": "companion"
+  },
   "releases": [
     {
       "version": "0.1.0",

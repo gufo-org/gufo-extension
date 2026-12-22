@@ -9,12 +9,17 @@
   ],
   "source": "https://github.com/felladrin/minimax-m31-gufo-extension",
   "base_model": "MiniMax-M3.1-Flash",
+  "labs": ["MiniMax"],
   "quantization": [
     "UD-IQ2_XXS",
     "UD-IQ3_S"
   ],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "minimax-m31-iq2xxs": "frontier",
+    "minimax-m31-iq3s": "frontier"
+  },
   "releases": [
     {
       "version": "0.2.1",

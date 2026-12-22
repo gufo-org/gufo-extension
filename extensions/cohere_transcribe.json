@@ -9,9 +9,13 @@
   ],
   "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
   "base_model": "Cohere Transcribe 2",
+  "labs": ["Cohere"],
   "quantization": ["BF16", "INT8"],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "cohere-transcribe-2": "companion"
+  },
   "releases": [
     {
       "version": "0.2.0",

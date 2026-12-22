@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
   "base_model": "Qwen3-Embedding 0.6B",
+  "labs": ["Qwen"],
   "quantization": [
     "BF16",
     "Q8_0",
@@ -16,6 +17,11 @@
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "qwen3-embedding-0.6b": "companion",
+    "qwen3-embedding-0.6b-q8_0": "companion",
+    "qwen3-embedding-0.6b-f16": "companion"
+  },
   "releases": [
     {
       "version": "0.2.1",

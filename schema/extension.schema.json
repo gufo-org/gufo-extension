@@ -48,6 +48,20 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$"
     },
+    "labs": {
+      "description": "The labs that made the models the extension serves, as people name them (\"Qwen\", \"Google\", \"NVIDIA\"), not who converted or quantized the weights. The review adds it.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "classes": {
+      "description": "Each model's class, as the homepage's model tree groups models: a model id of extension.json (a models id, or one of a provider's model_ids when there are no models) to its class. The review adds it; tools/registry.py verify checks the newest release names every model.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": { "enum": ["frontier", "large-moe", "medium-dense", "medium-moe", "small", "companion", "studio"] }
+    },
     "quantization": {
       "description": "Weight formats the extension serves, as its documentation names them (\"UD-IQ4_XS\", \"BF16\", \"EXL3 4.05 bpw\").",
       "type": "array",

@@ -9,10 +9,14 @@
   ],
   "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
   "base_model": "Qwen4-35B-A3B",
+  "labs": ["Qwen"],
   "variant_of": "qwen4_35b_a3b",
   "quantization": ["AD-IQ4_XS", "AD-IQ3_S", "AD-IQ2_XS", "AD-IQ2_XXS", "UD-IQ4_XS", "IQ3_S", "IQ3_XXS"],
   "drafting": ["mtp"],
   "image_input": false,
+  "classes": {
+    "qwen4moe-flavors": "medium-moe"
+  },
   "releases": [
     {
       "version": "0.3.1",

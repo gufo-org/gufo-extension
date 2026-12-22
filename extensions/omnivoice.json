@@ -9,9 +9,13 @@
   ],
   "source": "https://github.com/gufo-extensions/omnivoice",
   "base_model": "OmniVoice",
+  "labs": ["k2-fsa"],
   "quantization": ["FP32"],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "omnivoice": "companion"
+  },
   "releases": [
     {
       "version": "0.2.3",

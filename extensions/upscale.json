@@ -9,9 +9,15 @@
   ],
   "source": "https://github.com/D3rPapst/upscale-gufo-extension",
   "base_model": "Real-ESRGAN",
+  "labs": ["Tencent ARC"],
   "quantization": ["FP32"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "realesr-animevideov3": "studio",
+    "realesr-general-x4v3": "studio",
+    "realesr-general-wdn-x4v3": "studio"
+  },
   "releases": [
     {
       "version": "0.2.0",

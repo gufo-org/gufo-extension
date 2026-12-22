@@ -9,12 +9,17 @@
   ],
   "source": "https://github.com/mecattaf/qwen38-jlens-gufo-extension",
   "base_model": "Qwen3.8 27B",
+  "labs": ["Qwen"],
   "quantization": [
     "UD-Q8_K_XL",
     "UD-Q4_K_XL"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "qwen38-27b-jlens-q8": "companion",
+    "qwen38-27b-jlens-q4": "companion"
+  },
   "releases": [
     {
       "version": "0.1.2",

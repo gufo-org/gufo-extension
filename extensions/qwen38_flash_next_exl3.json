@@ -9,10 +9,16 @@
   ],
   "source": "https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension",
   "base_model": "Qwen3.8 Flash-Next",
+  "labs": ["Qwen"],
   "variant_of": "qwen38_flash_next",
   "quantization": ["EXL3 4.05 bpw", "EXL3 3.05 bpw", "EXL3 2.05 bpw"],
   "drafting": ["mtp"],
   "image_input": true,
+  "classes": {
+    "flash-next-exl3-4bpw": "large-moe",
+    "flash-next-exl3-3bpw": "large-moe",
+    "flash-next-exl3-2bpw": "large-moe"
+  },
   "releases": [
     {
       "version": "0.1.3",

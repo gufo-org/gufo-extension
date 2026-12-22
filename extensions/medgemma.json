@@ -9,12 +9,17 @@
   ],
   "source": "https://github.com/mecattaf/medgemma-gufo-extension",
   "base_model": "MedGemma 2",
+  "labs": ["Google"],
   "quantization": [
     "BF16",
     "Q8_0"
   ],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "medgemma-2-26b-a4b-it": "medium-moe",
+    "medgemma-2-26b-a4b-it-q8_0": "medium-moe"
+  },
   "releases": [
     {
       "version": "0.2.2",

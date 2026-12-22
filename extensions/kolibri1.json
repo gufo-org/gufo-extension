@@ -9,9 +9,14 @@
   ],
   "source": "https://github.com/accemlcc/kolibri-gufo-extension",
   "base_model": "Kolibri 1.1",
+  "labs": ["Aleph Alpha"],
   "quantization": ["Q4_K_M"],
   "drafting": ["prompt-lookup"],
   "image_input": false,
+  "classes": {
+    "Kolibri 1.1": "medium-moe",
+    "Bienenelfe 1.1": "medium-moe"
+  },
   "releases": [
     {
       "version": "0.1.1",

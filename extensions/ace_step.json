@@ -9,9 +9,15 @@
   ],
   "source": "https://github.com/D3rPapst/ace-step-gufo-extension",
   "base_model": "ACE-Step 1.5 XL",
+  "labs": ["ACE Studio"],
   "quantization": ["BF16"],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "ace-step-1.5-xl-turbo": "studio",
+    "ace-step-1.5-xl-sft": "studio",
+    "ace-step-1.5-xl-base": "studio"
+  },
   "releases": [
     {
       "version": "0.1.0",

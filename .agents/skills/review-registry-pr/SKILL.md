@@ -73,7 +73,12 @@ Read [README.md](../../../README.md) (format, client rules) and
      `include/gufo/ext/changes/<series>/` holds the records. Don't take a
      subagent's word for either.
 
-5. **Decide and act.** See [Verdict](#verdict).
+5. **Classify the models.** Before approving, the reviewer sets the entry's
+   [catalogue fields](#catalogue-fields), `classes` and `labs`, and pushes
+   them to the PR branch. `prepare.py` stops until `classes` names every model
+   of the newest release and `labs` is set.
+
+6. **Decide and act.** See [Verdict](#verdict).
 
 ## Checklist
 
@@ -148,6 +153,34 @@ Includes must be `<gufo/ext/...>` only, and links `gufo_ext_*` targets.
   (`models.lock.json`).
 - Ownership: the registry `source` owner must be tied to the listed
   `maintainers`, through LICENSE, README or the same account.
+
+### Catalogue fields
+
+The website groups and filters by these; the reviewer writes them, from the
+manifest, the README and the model sources, never by downloading weights.
+
+- `classes`: each model id `prepare.py` lists (the manifest's `models`, or
+  every provider `model_ids` when there are none) to one class, as the
+  homepage's model tree:
+  - `frontier`: a text model that fills a 128 GiB machine, streaming experts
+    from SSD;
+  - `large-moe`: a mixture of experts that takes most of 128 GiB but leaves
+    room for companions;
+  - `medium-dense` / `medium-moe`: a dense model or a mixture of experts whose
+    weights fit in 64 GiB;
+  - `small`: a few billion parameters, for 32 GiB machines;
+  - `companion`: embedding, reranking, speech recognition, speech synthesis
+    and decision models;
+  - `studio`: image, video, music and 3D generation, and frame
+    post-processing.
+
+  Judge a text model by the weights the README says it loads (total
+  parameters times bits per weight), not by active parameters. A drafter or
+  projector shipped with a model has no entry of its own.
+- `labs`: the labs that made the models (`["Qwen"]`, `["Google"]`), not who
+  converted or quantized them (unsloth, bartowski, ggml-org).
+- Push the edit to the author's branch (`gh pr checkout`, commit, push), then
+  check that CI passes again.
 
 ### Benchmarks
 
@@ -239,6 +272,7 @@ Approval body, with plain sentences and no praise:
 Reviewed the source at <revision> per REVIEW.md: <what was read fully; what by targeted reads>.
 
 - Digest matches; extension.json name, version, api_version and platforms match the entry; `registry.py check` passes.
+- Catalogue fields: <classes and labs set by the review, pushed in <commit>>
 - Benchmarks: <files> accepted by gufo's validator, measured <revision(s)>; numbers self-reported, not reproduced
 - <install-time code: what extension.cmake does and does not do>
 - <shipped code: network/process/file/dynamic-loading result>

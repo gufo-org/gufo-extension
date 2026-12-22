@@ -9,9 +9,13 @@
   ],
   "source": "https://github.com/accemlcc/ling32-gufo-extension",
   "base_model": "Ling-3.2-air",
+  "labs": ["inclusionAI"],
   "quantization": ["Q4_K_M", "Q5_K_M"],
   "drafting": ["mtp"],
   "image_input": true,
+  "classes": {
+    "Ling 3.2 Air": "large-moe"
+  },
   "releases": [
     {
       "version": "0.1.1",

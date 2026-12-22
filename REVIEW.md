@@ -33,6 +33,9 @@ whole tree for a new extension) and confirms:
   extension.
 - **Truthful catalogue fields.** `base_model`, `variant_of`, `quantization`,
   `drafting` and `image_input` match what the README and code serve.
+- **Classified models.** Before approving, the reviewer adds `classes`, a class
+  for every model of the newest release, and `labs`, and pushes them to the
+  pull request.
 - **License.** A source license that allows redistribution and use. Model
   weights are not bundled without the right to do so.
 - **Accountability.** Listed maintainers are reachable.

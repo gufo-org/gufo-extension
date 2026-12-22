@@ -9,12 +9,16 @@
   ],
   "source": "https://github.com/rikaaa0928/fish-drama3-gufo-extension",
   "base_model": "Fish Audio Drama-3",
+  "labs": ["Fish Audio"],
   "quantization": [
     "FP8",
     "BF16"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "fish-drama-3": "companion"
+  },
   "releases": [
     {
       "version": "0.2.0",

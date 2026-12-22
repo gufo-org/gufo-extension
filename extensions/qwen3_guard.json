@@ -9,12 +9,22 @@
   ],
   "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
   "base_model": "Qwen3Guard 0.6B, 4B, 8B, Qwen3-4B-SafeRL",
+  "labs": ["Qwen"],
   "quantization": [
     "BF16",
     "Q8_0 x2 (NPU)"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "qwen3guard-gen-0.6b": "companion",
+    "qwen3guard-stream-0.6b": "companion",
+    "qwen3guard-gen-4b": "companion",
+    "qwen3guard-gen-8b": "companion",
+    "qwen3guard-stream-4b": "companion",
+    "qwen3guard-stream-8b": "companion",
+    "qwen3-4b-saferl": "companion"
+  },
   "releases": [
     {
       "version": "0.3.1",

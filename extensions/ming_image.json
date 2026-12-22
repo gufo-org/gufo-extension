@@ -9,11 +9,15 @@
   ],
   "source": "https://github.com/mminggmmingg/ming-image-gufo-extension",
   "base_model": "Ming-Image-0.2-Design",
+  "labs": ["inclusionAI"],
   "quantization": [
     "BF16"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "ming-image-0.2-design": "studio"
+  },
   "releases": [
     {
       "version": "0.1.0",

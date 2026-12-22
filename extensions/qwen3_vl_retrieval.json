@@ -9,12 +9,19 @@
   ],
   "source": "https://github.com/mecattaf/qwen3-vl-retrieval-gufo-extension",
   "base_model": "Qwen3-VL-8B",
+  "labs": ["Qwen"],
   "quantization": [
     "BF16",
     "Q8_0"
   ],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "qwen3-vl-embedding-8b": "companion",
+    "qwen3-vl-reranker-8b": "companion",
+    "qwen3-vl-embedding-8b-q8": "companion",
+    "qwen3-vl-reranker-8b-q8": "companion"
+  },
   "releases": [
     {
       "version": "0.2.2",

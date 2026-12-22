@@ -9,11 +9,15 @@
   ],
   "source": "https://github.com/mecattaf/clef2-gufo-extension",
   "base_model": "Clef-2",
+  "labs": ["Cloudflare"],
   "quantization": [
     "Q8_0"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "clef-2": "companion"
+  },
   "releases": [
     {
       "version": "0.2.1",

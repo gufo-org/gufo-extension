@@ -9,9 +9,14 @@
   ],
   "source": "https://github.com/gufo-extensions/voxcpm",
   "base_model": "VoxCPM2",
+  "labs": ["OpenBMB"],
   "quantization": ["Q8_0", "BF16"],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "voxcpm2": "companion",
+    "voxcpm2-q8": "companion"
+  },
   "releases": [
     {
       "version": "0.2.2",

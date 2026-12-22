@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
   "base_model": "VibeVoice-ASR",
+  "labs": ["Microsoft"],
   "quantization": [
     "BF16"
   ],
@@ -16,6 +17,9 @@
     "dflash2"
   ],
   "image_input": false,
+  "classes": {
+    "vibevoice-asr": "companion"
+  },
   "releases": [
     {
       "version": "0.1.4",

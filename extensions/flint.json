@@ -9,9 +9,15 @@
   ],
   "source": "https://github.com/brunobarbosaux-ai/flint-gufo-extension",
   "base_model": "Flint 40B",
+  "labs": ["RecursiveSI"],
   "quantization": ["UD-Q4_K_XL"],
   "drafting": ["dflash2"],
   "image_input": false,
+  "classes": {
+    "flint-40b": "medium-dense",
+    "Flint-40B": "medium-dense",
+    "flint": "medium-dense"
+  },
   "releases": [
     {
       "version": "0.5.1",

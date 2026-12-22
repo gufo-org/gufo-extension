@@ -9,9 +9,13 @@
   ],
   "source": "https://github.com/franzmoca/hy4-gufo-extension",
   "base_model": "Hy4 Flash",
+  "labs": ["Tencent"],
   "quantization": ["Q4_K_M"],
   "drafting": ["dfly"],
   "image_input": true,
+  "classes": {
+    "Hy4 Flash": "large-moe"
+  },
   "releases": [
     {
       "version": "0.3.1",

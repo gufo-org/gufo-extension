@@ -9,11 +9,15 @@
     ],
     "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
     "base_model": "Qwen3-Reranker-4B",
+    "labs": ["Qwen"],
     "quantization": [
         "BF16"
     ],
     "drafting": [],
     "image_input": false,
+    "classes": {
+        "qwen3-reranker-4b": "companion"
+    },
     "releases": [
         {
             "version": "0.5.2",

@@ -9,12 +9,16 @@
   ],
   "source": "https://github.com/mecattaf/privacy-filter-gufo-extension",
   "base_model": "OpenAI Privacy Filter",
+  "labs": ["OpenAI"],
   "quantization": [
     "BF16",
     "BFP16 (NPU)"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "privacy-filter": "companion"
+  },
   "releases": [
     {
       "version": "0.2.1",

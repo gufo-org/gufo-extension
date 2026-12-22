@@ -9,10 +9,14 @@
   ],
   "source": "https://github.com/storm1er/flash-next-iq-gufo-extension",
   "base_model": "Qwen3.8 Flash-Next",
+  "labs": ["Qwen"],
   "variant_of": "qwen38_flash_next",
   "quantization": ["UD-IQ4_XS"],
   "drafting": ["mtp"],
   "image_input": true,
+  "classes": {
+    "flash-next-iq": "large-moe"
+  },
   "releases": [
     {
       "version": "0.3.1",

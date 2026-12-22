@@ -9,9 +9,14 @@
   ],
   "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
   "base_model": "pplx-decider v1.3",
+  "labs": ["Perplexity"],
   "quantization": ["Q8_0"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "pplx-decider-v1.3": "companion",
+    "pplx-decider-flash-v1.3": "companion"
+  },
   "releases": [
     {
       "version": "0.1.2",

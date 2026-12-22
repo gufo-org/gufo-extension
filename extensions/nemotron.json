@@ -9,9 +9,13 @@
   ],
   "source": "https://github.com/gufo-extensions/nemotron",
   "base_model": "Nemotron 3.5 Bolt 74B-A9B",
+  "labs": ["NVIDIA"],
   "quantization": ["NVIDIA QAD (IQ2_XXS experts)"],
   "drafting": ["dflash2"],
   "image_input": true,
+  "classes": {
+    "nemotron-3.5-bolt": "medium-moe"
+  },
   "releases": [
     {
       "version": "0.4.0",

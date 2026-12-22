@@ -9,12 +9,16 @@
   ],
   "source": "https://github.com/mecattaf/call-diarization-gufo-extension",
   "base_model": "Nemotron 3.5 Transcribe",
+  "labs": ["NVIDIA"],
   "quantization": [
     "IQ4_NL",
     "F16"
   ],
   "drafting": [],
   "image_input": false,
+  "classes": {
+    "nemotron-3.5-transcribe": "companion"
+  },
   "releases": [
     {
       "version": "0.1.4",

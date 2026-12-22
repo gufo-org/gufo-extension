@@ -9,10 +9,14 @@
   ],
   "source": "https://github.com/smpurkis/gyro-gufo-extension",
   "base_model": "Qwen3.8 Flash-Next",
+  "labs": ["Qwen"],
   "variant_of": "qwen38_flash_next",
   "quantization": ["TQ2_T"],
   "drafting": ["mtp"],
   "image_input": true,
+  "classes": {
+    "flash-next-gyro-m": "large-moe"
+  },
   "releases": [
     {
       "version": "0.2.0",

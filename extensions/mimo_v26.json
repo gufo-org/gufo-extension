@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/felladrin/mimo-v26-gufo-extension",
   "base_model": "MiMo-V2.6-Flash",
+  "labs": ["Xiaomi"],
   "quantization": [
     "BPW2.5"
   ],
@@ -16,6 +17,9 @@
     "mtp"
   ],
   "image_input": true,
+  "classes": {
+    "mimo-v26-bpw25": "large-moe"
+  },
   "releases": [
     {
       "version": "0.1.2",

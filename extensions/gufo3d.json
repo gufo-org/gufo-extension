@@ -9,9 +9,17 @@
   ],
   "source": "https://github.com/D3rPapst/3d-gufo-extension",
   "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D, Direct3D-V3",
+  "labs": ["VAST", "Microsoft", "Tencent"],
   "quantization": ["BF16", "FP32"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "triposg": "studio",
+    "trellis2": "studio",
+    "hunyuan3d-2.1": "studio",
+    "hi3d": "studio",
+    "direct3d-v3": "studio"
+  },
   "releases": [
     {
       "version": "0.3.0",

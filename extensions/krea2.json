@@ -9,9 +9,14 @@
   ],
   "source": "https://github.com/accemlcc/krea2-gufo-extension",
   "base_model": "Krea 2",
+  "labs": ["Krea"],
   "quantization": ["BF16", "INT8"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "krea-2-turbo": "studio",
+    "krea-2-raw": "studio"
+  },
   "releases": [
     {
       "version": "0.1.1",

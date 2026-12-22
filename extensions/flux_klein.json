@@ -9,9 +9,19 @@
   ],
   "source": "https://github.com/accemlcc/flux-klein-gufo-extension",
   "base_model": "FLUX.2 Klein",
+  "labs": ["Black Forest Labs"],
   "quantization": ["BF16", "INT8"],
   "drafting": [],
   "image_input": true,
+  "classes": {
+    "flux-2-klein-4b": "studio",
+    "flux-2-klein-9b": "studio",
+    "flux-2-klein-9b-kv": "studio",
+    "flux-2-klein-base-4b": "studio",
+    "flux-2-klein-base-9b": "studio",
+    "flux-3-image-klein": "studio",
+    "flux-3-image-klein-base": "studio"
+  },
   "releases": [
     {
       "version": "0.1.0",
