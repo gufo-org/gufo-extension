@@ -214,7 +214,7 @@ with metric, parameter and category ids from
    commit that adds it, so `revision` may be any other commit whose tree
    differs from the release's only in:
    - the release's benchmarks files;
-   - beside each, model-bench's `artifacts/bench.json` and `samples/`;
+   - beside each, model-bench's `artifacts/bench.json`, the charts it renders (`artifacts/charts/*.svg`) and `samples/`;
    - regular Markdown files (such as a generated `BENCHMARKS.md`);
    - the `version` field of `extension.json`.
 

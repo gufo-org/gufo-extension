@@ -434,7 +434,8 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
     """A file cannot name the commit that adds it, so a run may measure an
     earlier commit: one whose tree differs from the release's only in the
     benchmarks files, model-bench's inputs and samples beside them
-    (`artifacts/bench.json`, `samples/`), regular Markdown files and the
+    (`artifacts/bench.json`, `samples/`), the charts model-bench renders from
+    them (`artifacts/charts/*.svg`), regular Markdown files and the
     `version` of extension.json. `tree` holds `release`."""
     fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
                                     source, measured], capture_output=True, text=True)
@@ -454,7 +455,9 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
             return True
         if path == "extension.json":
             return len(sides) == 2 and regular and _same_manifest(tree, sides)
-        if any(path == f"{d}artifacts/bench.json" or path.startswith(f"{d}samples/") for d in beside):
+        if any(path == f"{d}artifacts/bench.json" or path.startswith(f"{d}samples/")
+               or (path.startswith(f"{d}artifacts/charts/") and path.endswith(".svg"))
+               for d in beside):
             return regular
         return path.endswith(".md") and regular
 
