@@ -34,7 +34,7 @@ sys.dont_write_bytecode = True  # leave no __pycache__ in tools/
 sys.path.insert(0, str(REPO / "tools"))
 from registry import benchmark_paths, gufo_benchmarks, release_benchmarks_errors, tree_digest  # noqa: E402  (trusted copy from this checkout)
 
-GIT = ["git", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false",
+GIT = ["git", "-c", "maintenance.auto=false", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false",
        "-c", "core.hooksPath=/dev/null"]
 ENV = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1", GIT_TERMINAL_PROMPT="0")
 
