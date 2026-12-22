@@ -968,13 +968,13 @@
             "docs/audio/asr/benchmarks.json",
             "docs/audio/tts/benchmarks.json"
           ],
-          "digest": "sha256:f3c4af8bc4da0db12d0ef3c3b2039ab814017c780b792932c0e1c8d734045ac9",
+          "digest": "sha256:d1daa744063b85403b0f21af49b98e8edb0bce3c38d0974e006e46ce4143cdde",
           "notes": "Adds DFlash2 speculative decoding for LFM3 1.7B and LFM3-VL 2B with LiquidAI's Q8_0 drafters, installed with the models. Publishes LFM3-VL 2B text benchmarks.",
           "platforms": [
             "linux",
             "windows"
           ],
-          "revision": "884e930516abe36f3673e20822b5ca2683a7437a",
+          "revision": "3de2cf305989bea9ba9a6dcfcad0d95db35b0e65",
           "version": "0.9.0"
         },
         {

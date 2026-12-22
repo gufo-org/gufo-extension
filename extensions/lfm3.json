@@ -27,8 +27,8 @@
         "linux",
         "windows"
       ],
-      "revision": "884e930516abe36f3673e20822b5ca2683a7437a",
-      "digest": "sha256:f3c4af8bc4da0db12d0ef3c3b2039ab814017c780b792932c0e1c8d734045ac9",
+      "revision": "3de2cf305989bea9ba9a6dcfcad0d95db35b0e65",
+      "digest": "sha256:d1daa744063b85403b0f21af49b98e8edb0bce3c38d0974e006e46ce4143cdde",
       "benchmarks": [
         "docs/benchmarks.json",
         "docs/vl/benchmarks.json",
