@@ -943,7 +943,9 @@
         "lfm3-vl-2b": "small"
       },
       "description": "LFM3 1.7B text, LFM3-VL 2B, LFM3-Audio 2B and d1-Omni 2B on Strix Halo",
-      "drafting": [],
+      "drafting": [
+        "dflash2"
+      ],
       "homepage": "https://github.com/gufo-org/lfm3-gufo-extension",
       "image_input": true,
       "labs": [
@@ -958,6 +960,23 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.125",
+          "benchmarks": [
+            "docs/benchmarks.json",
+            "docs/vl/benchmarks.json",
+            "docs/audio/asr/benchmarks.json",
+            "docs/audio/tts/benchmarks.json"
+          ],
+          "digest": "sha256:f3c4af8bc4da0db12d0ef3c3b2039ab814017c780b792932c0e1c8d734045ac9",
+          "notes": "Adds DFlash2 speculative decoding for LFM3 1.7B and LFM3-VL 2B with LiquidAI's Q8_0 drafters, installed with the models. Publishes LFM3-VL 2B text benchmarks.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "884e930516abe36f3673e20822b5ca2683a7437a",
+          "version": "0.9.0"
+        },
         {
           "api_version": ">= 0.3.65",
           "benchmarks": [
