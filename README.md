@@ -214,7 +214,8 @@ with metric, parameter and category ids from
    commit that adds it, so `revision` may be any other commit whose tree
    differs from the release's only in:
    - the release's benchmarks files;
-   - beside each, model-bench's `artifacts/bench.json`, the charts it renders (`artifacts/charts/*.svg`) and `samples/`;
+   - beside each, model-bench's `artifacts/bench.json`, the pictures and recordings of its custom examples
+     (`artifacts/examples/`), the charts it renders (`artifacts/charts/*.svg`) and `samples/`;
    - regular Markdown files (such as a generated `BENCHMARKS.md`);
    - the `version` field of `extension.json`.
 
@@ -228,14 +229,19 @@ with metric, parameter and category ids from
    python3 tools/registry.py benchmarks docs/benchmarks.json lfm3 0.4.0
    ```
 
+   It also checks the `samples/` beside the file, if there are any: every
+   file named in `samples.json`, at most 4 MiB together, and for a decision
+   model the standard examples, each answered by a run of the file.
+
 5. Add `"benchmarks": "<path in the repository>"` to the release entry, or
    a list of paths when the extension serves several models or a model in
    several categories. Each file describes its own model: two files with the
    same `model.id` are rejected.
    `tools/registry.py verify`, which CI runs on changed entries, reads the
-   file at the release `revision`, validates it with gufo's own validator
-   (`tools/gufo/benchmarks/core.py` and `schemas/benchmark-metrics.json`,
-   downloaded from gufo `main`), applies the rules above, and fetches the
+   file and its `samples/` at the release `revision`, validates them with
+   gufo's own validators (`core.py` and `samples.py` of
+   `tools/gufo/benchmarks/`, and `schemas/benchmark-metrics.json`, downloaded
+   from gufo `main`), applies the rules above, and fetches the
    measured commit to compare its tree with the release. CI passes `--base`,
    so only releases the pull request adds or changes are checked: a merged
    file stays valid against the format it was merged with, even after

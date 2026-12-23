@@ -9,15 +9,15 @@
   registry.py benchmarks FILE NAME VERSION
                                  validate a benchmarks.json before releasing it
 
-verify and benchmarks validate with gufo's own tools/gufo/benchmarks/core.py
-and schemas/benchmark-metrics.json, downloaded from gufo main (--gufo-ref REF
+verify and benchmarks validate with gufo's own tools/gufo/benchmarks/core.py,
+samples.py beside it and schemas/benchmark-metrics.json, downloaded from gufo main (--gufo-ref REF
 for another ref), or read from a gufo checkout with --gufo-dir DIR. verify
 --base REV checks only releases added or changed since registry commit REV,
 which must publish benchmarks; merged files were checked against the format
 of their day.
 """
 import hashlib
-import importlib.util
+import importlib
 import json
 import os
 from pathlib import Path
@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import types
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,9 +66,12 @@ GUFO_RAW = "https://raw.githubusercontent.com/gufo-org/gufo/{ref}/"
 # A Git ref name: no ".." or "//", which raw.githubusercontent.com resolves
 # as path steps, to a file of another repository.
 GUFO_REF = re.compile(r"^(?!.*\.\.)(?!.*//)[A-Za-z0-9][A-Za-z0-9._/-]*$")
-GUFO_FILES = ("tools/gufo/benchmarks/core.py", "schemas/benchmark-metrics.json")
+GUFO_FILES = ("tools/gufo/benchmarks/core.py", "tools/gufo/benchmarks/samples.py",
+              "schemas/benchmark-metrics.json")
 BENCHMARK_SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 BENCHMARK_MAX_BYTES = 8 << 20
+# The files a decision example sends, committed before the run.
+EXAMPLE_MEDIA = (".jpg", ".jpeg", ".png", ".webp", ".wav")
 # gufo's benchmarks cover gfx1151 only for now.
 BENCHMARK_ARCHITECTURES = {"gfx1151"}
 GIT = ["git", "-c", "maintenance.auto=false", "-c", "advice.detachedHead=false", "-c", "core.autocrlf=false"]
@@ -248,18 +252,18 @@ def parse_json(text):
 
 
 class GufoBenchmarks:
-    """gufo's reference validator and metric registry, from one gufo ref."""
+    """gufo's reference validators and metric registry, from one gufo ref."""
 
-    def __init__(self, core, registry, origin):
-        self.core, self.registry, self.origin = core, registry, origin
+    def __init__(self, core, samples, registry, origin):
+        self.core, self.samples, self.registry, self.origin = core, samples, registry, origin
 
 
 _gufo = {}
 
 
 def gufo_benchmarks(directory=None, ref="main"):
-    """gufo's tools/gufo/benchmarks/core.py (standard library only) and
-    schemas/benchmark-metrics.json, from the gufo checkout `directory` or
+    """gufo's tools/gufo/benchmarks/core.py and samples.py (standard library
+    only) and schemas/benchmark-metrics.json, from the gufo checkout `directory` or
     downloaded from gufo `ref`. core.py is gufo's hand-written equivalent of
     schemas/benchmarks.schema.json, so the JSON Schema itself is not read."""
     origin = str(Path(directory).resolve()) if directory else GUFO_RAW.format(ref=ref)
@@ -280,19 +284,21 @@ def gufo_benchmarks(directory=None, ref="main"):
             except OSError as error:
                 raise SystemExit(f"cannot read gufo's {name} from {origin}: {error}")
             files[name] = target
-        spec = importlib.util.spec_from_file_location("gufo_benchmarks_core",
-                                                      files[GUFO_FILES[0]])
-        core = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = core
+        # A package, since samples.py imports from core.py beside it.
+        package = types.ModuleType(f"gufo_benchmarks_{len(_gufo)}")
+        package.__path__ = [temp]
+        sys.modules[package.__name__] = package
+        importlib.invalidate_caches()
         try:
-            spec.loader.exec_module(core)
-            registry = parse_json(files[GUFO_FILES[1]].read_text(encoding="utf-8"))
+            core = importlib.import_module(f"{package.__name__}.core")
+            samples = importlib.import_module(f"{package.__name__}.samples")
+            registry = parse_json(files[GUFO_FILES[2]].read_text(encoding="utf-8"))
             problems = core.validate_registry(registry)
         except Exception as error:  # a broken gufo ref, not a broken release
             raise SystemExit(f"cannot load gufo's benchmark validator from {origin}: {error!r}")
     if problems:
-        raise SystemExit(f"gufo's {GUFO_FILES[1]} at {origin} is invalid: {problems[0]}")
-    _gufo[origin] = GufoBenchmarks(core, registry, origin)
+        raise SystemExit(f"gufo's {GUFO_FILES[2]} at {origin} is invalid: {problems[0]}")
+    _gufo[origin] = GufoBenchmarks(core, samples, registry, origin)
     return _gufo[origin]
 
 
@@ -405,15 +411,46 @@ def tree_entries(tree, revision):
 
 
 def release_blob(tree, revision, path):
-    """The benchmarks file at `revision` as text: a regular blob, never a
-    link or the working tree, at most BENCHMARK_MAX_BYTES."""
+    """The file at `revision`: a regular blob, never a link or the working
+    tree, at most BENCHMARK_MAX_BYTES."""
     entry = tree_entries(tree, revision).get(path)
     if entry is None or entry[:2] != ("100644", "blob"):
         raise ValueError(f"not a regular file at {revision}")
     size = int(_git(tree, "cat-file", "-s", entry[2]))
     if size > BENCHMARK_MAX_BYTES:
         raise ValueError(f"{size} bytes, above the {BENCHMARK_MAX_BYTES} byte limit")
-    return _git(tree, "cat-file", "blob", entry[2]).decode("utf-8")
+    return _git(tree, "cat-file", "blob", entry[2])
+
+
+def samples_errors(directory: Path, document, gufo):
+    """gufo's check of `samples/` in `directory`, for a valid `document`."""
+    try:
+        return gufo.samples.samples_problems(directory, document, gufo.registry)
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
+        return [f"samples/: cannot be checked: {error!r}"]  # samples.json is the author's
+
+
+def release_samples_errors(tree, revision, benchmarks, document, gufo):
+    """The same check of the samples beside the file `benchmarks` at `revision`."""
+    folder = f"{benchmarks.rpartition('/')[0]}/samples/".lstrip("/")
+    paths = [p for p in tree_entries(tree, revision) if p.startswith(folder)]
+    with tempfile.TemporaryDirectory() as temp:
+        total = 0
+        for path in paths:
+            name = path[len(folder):]
+            if "/" in name:
+                return [f"samples/{name}: only files directly in samples/"]
+            try:
+                data = release_blob(tree, revision, path)
+            except ValueError as error:
+                return [f"samples/{name}: {error}"]
+            total += len(data)
+            if total > BENCHMARK_MAX_BYTES:
+                return [f"samples/: above the {BENCHMARK_MAX_BYTES} byte limit"]
+            target = Path(temp) / "samples" / name
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes(data)
+        return samples_errors(Path(temp), document, gufo)
 
 
 def _same_manifest(tree, sides):
@@ -434,9 +471,9 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
     """A file cannot name the commit that adds it, so a run may measure an
     earlier commit: one whose tree differs from the release's only in the
     benchmarks files, model-bench's inputs and samples beside them
-    (`artifacts/bench.json`, `samples/`), the charts model-bench renders from
-    them (`artifacts/charts/*.svg`), regular Markdown files and the
-    `version` of extension.json. `tree` holds `release`."""
+    (`artifacts/bench.json`, the media of `artifacts/examples/`, `samples/`),
+    the charts model-bench renders from them (`artifacts/charts/*.svg`),
+    regular Markdown files and the `version` of extension.json. `tree` holds `release`."""
     fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
                                     source, measured], capture_output=True, text=True)
     if fetched.returncode != 0:
@@ -457,6 +494,7 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
             return len(sides) == 2 and regular and _same_manifest(tree, sides)
         if any(path == f"{d}artifacts/bench.json" or path.startswith(f"{d}samples/")
                or (path.startswith(f"{d}artifacts/charts/") and path.endswith(".svg"))
+               or (path.startswith(f"{d}artifacts/examples/") and path.endswith(EXAMPLE_MEDIA))
                for d in beside):
             return regular
         return path.endswith(".md") and regular
@@ -490,9 +528,10 @@ def release_benchmarks_errors(entry, release, tree: Path, gufo):
     errors, models = [], {}
     for path in paths:
         try:
-            document = parse_json(release_blob(tree, release["revision"], path))
-            errors += [f"{path}: {e}" for e in
-                       benchmarks_errors(document, gufo, entry["name"], release["version"], earlier)]
+            document = parse_json(release_blob(tree, release["revision"], path).decode("utf-8"))
+            problems = benchmarks_errors(document, gufo, entry["name"], release["version"], earlier)
+            problems = problems or release_samples_errors(tree, release["revision"], path, document, gufo)
+            errors += [f"{path}: {e}" for e in problems]
             model = _members(_members(document).get("model")).get("id")
             if isinstance(model, str):
                 if model in models:
@@ -722,7 +761,8 @@ def verify(name, version=None, gufo=None, base=None):
 
 
 def check_benchmarks(path, name, version, gufo=None):
-    """An author's check of a benchmarks.json before tagging the release.
+    """An author's check of a benchmarks.json, and the samples beside it,
+    before tagging the release.
     verify later also compares the measured commit with the release."""
     try:
         document = parse_json(Path(path).read_text(encoding="utf-8"))
@@ -730,7 +770,9 @@ def check_benchmarks(path, name, version, gufo=None):
         raise SystemExit(f"{path}: {error}")
     entry = ENTRIES / f"{name}.json"
     earlier = earlier_versions(load(entry), version) if entry.exists() else []
-    errors = benchmarks_errors(document, gufo_benchmarks(**(gufo or {})), name, version, earlier)
+    gufo = gufo_benchmarks(**(gufo or {}))
+    errors = benchmarks_errors(document, gufo, name, version, earlier)
+    errors = errors or samples_errors(Path(path).resolve().parent, document, gufo)
     for error in errors:
         print(f"error: {path}: {error}")
     if errors:

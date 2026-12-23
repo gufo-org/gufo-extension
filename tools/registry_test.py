@@ -350,7 +350,7 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
     """A release lists one file per model; runs may come from an earlier
     release whose code is the same."""
 
-    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b")):
+    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b"), samples=None):
         source = Path(directory) / "source"
         source.mkdir()
         git(source, "init", "--quiet")
@@ -370,10 +370,15 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
             path = f"docs/m{index}/benchmarks.json"
             (source / path).parent.mkdir(parents=True, exist_ok=True)
             (source / path).write_text(json.dumps(document))
-            (source / f"docs/m{index}/artifacts").mkdir()
+            (source / f"docs/m{index}/artifacts").mkdir(exist_ok=True)
             (source / f"docs/m{index}/artifacts/bench.json").write_text("{}")
             (source / f"docs/m{index}/samples").mkdir()
             (source / f"docs/m{index}/samples/clip.opus").write_bytes(b"OggS")
+            (source / f"docs/m{index}/samples/samples.json").write_text(json.dumps(
+                {"schema": "gufo-benchmark-samples/1",
+                 "samples": [{"id": "clip", "kind": "speech", "title": "Clip", "audio": "clip.opus"}]}))
+            if samples:
+                samples(source / f"docs/m{index}/samples")
             paths.append(path)
         revision = commit(source, "benchmarks")
         tree = Path(directory) / "tree"
@@ -410,6 +415,45 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
             (source / "docs" / "m0").mkdir(parents=True)
             (source / "docs" / "m0" / "build.cmake").write_text("x")
         self.ruled_out(self.errors(change=code), "docs/m0/build.cmake")
+
+    def test_example_media_beside_the_files(self):
+        def media(name):
+            def change(source):
+                target = source / "docs/m0/artifacts/examples" / name
+                target.parent.mkdir(parents=True)
+                target.write_bytes(b"x")
+            return change
+        self.assertEqual(self.errors(change=media("badge.png")), [])
+        self.ruled_out(self.errors(change=media("build.cmake")), "examples/build.cmake")
+
+    def test_samples_are_checked(self):
+        def link(folder):
+            (folder / "clip.opus").unlink()
+            (folder / "clip.opus").symlink_to("samples.json")
+
+        def nested(folder):
+            (folder / "more").mkdir()
+            (folder / "more/clip.opus").write_bytes(b"x")
+
+        def edited_run(folder):
+            manifest = json.loads((folder / "samples.json").read_text())
+            manifest["samples"].append({
+                "id": "refund", "kind": "decision", "set": "standard", "title": "Refund?", "input": "Pay me back.",
+                "questions": {"refund": {"type": "noul"}}, "answers": {"refund": {"noul": 0.9}}, "run": "other"})
+            (folder / "samples.json").write_text(json.dumps(manifest))
+
+        for change, text in (
+                (lambda f: (f / "stray.txt").write_text("x"), "files no sample names: stray.txt"),
+                (lambda f: (f / "clip.opus").unlink(), "samples/clip.opus does not exist"),
+                (lambda f: (f / "clip.opus").write_bytes(b"x" * (5 << 20)), "over the 4 MiB budget"),
+                (lambda f: (f / "samples.json").write_text("[1"), "not JSON"),
+                (lambda f: (f / "samples.json").write_text(
+                    '{"schema": "gufo-benchmark-samples/1", "samples": [{"kind": []}]}'), "cannot be checked"),
+                (edited_run, "is no run of benchmarks.json"),
+                (link, "not a regular file"), (nested, "only files directly in samples/")):
+            with self.subTest(text):
+                errors = self.errors(samples=change)
+                self.assertTrue(any(text in e for e in errors), errors)
 
     def test_one_file_per_model(self):
         errors = self.errors(model_ids=("demo", "demo"))
