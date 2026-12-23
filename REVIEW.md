@@ -50,11 +50,12 @@ whole tree for a new extension) and confirms:
   that claims results the extension cannot produce (an unsupported mode, a
   model it does not serve) is a truthful-metadata problem.
   The measured commit may differ from the release in `*.md` files, the
-  `version` of `extension.json`, and `artifacts/bench.json`,
-  `samples/` and the pictures and recordings of `artifacts/examples/` beside
-  each file, which the tree comparison exempts. Check that the build does not read Markdown files
+  `version` of `extension.json`, `artifacts/bench.json`, `artifacts/charts/*.svg` and
+  `samples/` beside each file, and the pictures and recordings in
+  `artifacts/examples/` of the extension's other models, which the tree
+  comparison exempts. Check that the build does not read any of these files
   (CMake `include(x.md)`, `#include "x.md"`, generated sources); otherwise a
-  `.md` change can hide a code change the review never sees.
+  change to one can hide a code change the review never sees.
 
 `tools/registry.py verify` covers the mechanical checks: the commit exists
 at `source`, the manifest fields match, every `speculative` id of the newest

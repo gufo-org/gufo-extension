@@ -70,6 +70,7 @@ GUFO_FILES = ("tools/gufo/benchmarks/core.py", "tools/gufo/benchmarks/samples.py
               "schemas/benchmark-metrics.json")
 BENCHMARK_SEGMENT = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 BENCHMARK_MAX_BYTES = 8 << 20
+SAMPLES_MAX_FILES = 100
 # The files a decision example sends, committed before the run.
 EXAMPLE_MEDIA = (".jpg", ".jpeg", ".png", ".webp", ".wav")
 # gufo's benchmarks cover gfx1151 only for now.
@@ -410,10 +411,10 @@ def tree_entries(tree, revision):
     return entries
 
 
-def release_blob(tree, revision, path):
+def release_blob(tree, revision, path, entries=None):
     """The file at `revision`: a regular blob, never a link or the working
-    tree, at most BENCHMARK_MAX_BYTES."""
-    entry = tree_entries(tree, revision).get(path)
+    tree, at most BENCHMARK_MAX_BYTES. `entries` is its tree, when known."""
+    entry = (entries or tree_entries(tree, revision)).get(path)
     if entry is None or entry[:2] != ("100644", "blob"):
         raise ValueError(f"not a regular file at {revision}")
     size = int(_git(tree, "cat-file", "-s", entry[2]))
@@ -433,7 +434,10 @@ def samples_errors(directory: Path, document, gufo):
 def release_samples_errors(tree, revision, benchmarks, document, gufo):
     """The same check of the samples beside the file `benchmarks` at `revision`."""
     folder = f"{benchmarks.rpartition('/')[0]}/samples/".lstrip("/")
-    paths = [p for p in tree_entries(tree, revision) if p.startswith(folder)]
+    entries = tree_entries(tree, revision)
+    paths = [p for p in entries if p.startswith(folder)]
+    if len(paths) > SAMPLES_MAX_FILES:
+        return [f"samples/: {len(paths)} files, above the limit of {SAMPLES_MAX_FILES}"]
     with tempfile.TemporaryDirectory() as temp:
         total = 0
         for path in paths:
@@ -441,7 +445,7 @@ def release_samples_errors(tree, revision, benchmarks, document, gufo):
             if "/" in name:
                 return [f"samples/{name}: only files directly in samples/"]
             try:
-                data = release_blob(tree, revision, path)
+                data = release_blob(tree, revision, path, entries)
             except ValueError as error:
                 return [f"samples/{name}: {error}"]
             total += len(data)
@@ -467,23 +471,26 @@ def _same_manifest(tree, sides):
     return manifests[0] == manifests[1]
 
 
-def measured_tree_error(source, tree: Path, measured, release, benchmarks):
+def measured_tree_error(source, tree: Path, measured, release, benchmarks, own):
     """A file cannot name the commit that adds it, so a run may measure an
     earlier commit: one whose tree differs from the release's only in the
     benchmarks files, model-bench's inputs and samples beside them
-    (`artifacts/bench.json`, the media of `artifacts/examples/`, `samples/`),
-    the charts model-bench renders from them (`artifacts/charts/*.svg`),
-    regular Markdown files and the `version` of extension.json. `tree` holds `release`."""
+    (`artifacts/bench.json`, `samples/`), the charts model-bench renders from
+    them (`artifacts/charts/*.svg`), the example media (`artifacts/examples/`)
+    of models other than the measured one, whose file is `own`, regular
+    Markdown files and the `version` of extension.json. `tree` holds `release`."""
     fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
                                     source, measured], capture_output=True, text=True)
     if fetched.returncode != 0:
         return f"measured revision {measured} is not available from {source}"
     before, after = tree_entries(tree, measured), tree_entries(tree, release)
 
-    beside = set()
-    for path in benchmarks:
-        directory = path.rpartition("/")[0]
-        beside.add(f"{directory}/" if directory else "")
+    def folder(path):
+        return path[:path.rfind("/") + 1]
+
+    beside = {folder(path) for path in benchmarks}
+    # The measured model answered its own examples: their media must not change.
+    others = tuple(f"{d}artifacts/examples/" for d in beside - {folder(own)})
 
     def documentation(path):
         sides = [e for e in (before.get(path), after.get(path)) if e]
@@ -494,8 +501,9 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks):
             return len(sides) == 2 and regular and _same_manifest(tree, sides)
         if any(path == f"{d}artifacts/bench.json" or path.startswith(f"{d}samples/")
                or (path.startswith(f"{d}artifacts/charts/") and path.endswith(".svg"))
-               or (path.startswith(f"{d}artifacts/examples/") and path.endswith(EXAMPLE_MEDIA))
                for d in beside):
+            return regular
+        if path.startswith(others) and path.endswith(EXAMPLE_MEDIA):
             return regular
         return path.endswith(".md") and regular
 
@@ -541,7 +549,7 @@ def release_benchmarks_errors(entry, release, tree: Path, gufo):
             for measured in measured_revisions(document):
                 if measured != release["revision"]:
                     problem = measured_tree_error(entry["source"], tree, measured,
-                                                  release["revision"], paths)
+                                                  release["revision"], paths, path)
                     if problem:
                         errors.append(f"{path}: {problem}")
         except subprocess.CalledProcessError as error:

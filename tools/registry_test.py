@@ -423,7 +423,11 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
                 target.parent.mkdir(parents=True)
                 target.write_bytes(b"x")
             return change
-        self.assertEqual(self.errors(change=media("badge.png")), [])
+        # Adding one to m0 keeps m1's numbers, but m0 itself must be measured with it.
+        errors = self.errors(change=media("badge.png"))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("docs/m0/benchmarks.json: measured revision", errors[0])
+        self.assertIn("examples/badge.png", errors[0])
         self.ruled_out(self.errors(change=media("build.cmake")), "examples/build.cmake")
 
     def test_samples_are_checked(self):
@@ -450,6 +454,7 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
                 (lambda f: (f / "samples.json").write_text(
                     '{"schema": "gufo-benchmark-samples/1", "samples": [{"kind": []}]}'), "cannot be checked"),
                 (edited_run, "is no run of benchmarks.json"),
+                (lambda f: [(f / f"{i}.opus").write_bytes(b"") for i in range(100)], "above the limit of 100"),
                 (link, "not a regular file"), (nested, "only files directly in samples/")):
             with self.subTest(text):
                 errors = self.errors(samples=change)
