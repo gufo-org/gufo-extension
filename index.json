@@ -853,6 +853,40 @@
       ],
       "source": "https://github.com/mecattaf/hy-memory-gufo-extension"
     },
+    "ideogram46": {
+      "base_model": "Ideogram 4.6",
+      "classes": {
+        "ideogram-4.6-dev": "studio"
+      },
+      "description": "Ideogram 4.6 dev text-to-image and edits on Strix Halo (gfx1151): 9.3B DiT with a fused head_dim-256 flash attention kernel, Qwen3-VL text encoder and VAE in HIP, official BF16 weights (not bundled; Ideogram 4.6 Non-Commercial licence)",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/ideogram46-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Ideogram"
+      ],
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.123",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:b0d5ff5b4f2f0558d7efb270a85c1fa10041ee0bf0ac69eef2040f2a8fdf0ab4",
+          "notes": "First release: text-to-image and edits through `gufo serve image` (provider ideogram46, model id ideogram-4.6-dev), 12 steps by default, sizes 256 to 2048 per side in multiples of 32, one to ten reference images for edits. Checked stage by stage against the official BF16 pipeline on the official weights with the same noise: tokenizer ids exact on 240 prompts, one DiT block within 0.21 %, first denoising step 1.1 %, VAE decode 58.9 dB, final images 33.9 to 40.3 dB PSNR at 1024x1024, one edit at 53.4 dB; three gates are restated against the reference's own BF16-versus-FP32 spread (docs/QUALITY.md). Measured with Gufo's model-bench on Gufo 0.44.0 (6162ae2b, Nix build, module installed with gufo extension install): 1024x1024 35.9 s, 1664x928 57.8 s, an edit with one 1024x1024 reference 47.1 s, peak 34.9 / 36.1 GiB. Uses two experimental extension headers (staged weight upload, free-memory query), hence the upper API bound. Weights are not bundled; they are under the Ideogram 4.6 Non-Commercial licence (non-commercial use, or commercial use below US$1M annual revenue; offering the model as a service is not covered). No network access and no built-in moderation: run it behind your own prompt and output moderation.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ba388df4f7cd6759e5f338b183fa98a99c9ce84c",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/mecattaf/ideogram46-gufo-extension"
+    },
     "kolibri1": {
       "base_model": "Kolibri 1.1",
       "classes": {
