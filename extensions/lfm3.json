@@ -21,6 +21,24 @@
   },
   "releases": [
     {
+      "version": "0.9.1",
+      "api_version": ">= 0.3.125",
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "revision": "2a521687506f057248069a7aeeb07d0c27951ebb",
+      "digest": "sha256:f093884ff2715b9f72a4915ffa029b21c53ca7bdbb981f147f1cea4c53eec8a8",
+      "benchmarks": [
+        "docs/benchmarks.json",
+        "docs/vl/benchmarks.json",
+        "docs/audio/asr/benchmarks.json",
+        "docs/audio/tts/benchmarks.json",
+        "docs/d1/benchmarks.json"
+      ],
+      "notes": "Publishes d1-Omni-2B decision benchmarks with example answers. No code changes since 0.9.0."
+    },
+    {
       "version": "0.9.0",
       "api_version": ">= 0.3.125",
       "platforms": [
