@@ -765,6 +765,49 @@
       ],
       "source": "https://github.com/D3rPapst/3d-gufo-extension"
     },
+    "gufo3d_hunyuan": {
+      "base_model": "Hunyuan3D-2.1, Hunyuan3D-2mv",
+      "classes": {
+        "hunyuan3d-2.1": "studio",
+        "hunyuan3d-2.1-paint": "studio",
+        "hunyuan3d-2mv": "studio",
+        "hunyuan3d-2mv-turbo": "studio"
+      },
+      "description": "Hunyuan3D-2.1 shape, Hunyuan3D-2mv and Hunyuan3D-2.1 Paint on Strix Halo with HIP as object_generation providers, built on the gufo3d extension. NOT FOR THE EUROPEAN UNION, THE UNITED KINGDOM AND SOUTH KOREA: the code is licensed under the Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements, which do not apply in these regions. Needs gufo3d compiled into the same gufo; cannot be installed as a module",
+      "drafting": [],
+      "homepage": "https://github.com/D3rPapst/3d-hunyuan-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Tencent"
+      ],
+      "license": "LicenseRef-Tencent-Hunyuan-3D-2.1-Community AND LicenseRef-Tencent-Hunyuan-3D-2.0-Community AND MIT AND Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@D3rPapst"
+      ],
+      "quantization": [
+        "BF16",
+        "FP32"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.82",
+          "benchmarks": [
+            "docs/benchmarks/hunyuan3d-2.1/benchmarks.json",
+            "docs/benchmarks/hunyuan3d-2mv/benchmarks.json",
+            "docs/benchmarks/hunyuan3d-2mv-turbo/benchmarks.json",
+            "docs/benchmarks/hunyuan3d-2.1-paint/benchmarks.json"
+          ],
+          "digest": "sha256:89a74c0c0ccac5027d38f20cb64530797cc2022fd029502641c189c6ba1663b0",
+          "notes": "First release as its own package: providers hunyuan3d (model hunyuan3d-2.1), hunyuan3d_mv (hunyuan3d-2mv, hunyuan3d-2mv-turbo; one to four named views) and hy3dpaint (hunyuan3d-2.1-paint; textures an existing GLB). The Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements do not apply in the European Union, the United Kingdom and South Korea; their rules of use bind everyone who uses the code or converted weights. Depends on gufo3d 0.4.0 (extension.json depends) and links its gufo::gufo3d_* exports, so both are compiled into gufo with GUFO_EXTENSION_DIRS; gufo extension install refuses it because modules cannot depend on an extension outside Gufo's tree. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time hunyuan3d-2.1 171 s, hunyuan3d-2mv 261 s (four views), hunyuan3d-2mv-turbo 69 s (four views; measured for time and memory only, quality not assessed), hunyuan3d-2.1-paint 156 s; loading time not measured. Weights are not bundled and not published.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "9b3cde096435299f04d1ba982b0487b7f0c81e97",
+          "version": "0.4.0"
+        }
+      ],
+      "source": "https://github.com/D3rPapst/3d-hunyuan-gufo-extension"
+    },
     "hy4flash": {
       "base_model": "Hy4 Flash",
       "classes": {
