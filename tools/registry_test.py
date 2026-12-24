@@ -7,12 +7,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from unittest import mock
 
+import registry
 from registry import (GUFO_FILES, api_version_error, benchmarks_errors, benchmarks_path_error,
                       classes_error, drafting_error, fetch, gufo_benchmarks, measured_revisions, model_fields_error,
                       parse_json, release_benchmarks_errors, releases_at, tree_digest)
@@ -350,13 +353,17 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
     """A release lists one file per model; runs may come from an earlier
     release whose code is the same."""
 
-    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b"), samples=None):
+    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b"), samples=None,
+                carried=None, listed="0.1.0", listed_change=None, notes=None):
         source = Path(directory) / "source"
         source.mkdir()
         git(source, "init", "--quiet")
         (source / "module.cpp").write_text("int x;\n")
         (source / "extension.json").write_text(json.dumps({"name": "demo", "version": "0.1.0"}))
-        measured = commit(source, "code")
+        measured = published = commit(source, "code")
+        if listed_change:
+            listed_change(source)
+            published = commit(source, "listed")
         (source / "extension.json").write_text(json.dumps({"name": "demo", "version": "0.2.0"}))
         if change:
             change(source)
@@ -384,9 +391,11 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
         tree = Path(directory) / "tree"
         subprocess.run(["git", "clone", "--quiet", str(source), str(tree)], check=True)
         entry = {"name": "demo", "source": source.as_uri(),
-                 "releases": [{"version": "0.2.0"}, {"version": "0.1.0"}]}
+                 "releases": [{"version": "0.2.0"}, {"version": listed, "revision": published}]}
         release = {"version": "0.2.0", "revision": revision, "benchmarks": paths}
-        return release_benchmarks_errors(entry, release, tree, gufo_benchmarks(GUFO_TREE))
+        if carried:
+            release.update(version="0.1.1", benchmarks_carried_over=carried)
+        return release_benchmarks_errors(entry, release, tree, gufo_benchmarks(GUFO_TREE), notes)
 
     def errors(self, **kwargs):
         with tempfile.TemporaryDirectory() as directory:
@@ -415,6 +424,41 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
             (source / "docs" / "m0").mkdir(parents=True)
             (source / "docs" / "m0" / "build.cmake").write_text("x")
         self.ruled_out(self.errors(change=code), "docs/m0/build.cmake")
+
+    @staticmethod
+    def fix(source):
+        (source / "module.cpp").write_text("int y;\n")
+
+    def test_carried_over_numbers(self):
+        notes = []
+        self.assertEqual(self.errors(change=self.fix, carried="only a check", notes=notes), [])
+        self.assertEqual(len(notes), 2, notes)
+        self.assertIn("carried over from 0.1.0; changed since: module.cpp", notes[0])
+
+    def test_carried_over_numbers_need_an_earlier_patch_release(self):
+        self.ruled_out(self.errors(change=self.fix), "give the reason in benchmarks_carried_over")
+        self.ruled_out(self.errors(change=self.fix, carried="x", version="0.1.1"),
+                       "only runs of an earlier listed release")
+        self.ruled_out(self.errors(change=self.fix, carried="x", version="0.0.9", listed="0.0.9"),
+                       "same MAJOR.MINOR")
+
+    def test_carried_over_numbers_measured_the_named_release(self):
+        def other(source):
+            (source / "module.cpp").write_text("int z;\n")
+        self.ruled_out(self.errors(change=self.fix, carried="x", listed_change=other),
+                       "is not the code of release 0.1.0")
+
+    def test_carried_over_reason_without_need(self):
+        self.ruled_out(self.errors(carried="x"), "leave the field out")
+
+    def test_carried_over_numbers_keep_their_examples(self):
+        def media(source):
+            target = source / "docs/m0/artifacts/examples/badge.png"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"x")
+        errors = self.errors(change=media, carried="x")
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("measure the model again", errors[0])
 
     def test_example_media_beside_the_files(self):
         def media(name):
@@ -464,6 +508,53 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
         errors = self.errors(model_ids=("demo", "demo"))
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("also the model of docs/m0/benchmarks.json", errors[0])
+
+
+class EntryFieldsTest(unittest.TestCase):
+    def problems(self, **fields):
+        path = registry.ENTRIES / "lfm3.json"
+        entry = registry.load(path)
+        for key, value in fields.items():
+            entry["releases"][0].pop(key, None)
+            if value is not None:
+                entry["releases"][0][key] = value
+        errors = []
+        registry.validate(path, entry, errors, [])
+        return errors
+
+    def test_carried_over_reason(self):
+        self.assertEqual(self.problems(benchmarks_carried_over="only a check"), [])
+        for reason in ("", " ", True, {"from": "0.9.0"}):
+            with self.subTest(reason=reason):
+                self.assertIn("must say why", self.problems(benchmarks_carried_over=reason)[0])
+        self.assertIn("needs benchmarks",
+                      self.problems(benchmarks_carried_over="x", benchmarks=None)[0])
+
+
+class EncodingTest(unittest.TestCase):
+    def test_index_is_utf8_whatever_the_locale(self):
+        # Windows defaults to a legacy code page; the C locale without UTF-8 mode is as strict.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            (root / "extensions").mkdir()
+            shutil.copy(registry.__file__, root / "tools/registry.py")
+            entry = registry.load(registry.ENTRIES / "lfm3.json")
+            entry["description"] = "Größe \u2014 \u6a21\u578b"
+            (root / "extensions/lfm3.json").write_bytes(
+                json.dumps(entry, ensure_ascii=False).encode("utf-8"))
+            environment = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
+            for command in ("index", "check", "crlf", "check"):
+                if command == "crlf":  # as Git may check it out on Windows
+                    unix = (root / "index.json").read_bytes()
+                    (root / "index.json").write_bytes(unix.replace(b"\n", b"\r\n"))
+                    continue
+                done = subprocess.run([sys.executable, "-B", str(root / "tools/registry.py"), command],
+                                      env=environment, capture_output=True)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotIn(b"\r", unix)
+            self.assertEqual(json.loads(unix.decode("utf-8"))["extensions"]["lfm3"]["description"],
+                             entry["description"])
 
 
 class FetchTest(unittest.TestCase):

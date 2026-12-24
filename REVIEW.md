@@ -49,7 +49,12 @@ whole tree for a new extension) and confirms:
   them. A file
   that claims results the extension cannot produce (an unsupported mode, a
   model it does not serve) is a truthful-metadata problem.
-  The measured commit may differ from the release in `*.md` files, the
+  A release with `benchmarks_carried_over` keeps numbers of an earlier release
+  although the code changed. Read the files `verify` lists: accept the reason
+  only when none of the changes can affect speed, memory or answers, and
+  ask for new runs otherwise. When in doubt, one user at depth 0 for each
+  format is a quick check.
+  Otherwise the measured commit may differ from the release in `*.md` files, the
   `version` of `extension.json`, `artifacts/bench.json`, `artifacts/charts/*.svg` and
   `samples/` beside each file, and the pictures and recordings in
   `artifacts/examples/` of the extension's other models, which the tree
@@ -60,7 +65,8 @@ whole tree for a new extension) and confirms:
 `tools/registry.py verify` covers the mechanical checks: the commit exists
 at `source`, the manifest fields match, every `speculative` id of the newest
 release is listed in `drafting`, the digest matches, a new release lists
-benchmarks, and each listed file is valid and measured the released code. It does not
+benchmarks, and each listed file is valid and measured the released code, or carries
+numbers over with a reason. It does not
 replace reading the code.
 
 ## Withdrawal

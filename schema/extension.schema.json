@@ -121,6 +121,11 @@
               { "$ref": "#/$defs/benchmarksPath" },
               { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/benchmarksPath" } }
             ]
+          },
+          "benchmarks_carried_over": {
+            "description": "Why numbers measured on an earlier release of the same MAJOR.MINOR still hold although the code changed. Only with benchmarks, and only when a run needs it: tools/registry.py verify lists the changed files for the reviewer.",
+            "type": "string",
+            "pattern": "\\S"
           }
         }
       }

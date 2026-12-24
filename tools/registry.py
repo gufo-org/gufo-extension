@@ -58,8 +58,8 @@ CORE = {"deepseek41flash", "embedding_gemma2", "inkling2", "loom", "minimax_h3",
 # plus prompt-lookup, which needs no draft model.
 DRAFTING = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 RELEASE_FIELDS = {"version", "revision", "digest", "api_version", "platforms",
-                  "notes", "benchmarks"}
-OPTIONAL_RELEASE_FIELDS = {"notes", "benchmarks"}
+                  "notes", "benchmarks", "benchmarks_carried_over"}
+OPTIONAL_RELEASE_FIELDS = {"notes", "benchmarks", "benchmarks_carried_over"}
 # Self-reported benchmarks: a gufo benchmarks.json in the release tree,
 # validated by gufo's own validator and metric registry.
 GUFO_RAW = "https://raw.githubusercontent.com/gufo-org/gufo/{ref}/"
@@ -124,7 +124,7 @@ def api_version_error(requirement):
 
 def load(path: Path):
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         raise SystemExit(f"{path}: invalid JSON: {error}")
 
@@ -385,14 +385,21 @@ def benchmarks_errors(document, gufo, name, version, earlier=()):
 
 def measured_revisions(document):
     """The extension commits the subject runs of `document` measured."""
+    return sorted({revision for revision, _ in measured_releases(document)})
+
+
+def measured_releases(document):
+    """The (commit, version) pairs the subject runs of `document` measured."""
     subjects = subject_engines(document)
-    revisions = set()
+    pairs = set()
     for run in _members(_members(document).get("runs")).values():
         run = _members(run)
-        revision = _members(run.get("extension")).get("revision")
-        if run.get("engine") in subjects and isinstance(revision, str) and REVISION.match(revision):
-            revisions.add(revision)
-    return sorted(revisions)
+        extension = _members(run.get("extension"))
+        revision, version = extension.get("revision"), extension.get("version")
+        if (run.get("engine") in subjects and isinstance(version, str)
+                and isinstance(revision, str) and REVISION.match(revision)):
+            pairs.add((revision, version))
+    return sorted(pairs)
 
 
 def _git(tree, *args):
@@ -471,18 +478,24 @@ def _same_manifest(tree, sides):
     return manifests[0] == manifests[1]
 
 
-def measured_tree_error(source, tree: Path, measured, release, benchmarks, own):
+def fetch_error(source, tree: Path, revision):
+    """Fetch `revision` into `tree`; why it could not be, or None."""
+    fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
+                                    source, revision], capture_output=True)
+    if fetched.returncode != 0:
+        return f"revision {revision} is not available from {source}"
+    return None
+
+
+def code_changes(tree: Path, measured, release, benchmarks, own):
     """A file cannot name the commit that adds it, so a run may measure an
     earlier commit: one whose tree differs from the release's only in the
     benchmarks files, model-bench's inputs and samples beside them
     (`artifacts/bench.json`, `samples/`), the charts model-bench renders from
     them (`artifacts/charts/*.svg`), the example media (`artifacts/examples/`)
     of models other than the measured one, whose file is `own`, regular
-    Markdown files and the `version` of extension.json. `tree` holds `release`."""
-    fetched = subprocess.run(GIT + ["-C", str(tree), "fetch", "--quiet", "--depth", "1",
-                                    source, measured], capture_output=True, text=True)
-    if fetched.returncode != 0:
-        return f"measured revision {measured} is not available from {source}"
+    Markdown files and the `version` of extension.json. Returns every other
+    path that differs. `tree` holds both commits."""
     before, after = tree_entries(tree, measured), tree_entries(tree, release)
 
     def folder(path):
@@ -507,12 +520,47 @@ def measured_tree_error(source, tree: Path, measured, release, benchmarks, own):
             return regular
         return path.endswith(".md") and regular
 
-    code = sorted(p for p in before.keys() | after.keys()
+    return sorted(p for p in before.keys() | after.keys()
                   if before.get(p) != after.get(p) and not documentation(p))
-    if code:
-        shown = ", ".join(code[:5]) + (", ..." if len(code) > 5 else "")
-        return (f"measured revision {measured} differs from the release in {shown}; "
-                "measure the released code")
+
+
+def measured_code_error(entry, release, tree: Path, measured, version, own, notes):
+    """Why a run that measured commit `measured` as release `version` cannot
+    stand for `release`, or None. It measured the released code, or the release
+    gives a reason to carry over numbers (`benchmarks_carried_over`) and the run
+    measured an earlier listed release of the same MAJOR.MINOR. The files that
+    changed since then go to `notes`, for the reviewer."""
+    source, revision = entry["source"], release["revision"]
+    problem = fetch_error(source, tree, measured)
+    if problem:
+        return f"measured {problem}"
+    code = code_changes(tree, measured, revision, benchmark_paths(release), own)
+    if not code:
+        return None
+    shown = ", ".join(code[:5]) + (", ..." if len(code) > 5 else "")
+    differs = f"measured revision {measured} differs from the release in {shown}; "
+    if "benchmarks_carried_over" not in release:
+        return differs + ("measure the released code, or give the reason in "
+                          "benchmarks_carried_over when the change cannot affect the numbers")
+    listed = next((r for r in entry.get("releases", []) if r.get("version") == version), {})
+    if version == release["version"] or not listed.get("revision"):
+        return differs + "only runs of an earlier listed release can be carried over"
+    if version_key(version)[:2] != version_key(release["version"])[:2]:
+        return differs + f"numbers of {version} carry over only to releases of the same MAJOR.MINOR"
+    # The model answered these pictures and recordings: no reason replaces a run.
+    examples = f"{own.rpartition('/')[0]}/artifacts/examples/".lstrip("/")
+    if any(path.startswith(examples) for path in code):
+        return differs + f"measure the model again when its {examples} change"
+    if measured != listed["revision"]:
+        problem = fetch_error(source, tree, listed["revision"])
+        if problem:
+            return f"release {version}: {problem}"
+        other = code_changes(tree, measured, listed["revision"],
+                             benchmark_paths(listed) or [own], own)
+        if other:
+            return (f"measured revision {measured} is not the code of release {version}: "
+                    f"it differs in {', '.join(other[:5])}")
+    notes.append(f"{own}: numbers carried over from {version}; changed since: {', '.join(code)}")
     return None
 
 
@@ -528,9 +576,10 @@ def earlier_versions(entry, version):
     return older
 
 
-def release_benchmarks_errors(entry, release, tree: Path, gufo):
+def release_benchmarks_errors(entry, release, tree: Path, gufo, notes=None):
     """Validate the benchmarks files of `release`; `tree` is a Git checkout
-    holding its revision."""
+    holding its revision. `notes` receives what the reviewer has to judge."""
+    notes = [] if notes is None else notes
     paths = benchmark_paths(release)
     earlier = earlier_versions(entry, release["version"])
     errors, models = [], {}
@@ -546,10 +595,10 @@ def release_benchmarks_errors(entry, release, tree: Path, gufo):
                     errors.append(f"{path}: model.id {model!r} is also the model of {models[model]}; "
                                   "each file describes its own model")
                 models.setdefault(model, path)
-            for measured in measured_revisions(document):
+            for measured, measured_version in measured_releases(document):
                 if measured != release["revision"]:
-                    problem = measured_tree_error(entry["source"], tree, measured,
-                                                  release["revision"], paths, path)
+                    problem = measured_code_error(entry, release, tree, measured,
+                                                  measured_version, path, notes)
                     if problem:
                         errors.append(f"{path}: {problem}")
         except subprocess.CalledProcessError as error:
@@ -557,6 +606,9 @@ def release_benchmarks_errors(entry, release, tree: Path, gufo):
                           f"{(error.stderr or b'').decode(errors='replace').strip()}")
         except (ValueError, OverflowError, RecursionError, MemoryError) as error:
             errors.append(f"{path}: {error}")
+    if "benchmarks_carried_over" in release and not notes and not errors:
+        errors.append("benchmarks_carried_over: every run measured the released code; "
+                      "leave the field out")
     return errors
 
 
@@ -635,6 +687,12 @@ def validate(path: Path, entry, errors, warnings):
             problem = benchmarks_path_error(release["benchmarks"])
             if problem:
                 fail(f"{where}: {problem}")
+        if "benchmarks_carried_over" in release:
+            reason = release["benchmarks_carried_over"]
+            if not isinstance(reason, str) or not reason.strip():
+                fail(f"{where}: benchmarks_carried_over must say why the numbers still hold")
+            elif "benchmarks" not in release:
+                fail(f"{where}: benchmarks_carried_over needs benchmarks")
     if len(set(versions)) != len(versions):
         fail("release versions must be unique")
     if versions != sorted(versions, key=version_key, reverse=True):
@@ -681,7 +739,7 @@ def check():
                           "a registry entry nor a core extension")
     if not errors:
         expected = render(build_index())
-        if not INDEX.exists() or INDEX.read_text() != expected:
+        if not INDEX.exists() or INDEX.read_text(encoding="utf-8") != expected:
             errors.append("index.json is stale: run tools/registry.py index")
     for warning in warnings:
         print(f"warning: {warning}")
@@ -710,7 +768,7 @@ def fetch(source, revision, destination: Path):
 def releases_at(base, name, root=ROOT):
     """The releases of `name` in registry commit `base`; [] when absent."""
     shown = subprocess.run(["git", "-C", str(root), "show", f"{base}:extensions/{name}.json"],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8")
     if shown.returncode != 0:
         return []
     try:
@@ -735,7 +793,7 @@ def verify(name, version=None, gufo=None, base=None):
             source = Path(temp) / "source"
             fetch(entry["source"], release["revision"], source)
             manifest = load(source / "extension.json")
-            problems = []
+            problems, notes = [], []
             for field, expected in (("name", entry["name"]),
                                     ("version", release["version"]),
                                     ("api_version", release["api_version"]),
@@ -754,11 +812,16 @@ def verify(name, version=None, gufo=None, base=None):
             if release not in merged:
                 if benchmark_paths(release):
                     problems += release_benchmarks_errors(entry, release, source,
-                                                          gufo_benchmarks(**(gufo or {})))
+                                                          gufo_benchmarks(**(gufo or {})), notes)
                 elif base:
                     # A release added or changed by a pull request publishes its numbers.
                     problems.append("a new release lists benchmarks: measure it with gufo's "
                                     "model-bench (see README, Publish benchmarks)")
+            for note in notes:
+                print(f"note: {name} {release['version']}: {note}")
+            if notes:
+                print(f"note: {name} {release['version']}: reason given: "
+                      f"{json.dumps(release['benchmarks_carried_over'])}")
             if problems:
                 failures += 1
                 for problem in problems:
@@ -808,7 +871,7 @@ def main(argv):
     if len(argv) >= 2 and argv[1] == "check" and len(argv) == 2:
         return check()
     if len(argv) == 2 and argv[1] == "index":
-        INDEX.write_text(render(build_index()))
+        INDEX.write_bytes(render(build_index()).encode("utf-8"))
         return 0
     if len(argv) in (3, 4) and argv[1] == "verify":
         return verify(*argv[2:], gufo=gufo, base=options.get("--base"))
