@@ -28,6 +28,7 @@ KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 MODEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 PATCH_ID_RE = re.compile(r"^[0-9a-f]{40}$")
+PACKAGE_REPO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 # Paths a benchmark run does not measure, defined once: the code patch-id
 # leaves them out and the PR gate ignores changes to them. Top-level
@@ -764,6 +765,14 @@ def validate(document: Any, registry: dict[str, Any], *, model_dir: str | None =
         problems.append(f"model.class: unknown class {model['class']!r}")
     if "max_nodes" in model and not (_count(model["max_nodes"]) and model["max_nodes"] >= 1):
         problems.append("model.max_nodes: must be a positive integer (machines)")
+    if "package" in model:
+        # A Loom package (docs/internal/loom/<package>/): its Hugging Face repository and the revision measured.
+        package = model["package"]
+        if (not isinstance(package, dict) or set(package) != {"repo", "revision"}
+                or not (isinstance(package["repo"], str) and PACKAGE_REPO_RE.fullmatch(package["repo"]))
+                or not (isinstance(package["revision"], str) and PATCH_ID_RE.fullmatch(package["revision"]))):
+            problems.append("model.package: must be {\"repo\": \"<owner>/<name>\", \"revision\": "
+                            "\"<40-hex commit>\"}, the Hugging Face package measured")
     sources = model.get("sources")
     if sources is None:
         if require_sources:
@@ -1023,10 +1032,13 @@ def _validate_compare_platforms(suite: dict[str, Any], where: str, engines: dict
     return problems
 
 
+# How a display ratio is shown; render.py formats them. Kept here because the
+# extension registry loads this file alone, without its package.
+RATIO_STYLES = ("percent", "times")
+
+
 def _validate_display(display: Any, where: str, axes: list[str], metrics: list[str],
                       metrics_registry: dict[str, Any]) -> list[str]:
-    from .render import RATIO_STYLES
-
     if not isinstance(display, dict):
         return [f"{where}: must be an object"]
     problems = []
@@ -1426,7 +1438,9 @@ def comparison_notices(document: dict[str, Any], registry: dict[str, Any]) -> li
             def met(cell: dict[str, Any]) -> bool:
                 if any(k not in axes and have.get(k) != v for k, v in cell.items()):
                     return False  # a fixed value of the suite other than the cell's
-                return _cell_result(document, suite, {k: v for k, v in cell.items() if k in axes}) is not None
+                # An unsupported cell is settled: the model cannot fill it (a decision model without audio).
+                return _cell_result(document, suite, {k: v for k, v in cell.items() if k in axes},
+                                    ("measured", "unsupported")) is not None
 
             todo = [cell for cell in cells if not met(cell)]
             if todo:

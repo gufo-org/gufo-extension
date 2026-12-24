@@ -715,56 +715,6 @@
       ],
       "source": "https://github.com/mecattaf/granite-gufo-extension"
     },
-    "gufo3d": {
-      "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D, Direct3D-V3",
-      "classes": {
-        "direct3d-v3": "studio",
-        "hi3d": "studio",
-        "hunyuan3d-2.1": "studio",
-        "trellis2": "studio",
-        "triposg": "studio"
-      },
-      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB)",
-      "drafting": [],
-      "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
-      "image_input": true,
-      "labs": [
-        "VAST",
-        "Microsoft",
-        "Tencent"
-      ],
-      "license": "MIT",
-      "maintainers": [
-        "@D3rPapst"
-      ],
-      "quantization": [
-        "BF16",
-        "FP32"
-      ],
-      "releases": [
-        {
-          "api_version": ">= 0.3.82",
-          "digest": "sha256:7bc1540198a73fc141868c470e4d6fc75a36a3989d1af4e5124bc7de29b0add8",
-          "notes": "Adds the Direct3D-V3-1.1 mesh refiner as provider direct3d (model direct3d-v3): coarse GLB as gufo.mesh plus the same image, cascade 512 / 1024 / 1536, options steps, guidance, gufo.max_tokens, gufo.max_faces; reads the official safetensors, image encoder DINOv3 ViT-H+/16 (gated, DINOv3 License; server option --direct3d-image-encoder). Parity with the original code on the GPU (whole 512 stage F-score@0.005 1.0). Through the provider route on gfx1151 / Windows a 1024 job took 223 s; 1536 took 590 s in the GPU test program. The other four providers are unchanged from 0.2.0. Weights are not bundled.",
-          "platforms": [
-            "windows"
-          ],
-          "revision": "ff0b192d447e499a7d173af12b8be94c282f257f",
-          "version": "0.3.0"
-        },
-        {
-          "api_version": ">= 0.3.82",
-          "digest": "sha256:b1fb37a2f7f82afa819506e343883d982f1426b0bf3b34d6354097c90ed02780",
-          "notes": "Providers of the experimental object_generation capability (gufo serve object-generation, POST /v1/3d/generations, gufo-org/gufo#1832): triposg, trellis2 (1-4 views, optional texture flow via --trellis2-texture), hunyuan3d (model ID hunyuan3d-2.1) and hi3d (refines a coarse GLB passed as gufo.mesh); gufo.print_ready or response_format stl returns the print step's watertight body in millimetres. Converted weights store matrices as BF16 and the rest as FP32; Hi3D reads the official files. The CPU part (25 model tests, provider request checks, probes, print step) builds and passes against upstream Gufo main without weights. GPU through the new route (gfx1151, Windows): TripoSG, TRELLIS.2 (model and print GLB) and Hunyuan3D-2.1 bit-identical to 0.1.0, Hi3D the same form (F-score@0.005 0.9998). Weights are not bundled; the Hunyuan3D-2.1 licence does not apply in the EU, UK and South Korea. Replaces the unreleased 0.1.0 library-kind entry.",
-          "platforms": [
-            "windows"
-          ],
-          "revision": "f1f2b220284b4aeb669a4900f626fccb1006590a",
-          "version": "0.2.0"
-        }
-      ],
-      "source": "https://github.com/D3rPapst/3d-gufo-extension"
-    },
     "hy4flash": {
       "base_model": "Hy4 Flash",
       "classes": {
@@ -994,6 +944,24 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.125",
+          "benchmarks": [
+            "docs/benchmarks.json",
+            "docs/vl/benchmarks.json",
+            "docs/audio/asr/benchmarks.json",
+            "docs/audio/tts/benchmarks.json",
+            "docs/d1/benchmarks.json"
+          ],
+          "digest": "sha256:f093884ff2715b9f72a4915ffa029b21c53ca7bdbb981f147f1cea4c53eec8a8",
+          "notes": "Publishes d1-Omni-2B decision benchmarks with example answers. No code changes since 0.9.0.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "2a521687506f057248069a7aeeb07d0c27951ebb",
+          "version": "0.9.1"
+        },
         {
           "api_version": ">= 0.3.125",
           "benchmarks": [
@@ -1447,6 +1415,46 @@
         }
       ],
       "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension"
+    },
+    "nemochonk_exl3": {
+      "base_model": "NemoChonk Nano 95B-A7B",
+      "classes": {
+        "nemochonk-exl3-2.18bpw": "large-moe",
+        "nemochonk-exl3-3.02bpw": "large-moe",
+        "nemochonk-exl3-3.16bpw": "large-moe"
+      },
+      "description": "NemoChonk Nano 95B-A7B mixed-width GSQ-RCO-EXL3 (3.16, 3.02 and 2.18 bpw) on Strix Halo with embedded s125 MTP, 6 bpw Pixtral vision and PEFT LoRAs",
+      "drafting": [
+        "mtp"
+      ],
+      "homepage": "https://github.com/abliter8-ai/euroKitty-Gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Mistral AI"
+      ],
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@abliter8-ai"
+      ],
+      "quantization": [
+        "EXL3 3.16 bpw",
+        "EXL3 3.02 bpw",
+        "EXL3 2.18 bpw"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.120, < 0.3.123",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:dfac0942903503fca5338ccadc62d89ef9dd0e686d789569fd12051fc360e868",
+          "notes": "Updated for v0.1.3: removed all non-empty inline GPU asm from EXL3 mul1 decode kernels (replaced with plain HIP __floats2half2_rn and 32-bit multiply, 0 VGPR spills verified across all 175 gfx1151 kernels); tightened api_version upper bound (< 0.3.123), aligned tool dialect id to nemochonk_exl3, added LoRA shape/byte-length bounds validation, added full model-bench.py gfx1151 benchmark coverage across all three checkpoints (3.16, 3.02, and 2.18 bpw), and documented llama.cpp (b13565) reference unavailability.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "724250abc7134827b9bacc7c163972b1b2cb4b88",
+          "version": "0.1.3"
+        }
+      ],
+      "source": "https://github.com/abliter8-ai/euroKitty-Gufo-extension"
     },
     "nemotron": {
       "base_model": "Nemotron 3.5 Bolt 74B-A9B",
@@ -2460,7 +2468,7 @@
       "source": "https://github.com/mecattaf/reax-gufo-extension"
     },
     "strycast_qwen35moe": {
-      "base_model": "Qwen3.6-35B-A3B",
+      "base_model": "Qwen3.6-35B-A3B and Ornith 1.5 122B",
       "classes": {
         "qwen35moe": "medium-moe"
       },
@@ -2470,7 +2478,7 @@
         "mtp"
       ],
       "homepage": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
-      "image_input": false,
+      "image_input": true,
       "labs": [
         "Qwen"
       ],
@@ -2480,10 +2488,25 @@
       ],
       "quantization": [
         "UD-Q4_K_XL",
+        "UD-Q8_K_XL",
         "Q4_K_M",
         "Q8_0"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.123",
+          "benchmarks": [
+            "docs/bench/benchmarks.json",
+            "docs/bench/ornith/benchmarks.json"
+          ],
+          "digest": "sha256:2f8ee0211c575558b28528bd76942e7ddbc96f4af451a9c413b430c710ef5b7d",
+          "notes": "Builds against Gufo v0.44.0 (extension API 0.3.122). Published by Strycast's CI from Strycast de77f6cd (v0.44.0 base); the revision adds the benchmarks measured on that published code (053b94ad). 0.6.0 and 0.6.1 were published but are not listed. Since 0.6.0: Ornith 1.5 122B no longer aborts on its first request (the quantized decode route was built without its kernel); LoRA and steering files are rejected on these MoE models with a clear error; the continuation identity names the decode attention route, so cache entries from earlier releases are not reused; NOTICE and licenses/ are installed. Benchmarks: Strix Halo, Qwen3.6-35B-A3B UD-Q4_K_XL and UD-Q8_K_XL (AR, DFlash2, MTP) and Ornith 1.5 122B Q4_K_M (AR, MTP).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ef1774d14f5786b82c8250ee1e33c75abae4ff7d",
+          "version": "0.6.2"
+        },
         {
           "api_version": ">= 0.3.76",
           "digest": "sha256:b9465479110e43ab7f1e37eb5e4e4f534b969762301746381d81635dfd4f8a11",
