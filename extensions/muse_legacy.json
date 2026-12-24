@@ -36,15 +36,18 @@
   },
   "releases": [
     {
-      "version": "0.6.1",
-      "revision": "c8fca4e58fa9a2e0b26fa3d88b2d32685a323944",
-      "digest": "sha256:b3c6de169fa84bda30ef0a6fc4aa163c357a847eef4fec7218567476021f1a9b",
+      "version": "0.6.2",
+      "revision": "d1d1094aa4ca7239fe9198b2aef89d4463ab428c",
+      "digest": "sha256:d79ff2ae7577080525669899163b22dae31adbe39129f073787410da4f74cb79",
       "api_version": ">= 0.3.122",
       "platforms": [
         "linux"
       ],
-      "benchmarks": "docs/benchmarks.json",
-      "notes": "muse_glimmer 0.1.0-0.5.0 renamed: manifest muse_legacy, providers muse_legacy, muse_legacy_jlens and muse_legacy_gguf; model ids, keys and --muse-* options unchanged. Engine unchanged from 0.5.0. Built, CPU-tested and measured on Gufo v0.44.0 (API 0.3.122); the module installs from the Git source once the tokenizer crates are fetched (cargo fetch --locked, see README). benchmarks: muse-glimmer-1.5-30b-int4-q4-k AR at depth 0, one user, loading and memory; no GPU unit tests, no drafter, 1.0 or lens runs. Cannot be installed beside muse_glimmer 0.2.0+: both declare gguf:muse-glimmer."
+      "benchmarks": [
+        "docs/benchmarks.json",
+        "docs/glimmer-1.0/benchmarks.json"
+      ],
+      "notes": "muse_glimmer 0.1.0-0.5.0 renamed: manifest muse_legacy, providers muse_legacy, muse_legacy_jlens and muse_legacy_gguf; model ids, keys and --muse-* options unchanged. Engine unchanged from 0.5.0. Built and measured on Gufo v0.44.0 (API 0.3.122); the module installs from the Git source once the tokenizer crates are fetched (cargo fetch --locked, see README). benchmarks: the seven text models (Muse Glimmer 1.5 and 1.0, BF16 and GGUF), AR at depth 0, one user, loading and memory; no unit tests rerun for 0.6.2 (the code is 0.6.1's, CPU-tested there), no GPU unit tests, no drafter, image or lens runs. Cannot be installed beside muse_glimmer 0.2.0+: both declare gguf:muse-glimmer."
     }
   ]
 }
