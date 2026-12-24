@@ -41,7 +41,7 @@ whole tree for a new extension) and confirms:
 - **Accountability.** Listed maintainers are reachable.
 - **Benchmarks, required.** A new release lists `benchmarks`; without them
   the review stops and asks the author to publish them. Each listed file passes
-  `tools/registry.py verify`: gufo's benchmark validator accepts it, its
+  `tools/registry.py verify`: gufo's benchmark validator accepts it and its `samples/`, its
   subject-engine runs name this extension and this release (or an earlier
   one, when the code is unchanged) and measured the released code, at least one measured result comes from them, and its hosts
   are gfx1151 with a known `platform`. The numbers are self-reported: the
@@ -49,16 +49,24 @@ whole tree for a new extension) and confirms:
   them. A file
   that claims results the extension cannot produce (an unsupported mode, a
   model it does not serve) is a truthful-metadata problem.
-  The measured commit may differ from the release in `*.md` files, the
-  `version` of `extension.json`, and `artifacts/bench.json` and `samples/`
-  beside each file, which the tree comparison exempts. Check that the build does not read Markdown files
+  A release with `benchmarks_carried_over` keeps numbers of an earlier release
+  although the code changed. Read the files `verify` lists: accept the reason
+  only when none of the changes can affect speed, memory or answers, and
+  ask for new runs otherwise. When in doubt, one user at depth 0 for each
+  format is a quick check.
+  Otherwise the measured commit may differ from the release in `*.md` files, the
+  `version` of `extension.json`, `artifacts/bench.json`, `artifacts/charts/*.svg` and
+  `samples/` beside each file, and the pictures and recordings in
+  `artifacts/examples/` of the extension's other models, which the tree
+  comparison exempts. Check that the build does not read any of these files
   (CMake `include(x.md)`, `#include "x.md"`, generated sources); otherwise a
-  `.md` change can hide a code change the review never sees.
+  change to one can hide a code change the review never sees.
 
 `tools/registry.py verify` covers the mechanical checks: the commit exists
 at `source`, the manifest fields match, every `speculative` id of the newest
 release is listed in `drafting`, the digest matches, a new release lists
-benchmarks, and each listed file is valid and measured the released code. It does not
+benchmarks, and each listed file is valid and measured the released code, or carries
+numbers over with a reason. It does not
 replace reading the code.
 
 ## Withdrawal

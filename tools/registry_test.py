@@ -7,12 +7,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from unittest import mock
 
+import registry
 from registry import (GUFO_FILES, api_version_error, benchmarks_errors, benchmarks_path_error,
                       classes_error, drafting_error, fetch, gufo_benchmarks, measured_revisions, model_fields_error,
                       parse_json, release_benchmarks_errors, releases_at, tree_digest)
@@ -350,13 +353,17 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
     """A release lists one file per model; runs may come from an earlier
     release whose code is the same."""
 
-    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b")):
+    def release(self, directory, change=None, version="0.1.0", model_ids=("demo-a", "demo-b"), samples=None,
+                carried=None, listed="0.1.0", listed_change=None, notes=None):
         source = Path(directory) / "source"
         source.mkdir()
         git(source, "init", "--quiet")
         (source / "module.cpp").write_text("int x;\n")
         (source / "extension.json").write_text(json.dumps({"name": "demo", "version": "0.1.0"}))
-        measured = commit(source, "code")
+        measured = published = commit(source, "code")
+        if listed_change:
+            listed_change(source)
+            published = commit(source, "listed")
         (source / "extension.json").write_text(json.dumps({"name": "demo", "version": "0.2.0"}))
         if change:
             change(source)
@@ -370,18 +377,25 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
             path = f"docs/m{index}/benchmarks.json"
             (source / path).parent.mkdir(parents=True, exist_ok=True)
             (source / path).write_text(json.dumps(document))
-            (source / f"docs/m{index}/artifacts").mkdir()
+            (source / f"docs/m{index}/artifacts").mkdir(exist_ok=True)
             (source / f"docs/m{index}/artifacts/bench.json").write_text("{}")
             (source / f"docs/m{index}/samples").mkdir()
             (source / f"docs/m{index}/samples/clip.opus").write_bytes(b"OggS")
+            (source / f"docs/m{index}/samples/samples.json").write_text(json.dumps(
+                {"schema": "gufo-benchmark-samples/1",
+                 "samples": [{"id": "clip", "kind": "speech", "title": "Clip", "audio": "clip.opus"}]}))
+            if samples:
+                samples(source / f"docs/m{index}/samples")
             paths.append(path)
         revision = commit(source, "benchmarks")
         tree = Path(directory) / "tree"
         subprocess.run(["git", "clone", "--quiet", str(source), str(tree)], check=True)
         entry = {"name": "demo", "source": source.as_uri(),
-                 "releases": [{"version": "0.2.0"}, {"version": "0.1.0"}]}
+                 "releases": [{"version": "0.2.0"}, {"version": listed, "revision": published}]}
         release = {"version": "0.2.0", "revision": revision, "benchmarks": paths}
-        return release_benchmarks_errors(entry, release, tree, gufo_benchmarks(GUFO_TREE))
+        if carried:
+            release.update(version="0.1.1", benchmarks_carried_over=carried)
+        return release_benchmarks_errors(entry, release, tree, gufo_benchmarks(GUFO_TREE), notes)
 
     def errors(self, **kwargs):
         with tempfile.TemporaryDirectory() as directory:
@@ -411,10 +425,136 @@ class ReleaseBenchmarkListTest(unittest.TestCase):
             (source / "docs" / "m0" / "build.cmake").write_text("x")
         self.ruled_out(self.errors(change=code), "docs/m0/build.cmake")
 
+    @staticmethod
+    def fix(source):
+        (source / "module.cpp").write_text("int y;\n")
+
+    def test_carried_over_numbers(self):
+        notes = []
+        self.assertEqual(self.errors(change=self.fix, carried="only a check", notes=notes), [])
+        self.assertEqual(len(notes), 2, notes)
+        self.assertIn("carried over from 0.1.0; changed since: module.cpp", notes[0])
+
+    def test_carried_over_numbers_need_an_earlier_patch_release(self):
+        self.ruled_out(self.errors(change=self.fix), "give the reason in benchmarks_carried_over")
+        self.ruled_out(self.errors(change=self.fix, carried="x", version="0.1.1"),
+                       "only runs of an earlier listed release")
+        self.ruled_out(self.errors(change=self.fix, carried="x", version="0.0.9", listed="0.0.9"),
+                       "same MAJOR.MINOR")
+
+    def test_carried_over_numbers_measured_the_named_release(self):
+        def other(source):
+            (source / "module.cpp").write_text("int z;\n")
+        self.ruled_out(self.errors(change=self.fix, carried="x", listed_change=other),
+                       "is not the code of release 0.1.0")
+
+    def test_carried_over_reason_without_need(self):
+        self.ruled_out(self.errors(carried="x"), "leave the field out")
+
+    def test_carried_over_numbers_keep_their_examples(self):
+        def media(source):
+            target = source / "docs/m0/artifacts/examples/badge.png"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"x")
+        errors = self.errors(change=media, carried="x")
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("measure the model again", errors[0])
+
+    def test_example_media_beside_the_files(self):
+        def media(name):
+            def change(source):
+                target = source / "docs/m0/artifacts/examples" / name
+                target.parent.mkdir(parents=True)
+                target.write_bytes(b"x")
+            return change
+        # Adding one to m0 keeps m1's numbers, but m0 itself must be measured with it.
+        errors = self.errors(change=media("badge.png"))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("docs/m0/benchmarks.json: measured revision", errors[0])
+        self.assertIn("examples/badge.png", errors[0])
+        self.ruled_out(self.errors(change=media("build.cmake")), "examples/build.cmake")
+
+    def test_samples_are_checked(self):
+        def link(folder):
+            (folder / "clip.opus").unlink()
+            (folder / "clip.opus").symlink_to("samples.json")
+
+        def nested(folder):
+            (folder / "more").mkdir()
+            (folder / "more/clip.opus").write_bytes(b"x")
+
+        def edited_run(folder):
+            manifest = json.loads((folder / "samples.json").read_text())
+            manifest["samples"].append({
+                "id": "refund", "kind": "decision", "set": "standard", "title": "Refund?", "input": "Pay me back.",
+                "questions": {"refund": {"type": "noul"}}, "answers": {"refund": {"noul": 0.9}}, "run": "other"})
+            (folder / "samples.json").write_text(json.dumps(manifest))
+
+        for change, text in (
+                (lambda f: (f / "stray.txt").write_text("x"), "files no sample names: stray.txt"),
+                (lambda f: (f / "clip.opus").unlink(), "samples/clip.opus does not exist"),
+                (lambda f: (f / "clip.opus").write_bytes(b"x" * (5 << 20)), "over the 4 MiB budget"),
+                (lambda f: (f / "samples.json").write_text("[1"), "not JSON"),
+                (lambda f: (f / "samples.json").write_text(
+                    '{"schema": "gufo-benchmark-samples/1", "samples": [{"kind": []}]}'), "cannot be checked"),
+                (edited_run, "is no run of benchmarks.json"),
+                (lambda f: [(f / f"{i}.opus").write_bytes(b"") for i in range(100)], "above the limit of 100"),
+                (link, "not a regular file"), (nested, "only files directly in samples/")):
+            with self.subTest(text):
+                errors = self.errors(samples=change)
+                self.assertTrue(any(text in e for e in errors), errors)
+
     def test_one_file_per_model(self):
         errors = self.errors(model_ids=("demo", "demo"))
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("also the model of docs/m0/benchmarks.json", errors[0])
+
+
+class EntryFieldsTest(unittest.TestCase):
+    def problems(self, **fields):
+        path = registry.ENTRIES / "lfm3.json"
+        entry = registry.load(path)
+        for key, value in fields.items():
+            entry["releases"][0].pop(key, None)
+            if value is not None:
+                entry["releases"][0][key] = value
+        errors = []
+        registry.validate(path, entry, errors, [])
+        return errors
+
+    def test_carried_over_reason(self):
+        self.assertEqual(self.problems(benchmarks_carried_over="only a check"), [])
+        for reason in ("", " ", True, {"from": "0.9.0"}):
+            with self.subTest(reason=reason):
+                self.assertIn("must say why", self.problems(benchmarks_carried_over=reason)[0])
+        self.assertIn("needs benchmarks",
+                      self.problems(benchmarks_carried_over="x", benchmarks=None)[0])
+
+
+class EncodingTest(unittest.TestCase):
+    def test_index_is_utf8_whatever_the_locale(self):
+        # Windows defaults to a legacy code page; the C locale without UTF-8 mode is as strict.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            (root / "extensions").mkdir()
+            shutil.copy(registry.__file__, root / "tools/registry.py")
+            entry = registry.load(registry.ENTRIES / "lfm3.json")
+            entry["description"] = "Größe \u2014 \u6a21\u578b"
+            (root / "extensions/lfm3.json").write_bytes(
+                json.dumps(entry, ensure_ascii=False).encode("utf-8"))
+            environment = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
+            for command in ("index", "check", "crlf", "check"):
+                if command == "crlf":  # as Git may check it out on Windows
+                    unix = (root / "index.json").read_bytes()
+                    (root / "index.json").write_bytes(unix.replace(b"\n", b"\r\n"))
+                    continue
+                done = subprocess.run([sys.executable, "-B", str(root / "tools/registry.py"), command],
+                                      env=environment, capture_output=True)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotIn(b"\r", unix)
+            self.assertEqual(json.loads(unix.decode("utf-8"))["extensions"]["lfm3"]["description"],
+                             entry["description"])
 
 
 class FetchTest(unittest.TestCase):

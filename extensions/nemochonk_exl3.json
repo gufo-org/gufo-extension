@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "name": "nemochonk_exl3",
+  "description": "NemoChonk Nano 95B-A7B mixed-width GSQ-RCO-EXL3 (3.16, 3.02 and 2.18 bpw) on Strix Halo with embedded s125 MTP, 6 bpw Pixtral vision and PEFT LoRAs",
+  "homepage": "https://github.com/abliter8-ai/euroKitty-Gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@abliter8-ai"
+  ],
+  "source": "https://github.com/abliter8-ai/euroKitty-Gufo-extension",
+  "base_model": "NemoChonk Nano 95B-A7B",
+  "labs": [
+    "Mistral AI"
+  ],
+  "quantization": [
+    "EXL3 3.16 bpw",
+    "EXL3 3.02 bpw",
+    "EXL3 2.18 bpw"
+  ],
+  "drafting": [
+    "mtp"
+  ],
+  "image_input": true,
+  "classes": {
+    "nemochonk-exl3-3.16bpw": "large-moe",
+    "nemochonk-exl3-3.02bpw": "large-moe",
+    "nemochonk-exl3-2.18bpw": "large-moe"
+  },
+  "releases": [
+    {
+      "version": "0.1.3",
+      "revision": "724250abc7134827b9bacc7c163972b1b2cb4b88",
+      "digest": "sha256:dfac0942903503fca5338ccadc62d89ef9dd0e686d789569fd12051fc360e868",
+      "api_version": ">= 0.3.120, < 0.3.123",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": "docs/benchmarks.json",
+      "notes": "Updated for v0.1.3: removed all non-empty inline GPU asm from EXL3 mul1 decode kernels (replaced with plain HIP __floats2half2_rn and 32-bit multiply, 0 VGPR spills verified across all 175 gfx1151 kernels); tightened api_version upper bound (< 0.3.123), aligned tool dialect id to nemochonk_exl3, added LoRA shape/byte-length bounds validation, added full model-bench.py gfx1151 benchmark coverage across all three checkpoints (3.16, 3.02, and 2.18 bpw), and documented llama.cpp (b13565) reference unavailability."
+    }
+  ]
+}

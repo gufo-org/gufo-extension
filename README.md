@@ -101,8 +101,9 @@ added.
 
 `notes` is optional. `benchmarks` is required of every release a pull request
 adds, and absent from some releases merged before that rule; it is a path or a
-list of paths. Both were added without changing `"schema": 1`, because an
-optional field is additive: gufo and the website
+list of paths. `benchmarks_carried_over` is optional too, see
+[Carry numbers over](#carry-numbers-over). All three were added without
+changing `"schema": 1`, because an optional field is additive: gufo and the website
 read the fields they know and ignore the rest. Removing or renaming a field,
 or changing its meaning, would bump `schema`.
 
@@ -215,12 +216,15 @@ with metric, parameter and category ids from
    differs from the release's only in:
    - the release's benchmarks files;
    - beside each, model-bench's `artifacts/bench.json`, the charts it renders (`artifacts/charts/*.svg`) and `samples/`;
+   - the pictures and recordings of the custom examples (`artifacts/examples/`) of the extension's other models.
+     Commit a model's own before you measure it: they must not change afterwards;
    - regular Markdown files (such as a generated `BENCHMARKS.md`);
    - the `version` field of `extension.json`.
 
    Paths are compared one by one with no rename detection. It need not be an ancestor of the release
    and may come from the repository's fork network; only the tree matters.
-   Otherwise, measure the released code again. The file
+   Otherwise, measure the released code again, or
+   [carry the numbers over](#carry-numbers-over). The file
    must be a regular file in Git (not a link), UTF-8, at most 8 MiB.
 4. Check it before tagging:
 
@@ -228,14 +232,19 @@ with metric, parameter and category ids from
    python3 tools/registry.py benchmarks docs/benchmarks.json lfm3 0.4.0
    ```
 
+   It also checks the `samples/` beside the file, if there are any: every
+   file named in `samples.json`, at most 4 MiB together, and for a decision
+   model the standard examples, each answered by a run of the file.
+
 5. Add `"benchmarks": "<path in the repository>"` to the release entry, or
    a list of paths when the extension serves several models or a model in
    several categories. Each file describes its own model: two files with the
    same `model.id` are rejected.
    `tools/registry.py verify`, which CI runs on changed entries, reads the
-   file at the release `revision`, validates it with gufo's own validator
-   (`tools/gufo/benchmarks/core.py` and `schemas/benchmark-metrics.json`,
-   downloaded from gufo `main`), applies the rules above, and fetches the
+   file and its `samples/` at the release `revision`, validates them with
+   gufo's own validators (`core.py` and `samples.py` of
+   `tools/gufo/benchmarks/`, and `schemas/benchmark-metrics.json`, downloaded
+   from gufo `main`), applies the rules above, and fetches the
    measured commit to compare its tree with the release. CI passes `--base`,
    so only releases the pull request adds or changes are checked: a merged
    file stays valid against the format it was merged with, even after
@@ -252,3 +261,24 @@ from another gufo ref. The registry's own tests use the minimal gufo tree in
 also checks that it matches that checkout. Because the check reads gufo
 `main`, gufo's benchmark format must be merged there before the registry
 accepts benchmarks, and a format change lands in gufo first.
+
+### Carry numbers over
+
+A patch release whose code changes cannot affect the numbers may keep those
+of an earlier release. Say why in the release entry:
+
+```json
+"benchmarks_carried_over": "Fixes in cache identity and file validation; no kernel, decoding or tokenizer changes"
+```
+
+- The runs stay as they are: each names the release and commit it measured.
+- That release is listed in the entry, has the same `MAJOR.MINOR`, and its
+  code is what the run measured, under the rules of step 3. If it was never
+  published here, add both releases in one pull request.
+- `verify` prints the files that changed since, and the reason. The reviewer
+  decides, and may ask for new runs.
+- Changes to kernels, decoding, drafting or anything else that affects speed,
+  memory or answers need new runs, as do new models and formats. So do changes
+  to a model's own `artifacts/examples/`.
+- Runs of the new release and carried ones can share a file. Leave the field
+  out when every run measured the released code.
