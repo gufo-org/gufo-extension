@@ -715,6 +715,52 @@
       ],
       "source": "https://github.com/mecattaf/granite-gufo-extension"
     },
+    "gufo3d": {
+      "base_model": "TripoSG, TRELLIS.2, Hi3D, Direct3D-V3, UniRig",
+      "classes": {
+        "direct3d-v3": "studio",
+        "hi3d": "studio",
+        "trellis2": "studio",
+        "triposg": "studio",
+        "unirig": "studio"
+      },
+      "description": "Image to 3D on Strix Halo with HIP: TripoSG and TRELLIS.2 plus the Hi3D and Direct3D-V3 mesh refiners and UniRig rigging as object_generation providers, with a print step (watertight STL/GLB). The Hi3D port (provider hi3d only) is licensed under the Hi3D Open License Agreement 1.0, not MIT",
+      "drafting": [],
+      "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "VAST",
+        "Microsoft"
+      ],
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Hi3D-Open-License-1.0",
+      "maintainers": [
+        "@D3rPapst"
+      ],
+      "quantization": [
+        "BF16",
+        "FP32"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.82",
+          "benchmarks": [
+            "docs/benchmarks/triposg/benchmarks.json",
+            "docs/benchmarks/trellis2/benchmarks.json",
+            "docs/benchmarks/hi3d/benchmarks.json",
+            "docs/benchmarks/direct3d-v3/benchmarks.json",
+            "docs/benchmarks/unirig/benchmarks.json"
+          ],
+          "digest": "sha256:281827435e797144d4797d90364fce39c66a9888f6c51ecb50a5735bd24392ca",
+          "notes": "First listed release of the core package: providers triposg, trellis2, hi3d, direct3d and unirig. The ports of Tencent's Hunyuan3D sources are no longer part of this package. Only the hi3d provider uses src/models/hi3d, which is under the Hi3D Open License Agreement 1.0 (distribution conditions of section 4, \"Powered by Hi3D 1.0\" for commercial products, separate licence above 200,000 monthly active users or USD 1,000,000 monthly revenue); the DINOv3 encoder ports follow DINOv3ViTModel of Hugging Face Transformers (Apache-2.0), the DINOv3 License applies to the weights, which are not bundled. TripoSG: resolution 1024 by default, 1536 and 2048 new, local surface level, blob guard and removal of loose parts. TRELLIS.2: narrow-band remesh before decimation, texture sampled on the raw decoder surface, metallic_scale. New provider unirig (rigging). The GLB readers check every index, size and offset taken from a request mesh. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time triposg 336 s, trellis2 56 s, hi3d 298 s and direct3d-v3 302 s (two objects each, the third did not finish within the time limit), unirig 18 s; loading time not measured. Weights are not bundled.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "83718ba55be33e78f2eda447a7ca47d60c4452dc",
+          "version": "0.4.0"
+        }
+      ],
+      "source": "https://github.com/D3rPapst/3d-gufo-extension"
+    },
     "hy4flash": {
       "base_model": "Hy4.1 Flash and Hy4 Flash",
       "classes": {
