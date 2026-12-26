@@ -1206,6 +1206,18 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.92, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "benchmarks_carried_over": "Only api_version and version change in extension.json, to allow Gufo 0.45.0; no kernel, decoding, drafting or tokenizer change. The runs measured 0.1.2 on Gufo 0.44.0.",
+          "digest": "sha256:e5ad60893dbbf4402f4be50481984816e3ffe0ec9c10897a7256372c2fda73e3",
+          "notes": "Allows Gufo 0.45.0 (extension API 0.3.138), with no code change: only the api_version upper bound and the version move. This commit builds on Gufo 0.45.0 and is listed there as ready. The same tree, built with the version still at 0.1.2, serves a production llm entry on 0.45.0. Against 0.44.0 in the same session: greedy output identical in 16 pairs of a 0.44.0 run and a 0.45.0 run, prefill and decode speed within 2.4 %, and tool calls and images pass.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "00b5a2182fb1bea483a4d72bcf0220228b6d8cea",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.92, < 0.3.123",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:6101541a5e2652d3bb52eb1c7197a17ad7082e8579b696adb15cfb471a9ebb95",
