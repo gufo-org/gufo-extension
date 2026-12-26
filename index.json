@@ -1458,6 +1458,18 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.120, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "benchmarks_carried_over": "Only api_version and version change in extension.json, to allow Gufo 0.45.0 (extension API 0.3.138); no kernel, decoding, drafting, vision, or tokenizer change. The runs measured 0.1.3 on Gufo 0.44.0.",
+          "digest": "sha256:8997c1f7389265493f804f59c78e56c83654d50b83818f69137cd03efda36159",
+          "notes": "Allows Gufo 0.45.0 (extension API 0.3.138) with no C++/HIP code changes: only version (0.1.4) and api_version (>= 0.3.120, < 0.3.139) move in extension.json. Verified clean build, install, and model registration inside ghcr.io/gufo-org/toolboxes/gufo-runtime:0.45.0 (gufo 0.45.0, API 0.3.138).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "025066815f315067f93021794ffbea413a78e622",
+          "version": "0.1.4"
+        },
+        {
           "api_version": ">= 0.3.120, < 0.3.123",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:dfac0942903503fca5338ccadc62d89ef9dd0e686d789569fd12051fc360e868",
