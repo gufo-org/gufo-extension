@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/call-diarization-gufo-extension",
   "base_model": "Nemotron 3.5 Transcribe",
-  "labs": ["NVIDIA"],
+  "labs": [
+    "NVIDIA"
+  ],
   "quantization": [
     "IQ4_NL",
     "F16"
@@ -20,6 +22,17 @@
     "nemotron-3.5-transcribe": "companion"
   },
   "releases": [
+    {
+      "version": "0.1.5",
+      "revision": "0da292717b1069584c23f46f19dcbfe74821d780",
+      "digest": "sha256:8b1312855e4f53a5578654f50d242ed5b80cd7277f89084c306dbb58c680d81e",
+      "api_version": ">= 0.3.110",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.1.4 with benchmark numbers measured on Gufo v0.45.0 and the flake moved to that release. Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. The benchmarks leave out stage times and device memory: the provider reports no Server-Timing and HIP's memory query does not see Vulkan allocations. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds.",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "0.1.4",
       "revision": "538e585588781d7048f382c91ff1adda3610e2d3",

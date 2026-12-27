@@ -58,6 +58,17 @@
       "releases": [
         {
           "api_version": ">= 0.3.110",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:8b1312855e4f53a5578654f50d242ed5b80cd7277f89084c306dbb58c680d81e",
+          "notes": "The code of 0.1.4 with benchmark numbers measured on Gufo v0.45.0 and the flake moved to that release. Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. The benchmarks leave out stage times and device memory: the provider reports no Server-Timing and HIP's memory query does not see Vulkan allocations. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "0da292717b1069584c23f46f19dcbfe74821d780",
+          "version": "0.1.5"
+        },
+        {
+          "api_version": ">= 0.3.110",
           "digest": "sha256:aa45c89bd492f84bc408fdcc105f32aa3ece5114fa5e0d6df73791af2c0f33f5",
           "notes": "Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds.",
           "platforms": [
