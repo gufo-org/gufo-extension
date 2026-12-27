@@ -1,15 +1,18 @@
 {
   "schema": 1,
   "name": "vibevoice_asr",
-  "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
+  "description": "Speaker-attributed, timestamped speech recognition on Strix Halo with native HIP: Microsoft VibeVoice-ASR (recordings up to an hour, original BF16 weights, AOTriton attention, exact DFlash2 draft) and dots.scribe-mini and dots.scribe 30B (diarized transcription of recordings up to 20 minutes, BF16)",
   "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
   "license": "MIT AND Apache-2.0",
   "maintainers": [
     "@mecattaf"
   ],
   "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
-  "base_model": "VibeVoice-ASR",
-  "labs": ["Microsoft"],
+  "base_model": "VibeVoice-ASR, dots.scribe-mini and dots.scribe",
+  "labs": [
+    "Microsoft",
+    "dots-studio"
+  ],
   "quantization": [
     "BF16"
   ],
@@ -18,9 +21,26 @@
   ],
   "image_input": false,
   "classes": {
-    "vibevoice-asr": "companion"
+    "vibevoice-asr": "companion",
+    "dots-scribe-mini": "companion",
+    "dots-scribe": "companion"
   },
   "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "9c5b3e296efa90d17ae62c91b8ae27511163d766",
+      "digest": "sha256:d7320ee14c64e551dccfb097d853a7a5df77d804189341a6176dab2567333253",
+      "api_version": ">= 0.3.110",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds dots.scribe-mini (1.7B) and dots.scribe (30B, audio and text path of a Qwen3-Omni-MoE thinker), both BF16 with native HIP, to VibeVoice-ASR. The sources use only public Gufo headers and declare only the API floor; built and installed on Gufo v0.45.0 (API 0.3.138), and on main 80fa31892f3c (API 0.3.147), where both dots models transcribed a 30 s clip. Output of the dots models is close to upstream's Transformers run but not identical: audio attention is windowed as in upstream's vLLM path, not over the whole recording as in the Transformers reference. The dots models accept and ignore language and prompt hints, take at most 20 minutes and 22,000 output tokens per request, and dots.scribe runs slower than real time on recordings of 10 minutes and more. English meetings only. VibeVoice-ASR is unchanged: the optional community DFlash2 model downloads by default and requires --vibevoice-draft to run, utterance times only, some events have no speaker. Needs a Gufo with HIP; docs/QUALITY.md lists the measurements and what was not verified.",
+      "benchmarks": [
+        "docs/vibevoice-asr/benchmarks.json",
+        "docs/dots-scribe-mini/benchmarks.json",
+        "docs/dots-scribe/benchmarks.json"
+      ]
+    },
     {
       "version": "0.1.4",
       "revision": "bd2558b8926f9a58266346906983ff674f7008be",
