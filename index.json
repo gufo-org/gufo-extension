@@ -2823,6 +2823,40 @@
         }
       ],
       "source": "https://github.com/gufo-extensions/voxcpm"
+    },
+    "whisper_turbo": {
+      "base_model": "Whisper large-v3-turbo",
+      "classes": {
+        "whisper-large-v3-turbo": "companion"
+      },
+      "description": "OpenAI Whisper large-v3-turbo speech recognition on AMD Strix Halo, with NPU + CPU and HIP backends",
+      "drafting": [],
+      "homepage": "https://github.com/kuo77122/whisper-gufo-extension",
+      "image_input": false,
+      "labs": [
+        "OpenAI"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@kuo77122"
+      ],
+      "quantization": [
+        "F16 safetensors"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.138, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:3af8efca3bc1a386457997ad1ccd585a3f03cc75386a7ff9da881710c192ff60",
+          "notes": "Gufo v0.45.0 on Linux Strix Halo. HIP or independent full-window XDNA2 cascade with CPU decoding. The cascade is built locally from pinned sources.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9a389a41af2064d51ec4ab5b7c0809e3e6f612fd",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/kuo77122/whisper-gufo-extension"
     }
   },
   "schema": 1
