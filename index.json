@@ -2556,6 +2556,41 @@
       ],
       "source": "https://github.com/mecattaf/reax-gufo-extension"
     },
+    "sheetsage2": {
+      "base_model": "SheetSage2",
+      "classes": {
+        "sheetsage2": "companion"
+      },
+      "description": "SheetSage2 music score transcription: song audio to an editable ABC score on Strix Halo",
+      "drafting": [],
+      "homepage": "https://github.com/yelliver/sheetsage2-gufo-extension",
+      "image_input": false,
+      "labs": [
+        "M-A-P"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@yelliver"
+      ],
+      "quantization": [
+        "FP32"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.0",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:fe104effe68480179eae28ce7fa6d0085c7e521e561dbd7a663894bd9d51b9d1",
+          "notes": "First release. The SheetSage2 and MERT-v2-FullSong snapshots are pinned in models.lock.json and are CC BY-NC 4.0; gufo model install sheetsage2 fetches them.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "7b07b836af153944607af2fae3f154e9201c6c80",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/yelliver/sheetsage2-gufo-extension"
+    },
     "strycast_qwen35moe": {
       "base_model": "Qwen3.6-35B-A3B and Ornith 1.5 122B",
       "classes": {

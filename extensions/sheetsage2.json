@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "sheetsage2",
+  "description": "SheetSage2 music score transcription: song audio to an editable ABC score on Strix Halo",
+  "homepage": "https://github.com/yelliver/sheetsage2-gufo-extension",
+  "license": "MIT",
+  "maintainers": ["@yelliver"],
+  "source": "https://github.com/yelliver/sheetsage2-gufo-extension",
+  "base_model": "SheetSage2",
+  "labs": ["M-A-P"],
+  "quantization": ["FP32"],
+  "drafting": [],
+  "image_input": false,
+  "classes": {
+    "sheetsage2": "companion"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "7b07b836af153944607af2fae3f154e9201c6c80",
+      "digest": "sha256:fe104effe68480179eae28ce7fa6d0085c7e521e561dbd7a663894bd9d51b9d1",
+      "api_version": ">= 0.3.0",
+      "platforms": ["linux", "windows"],
+      "notes": "First release. The SheetSage2 and MERT-v2-FullSong snapshots are pinned in models.lock.json and are CC BY-NC 4.0; gufo model install sheetsage2 fetches them.",
+      "benchmarks": "docs/benchmarks.json"
+    }
+  ]
+}
