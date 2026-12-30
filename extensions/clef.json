@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "clef",
+  "description": "Cloudflare's Clef and Clef-Flash decision models (yes/no, choice, score; text and pictures) on Strix Halo",
+  "homepage": "https://github.com/ConjunctionCreature/clef-gufo-extension",
+  "license": "MIT AND Apache-2.0",
+  "maintainers": [
+    "@TMcManus"
+  ],
+  "source": "https://github.com/ConjunctionCreature/clef-gufo-extension",
+  "base_model": "Clef",
+  "quantization": ["Q8_0"],
+  "drafting": [],
+  "image_input": true,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "api_version": ">= 0.3.111, < 0.3.112",
+      "platforms": [
+        "linux"
+      ],
+      "revision": "7da8063661d059f81fb53e571ddd0e11144e06d5",
+      "digest": "sha256:844f9aed58ed39f48d815b6d754e07aeb42c2ec04488ef516d00b57d2035499a",
+      "notes": "First listed release. Decision provider for Clef and Clef-Flash (GGUF Q8_0 with BF16 head on Hugging Face: ConjunctionCreature/Clef-GGUF and ConjunctionCreature/Clef-Flash-GGUF). Uses experimental headers, so it targets API 0.3.111 (gufo 0.43.0) only. Tested on Linux gfx1151 only."
+    }
+  ]
+}
