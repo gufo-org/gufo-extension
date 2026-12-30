@@ -27,13 +27,13 @@
   "releases": [
     {
       "version": "0.4.0",
-      "revision": "9b3cde096435299f04d1ba982b0487b7f0c81e97",
-      "digest": "sha256:89a74c0c0ccac5027d38f20cb64530797cc2022fd029502641c189c6ba1663b0",
+      "revision": "664665ac247a80fa76b9d6a52bfd6a7ee6d9c96e",
+      "digest": "sha256:9750f1e2144f16d0974c68e6efa2786f6e055d3cf2615837ffafb4866a3bb269",
       "api_version": ">= 0.3.82",
       "platforms": [
         "windows"
       ],
-      "notes": "First release as its own package: providers hunyuan3d (model hunyuan3d-2.1), hunyuan3d_mv (hunyuan3d-2mv, hunyuan3d-2mv-turbo; one to four named views) and hy3dpaint (hunyuan3d-2.1-paint; textures an existing GLB). The Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements do not apply in the European Union, the United Kingdom and South Korea; their rules of use bind everyone who uses the code or converted weights. Depends on gufo3d 0.4.0 (extension.json depends) and links its gufo::gufo3d_* exports, so both are compiled into gufo with GUFO_EXTENSION_DIRS; gufo extension install refuses it because modules cannot depend on an extension outside Gufo's tree. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time hunyuan3d-2.1 171 s, hunyuan3d-2mv 261 s (four views), hunyuan3d-2mv-turbo 69 s (four views; measured for time and memory only, quality not assessed), hunyuan3d-2.1-paint 156 s; loading time not measured. Weights are not bundled and not published.",
+      "notes": "First release as its own package: providers hunyuan3d (model hunyuan3d-2.1), hunyuan3d_mv (hunyuan3d-2mv, hunyuan3d-2mv-turbo; one to four named views) and hy3dpaint (hunyuan3d-2.1-paint; textures an existing GLB). The Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements do not apply in the European Union, the United Kingdom and South Korea; their rules of use bind everyone who uses the code or converted weights. Depends on gufo3d 0.4.0 at revision 780c5295 (extension.json depends; the paint port reads meshes with gufo3d's GLB scene reader, so older gufo3d revisions do not build with it) and links its gufo::gufo3d_* exports, so both are compiled into gufo with GUFO_EXTENSION_DIRS; gufo extension install refuses it because modules cannot depend on an extension outside Gufo's tree. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time hunyuan3d-2.1 169 s, hunyuan3d-2mv 260 s (four views), hunyuan3d-2mv-turbo 69 s (four views; measured for time and memory only, quality not assessed), hunyuan3d-2.1-paint 155 s; loading time not measured. Weights are not bundled and not published.",
       "benchmarks": [
         "docs/benchmarks/hunyuan3d-2.1/benchmarks.json",
         "docs/benchmarks/hunyuan3d-2mv/benchmarks.json",
