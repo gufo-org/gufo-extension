@@ -2847,12 +2847,12 @@
         {
           "api_version": ">= 0.3.138, < 0.3.139",
           "benchmarks": "docs/benchmarks.json",
-          "digest": "sha256:b636d8ae77161e11d4502c6264c099cb7b56dee59adbf2419af9f0bde923f154",
+          "digest": "sha256:c6eac690dcf51732af8b054c230655c751f78a3a8def6babe92263dcce810bbf",
           "notes": "Gufo v0.45.0 on Linux Strix Halo. HIP or independent full-window XDNA2 cascade with CPU decoding. The cascade is built locally from pinned sources.",
           "platforms": [
             "linux"
           ],
-          "revision": "e0372a37097357bb2a4b1da402f261c99b17e436",
+          "revision": "0045fe7f07cd616d0f182c3c30838afa5d3de391",
           "version": "0.1.0"
         }
       ],
