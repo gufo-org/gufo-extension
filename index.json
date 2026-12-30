@@ -2568,7 +2568,7 @@
       "labs": [
         "M-A-P"
       ],
-      "license": "MIT",
+      "license": "CC-BY-NC-4.0",
       "maintainers": [
         "@yelliver"
       ],
@@ -2577,15 +2577,14 @@
       ],
       "releases": [
         {
-          "api_version": ">= 0.3.0",
+          "api_version": ">= 0.3.141",
           "benchmarks": "docs/benchmarks.json",
-          "digest": "sha256:fe104effe68480179eae28ce7fa6d0085c7e521e561dbd7a663894bd9d51b9d1",
-          "notes": "First release. The SheetSage2 and MERT-v2-FullSong snapshots are pinned in models.lock.json and are CC BY-NC 4.0; gufo model install sheetsage2 fetches them.",
+          "digest": "sha256:5da31692c636cebcca211580fbf7e8f56d9bd5dfaf98a8613680d182a462a138",
+          "notes": "First release. Source and weights are CC BY-NC 4.0: the ported tokenizer tables and chord spelling follow the upstream SheetSage2 code, whose repository is tagged cc-by-nc-4.0 (see THIRD_PARTY_NOTICES.md). The SheetSage2 and MERT-v2-FullSong snapshots are pinned in models.lock.json; gufo model install sheetsage2 fetches them.",
           "platforms": [
-            "linux",
             "windows"
           ],
-          "revision": "7b07b836af153944607af2fae3f154e9201c6c80",
+          "revision": "1aeaffc5320cb00f255ac0362a168633bca6f0fc",
           "version": "0.1.0"
         }
       ],
