@@ -22,6 +22,51 @@
   },
   "releases": [
     {
+      "version": "1.0.0",
+      "revision": "90a1eb304d795623a350ead4c1821f5e27775b2d",
+      "digest": "sha256:19beaf8e582da882a7609567c50b2aeec44163bd5c961f182c3bd1263696d73f",
+      "api_version": ">= 0.3.92, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.1.5, released as 1.0.0. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.45.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 426.96 to 303.04 tok/s prefill, and 23.88 to 21.21 tok/s decode, or 30.87 to 27.73 tok/s with one-token MTP drafts, within 2.2 % of 0.1.5's. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
+      "version": "0.1.5",
+      "revision": "76642622e7ffe5cba12d43487318b883f9b45dd9",
+      "digest": "sha256:831b62e52051432ffb4836a318f51e1bcc76d1532b3fa14190c5625406581bca",
+      "api_version": ">= 0.3.92, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Fixes garbage output from the first token on prompts of tens of thousands of tokens: on RDNA3 the vendored ggml's flash-attention kernel added up the weighted values in F16 for MiMo's head size, and now adds them in F32. A new GPU check compares that kernel with a double-precision reference at up to 131,072 keys. The prompt-cache identity changes, so 0.1.5 doesn't restore a --cache-disk folder that 0.1.4 wrote (its K and V came from the old sums): the first request of each conversation prefills from the start, and the old entries stay on disk until Gufo evicts them for space. With thinking on, the prompt now ends with <think>, a guard so that a thought the model closes with a bare </think> comes back as reasoning (with the fix, MiMo opened the thought itself at 84,056 and 121,760 tokens). On Gufo 0.45.0 at 131,072 tokens with --mmproj, --mtp-gguf and --prefill-ubatch 2048, in fresh loads alternating with 0.1.4: prefill is 2.6 % slower at 20,837 tokens, 4.5 % at 33,475 and 9.5 % at 121,760, decode is unchanged, the compute buffer and peak GTT are the same within 43 MiB, greedy answers differ only at near-ties except on the 121,760-token prompt (0.1.4 wrote its thought into the answer and ran out of tokens, 0.1.5 reasons and then answers), and tool calls and images pass.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
+      "version": "0.1.4",
+      "revision": "acaea7c6b86817b9e0688776753182cf90911980",
+      "digest": "sha256:e7cff844fee9ec54bbdfc8bca992310d95072719b9a87e6170dd3a64be88201b",
+      "api_version": ">= 0.3.92, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Builds the full-attention causal mask in F16 only, with the same values, so the compute buffer needs 1 GiB less at a 131,072-token context. On Gufo 0.45.0 at 131,072 tokens with --mmproj, --mtp-gguf and --prefill-ubatch 2048, in fresh loads alternating with 0.1.3: the compute buffer went from 1.83 to 0.83 GiB and peak GTT is 1,024 MiB lower in every pair, greedy output and its top-20 logprobs are identical on prompts of 28, 20,837 and 121,760 tokens, prefill and decode speed are within noise, and tool calls and images pass.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
+      "version": "0.1.3",
+      "revision": "00b5a2182fb1bea483a4d72bcf0220228b6d8cea",
+      "digest": "sha256:e5ad60893dbbf4402f4be50481984816e3ffe0ec9c10897a7256372c2fda73e3",
+      "api_version": ">= 0.3.92, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Allows Gufo 0.45.0 (extension API 0.3.138), with no code change: only the api_version upper bound and the version move. This commit builds on Gufo 0.45.0 and is listed there as ready. The same tree, built with the version still at 0.1.2, serves a production llm entry on 0.45.0. Against 0.44.0 in the same session: greedy output identical in 16 pairs of a 0.44.0 run and a 0.45.0 run, prefill and decode speed within 2.4 %, and tool calls and images pass.",
+      "benchmarks": "docs/benchmarks.json",
+      "benchmarks_carried_over": "Only api_version and version change in extension.json, to allow Gufo 0.45.0; no kernel, decoding, drafting or tokenizer change. The runs measured 0.1.2 on Gufo 0.44.0."
+    },
+    {
       "version": "0.1.2",
       "revision": "9acbcd292c57442d1be73a7576c94237a0152403",
       "digest": "sha256:6101541a5e2652d3bb52eb1c7197a17ad7082e8579b696adb15cfb471a9ebb95",

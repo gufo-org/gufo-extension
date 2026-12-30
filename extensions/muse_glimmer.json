@@ -1,106 +1,42 @@
 {
   "schema": 1,
   "name": "muse_glimmer",
-  "description": "Meta Muse Glimmer 1.5 and 1.0 on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models, W4A8 for 1.5 INT4, and the 1.0 Jacobian lens.",
-  "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
-  "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+  "description": "Meta Muse Glimmer 1.5 30B on Strix Halo: Meta's INT4 safetensors or Unsloth GGUF, DFlash2 drafting, images, reasoning and tool calls",
+  "homepage": "https://github.com/franzmoca/muse-glimmer-gufo-extension",
+  "license": "MIT",
   "maintainers": [
-    "@mecattaf"
+    "@franzmoca"
   ],
-  "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
-  "base_model": "Muse Glimmer 1.5 and 1.0 30B",
-  "labs": ["Meta"],
+  "source": "https://github.com/franzmoca/muse-glimmer-gufo-extension",
+  "base_model": "Muse Glimmer 1.5 30B",
+  "labs": [
+    "Meta"
+  ],
   "quantization": [
-    "BF16",
-    "INT4 Q4_K",
+    "INT4",
     "UD-Q4_K_XL",
-    "UD-Q6_K_XL",
-    "Q8_0"
+    "UD-IQ4_XS"
   ],
   "drafting": [
-    "dflash2"
+    "dflash2",
+    "prompt-lookup"
   ],
   "image_input": true,
   "classes": {
-    "muse-glimmer-1.5-30b": "medium-dense",
-    "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
-    "muse-glimmer-30b": "medium-dense",
-    "muse-glimmer-30b-jlens": "companion",
-    "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
-    "muse-glimmer-30b-ud-q6-k-xl": "medium-dense",
-    "muse-glimmer-1.5-30b-ud-q4-k-xl": "medium-dense",
-    "muse-glimmer-1.5-30b-q8-0": "medium-dense"
+    "Muse-Glimmer-1.5-30B-INT4": "medium-dense"
   },
   "releases": [
     {
-      "version": "0.5.0",
-      "revision": "0d2c869a340f5b42c1cb808a8da3defaa659b69a",
-      "digest": "sha256:5530908506b1a2a1f043abe07c33198e08cec898d0043baf11e6e58e1b5cd02a",
-      "api_version": ">= 0.3.111, < 0.3.118",
+      "version": "0.6.1",
+      "revision": "d13081140a96c32a291b989871da3e7aee9a6361",
+      "digest": "sha256:c25476d19085e0fc35576b7bf28b5e94d0f4c7486bb5d62bafb1ef34c2379a9a",
+      "api_version": ">= 0.3.116",
       "platforms": [
-        "linux"
+        "linux",
+        "windows"
       ],
-      "notes": "Adds Muse Glimmer 1.5 30B text and still images, Meta INT4 Q4_K, Unsloth UD-Q4_K_XL and Q8_0, BF16, and DFlash-2 for the GGUF profiles. Retains the 1.0 models and lens. On Linux gfx1151 use a matching HIP SDK and fetch the locked tokenizer crates first. Gufo e9410e0c includes both CLI fixes. On v0.43.0 use HTTP for reasoning effort and --muse-draft-max 0 for undrafted GGUF runs."
-    },
-    {
-      "version": "0.4.1",
-      "revision": "9f41c79d15168fabde67a6b1d28a1e636478e40d",
-      "digest": "sha256:63f02cf1219dda32e237c17ba0e8d97e442856deb556e40fd0c4427a1afe4637",
-      "api_version": ">= 0.3.111, < 0.3.112",
-      "platforms": [
-        "linux"
-      ],
-      "notes": "Keep the failed fast prefill experiment out of serving, make the local GGUF identifier path-only and update build and licensing details. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.4.0."
-    },
-    {
-      "version": "0.4.0",
-      "revision": "007733d975b7f0603f466fbc57b988f214645786",
-      "digest": "sha256:4f66a56f230a926601f0332768ea8c2f8a764ac5ad0b47e6072bc3c00e010182",
-      "api_version": ">= 0.3.76",
-      "platforms": [
-        "linux"
-      ],
-      "notes": "Verify passes of 2 to 8 drafted rows now launch the exact K-quant kernel at width 4 or 8 instead of a padded sixteen (on by default); every row keeps the sixteen-row kernel's bits, so drafted and undrafted greedy ids stay identical (8 of 8 prompts at draft maxima 4 and 15, on UD-Q4_K_XL and UD-Q6_K_XL). Measured on gfx1151 with Gufo 0.41.0: served through gufo serve llm on UD-Q4_K_XL, prose reaches 24.5 tokens/s at draft maximum 3 (0.3.0: 15.6) and a tool-calling turn 25.0 at 15; on UD-Q6_K_XL, prose 17.0 at 4 and tool-calling 20.4 at 15 in the bench. Prefix reuse checked on the device: a second agent turn reuses 5,898 cached positions and reaches its first token in 6.7 s against 164 s on a fresh server, with ids equal to the fresh server's. The device half of the layer bisection: the engine stays within 3.3e-6 of an exact FP64-accumulating CPU run of the GGUF graph at every layer, so the distance to llama.cpp is llama.cpp's CPU arithmetic. Gates that fail as written, reported: UD-Q4_K_XL teacher-forced top-1 94.8% overall against llama.cpp (floor 97%; 100% where llama.cpp's margin is at least 1.0), and image features against llama.cpp's 0.084 (gate 5e-2). Adaptive draft length (--muse-draft-adaptive) is offered, off by default; the fast prompt route failed its gate and is not offered. Prompt reading is unchanged (about 105 tokens/s at 512 tokens). Undrafted decode, memory, the BF16 provider and the lens are as in 0.3.1. docs/QUALITY.md says what was and was not run."
-    },
-    {
-      "version": "0.3.1",
-      "revision": "a1dde25b4f817352a91f5ebe60c68441cf265f48",
-      "digest": "sha256:28d4d606d39d7eb22cd6c785a82eb66a07acee7145253e5b0fd4dbe9bd1fc5f9",
-      "api_version": ">= 0.3.76",
-      "platforms": [
-        "linux"
-      ],
-      "notes": "Adds the model id muse-glimmer-30b-ud-q6-k-xl to the provider muse_glimmer_gguf: unsloth/Muse-Glimmer-30B-GGUF UD-Q6_K_XL at revision faa5b025, pinned in models.lock.json with the same DFlash drafter, K-quant projector and tokenizer as the Q4 model; the served id follows from the file's tensor types. The one-row Q8_0 product now uses the sixteen-row kernel's accumulation order, so drafted and undrafted greedy ids stay identical on this file (the Q4 file has no Q8_0 tensor). Measured on gfx1151 with Gufo 0.41.0 against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 1.51e-7 with equal bits from the one-row, sixteen-row and grouped launches; teacher-forced top-1 98.17%, and 401 of 401 where llama.cpp's margin is at least 1.0; greedy ids identical on 8 of 8 prompts; drafted and undrafted ids identical on 8 of 8 prompts at draft maxima 4 and 15. Decode 8.1 tokens/s undrafted (llama.cpp's published figure for this file: 7.3); with the drafter at 15, 20.4 tokens/s on a tool-calling turn and 17.0 on prose; served through gufo serve llm, 13.2 tokens/s end to end with the drafter at 4. 27.2 GB of device memory, 1.9 GB more for the drafter. Prefill is slow (about 100 tokens/s at 512 tokens). The Q4 model, the BF16 provider and the lens are as in 0.3.0. docs/QUALITY.md says what was and was not run."
-    },
-    {
-      "version": "0.3.0",
-      "revision": "89eb32e1764ac8906c1d98e6e3d30712a769f748",
-      "digest": "sha256:89eacfca8011e6558654e086ad599efb19e3586a5c410686e0a2c3214bf12e87",
-      "api_version": ">= 0.3.76",
-      "platforms": [
-        "linux"
-      ],
-      "notes": "Adds a third HIP provider, muse_glimmer_gguf (capability text_generation, model id muse-glimmer-30b-ud-q4-k-xl): unsloth/Muse-Glimmer-30B-GGUF UD-Q4_K_XL at revision faa5b025, pinned in models.lock.json with the DFlash drafter (dflash-kquant.gguf, host speculative id dflash2, option --muse-dflash, --muse-draft-max 0 to 15), the K-quant projector (mmproj-kquant.gguf) and the tokenizer of meta-models/Muse-Glimmer-30B. Packed K-quant blocks run as stored with FP32 activations and a binary16 K/V cache, one arithmetic at every row count, so drafted and undrafted greedy ids are identical. Measured on gfx1151 with Gufo 0.41.0: decode 12.3 tokens/s undrafted (llama.cpp reports 11.4 to 13.8 for this file); served with the drafter at 15, 24.6 tokens/s on a tool-calling turn and 20.9 on prose, 6.97 accepted draft tokens per round on the tool prompt; 17.0 GB of device memory, 1.9 GB more for the drafter. Against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 2.95e-7, teacher-forced top-1 415 of 415; greedy ids identical on 5 of 8 prompts (gate 6, each difference where llama.cpp's margin is under 0.5) and the residual gate (worst 0.247 against 5e-2) fail as written, and the device is no farther than llama.cpp from the BF16 transformers run (ratio 0.95 to 0.99). The image answer on the test image matches llama.cpp's 16 tokens, compared as text. Prefill is slow (about 108 tokens/s at 512 tokens). The BF16 provider and the lens are as in 0.2.0. docs/QUALITY.md says what was and was not run."
-    },
-    {
-      "version": "0.2.0",
-      "revision": "5999e28eaceff186ff3379536d534beca2e94581",
-      "digest": "sha256:fd86e8bf9f0bffb78c32a44597b67c5d3b93bfc11385b2fe48bf57414d547824",
-      "api_version": ">= 0.3.76",
-      "platforms": [
-        "linux"
-      ],
-      "notes": "Adds a second HIP provider, muse_glimmer_jlens (capability decision, model id muse-glimmer-30b-jlens, option --muse-lens): the Jacobian lens eyes-ml/Muse-Glimmer-30B_jacobian-lens (Apache-2.0, revision 71d8434f pinned in models.lock.json with the model files), read on the same engine (J binary16 on the GPU, FP32 GEMM, FP32 soft-cap) and served by gufo serve decision at POST /v1/systemone. The text provider is as in 0.1.0. Measured on gfx1151 with Gufo 0.41.0: gate L1 passes after one fix round, top-1 agreement 0.973 (gate 0.95) and mean top-1 probability difference 0.0012 (gate 0.02) over 1,122 (layer, position) cells against transformers; a 51-layer request answers in 0.65 s; peak GTT 61.5 GB. The parity prompts are 11 tokens, outside the lens's fitted positions; fitted-regime prompts, image positions and gufo decide were not run. docs/LENS.md section 9 says what was and was not run."
-    },
-    {
-      "version": "0.1.0",
-      "revision": "373d39aa9880d3e5bb78fd0e7a63fe7f30be5ecb",
-      "digest": "sha256:50f08ae32bf0169ef8e1927309f0f334ea3cc631a81d6303ed1bdf61b3da7885",
-      "api_version": ">= 0.3.76",
-      "platforms": [
-        "linux"
-      ],
-      "notes": "New extension for Muse-Glimmer-30B. One HIP provider (muse_glimmer, capability text_generation, key safetensors:MuseGlimmerForConditionalGeneration, model id muse-glimmer-30b) reading the official meta-models/Muse-Glimmer-30B BF16 safetensors pinned in models.lock.json; a native engine follows the transformers BF16 graph, and the vision tower is uploaded on the first image request. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76) against transformers 5.17.0 on the same weights: token ids 8 of 8, teacher-forced top-1 413 of 413, 32 greedy ids identical on 8 of 8 prompts, 16 greedy ids identical on the image prompt. Residual and image-feature closeness gates fail as written (0.107 and 0.0557 against 5e-2) and pass restated against an FP32 run (the device is at most 1.76 and 1.25 times as far from FP32 as transformers BF16). gufo serve llm answers text, stream and image requests; 3.4 to 3.5 tokens/s decode, 57.3 GB of GPU-visible memory for text and 61.9 GB with images. One session, context up to 32768, no tool calls. docs/QUALITY.md says what was and was not run."
+      "notes": "Now franzmoca's extension, for Muse Glimmer 1.5 30B only. For Muse Glimmer 1.0, the Jacobian lens or BF16, use muse_legacy; the two can't be installed together. Built and tested on Gufo 0.44.0 on Linux; Windows was tested only on a later Gufo main. Runs Meta's INT4 safetensors and Unsloth's UD-Q4_K_XL and UD-IQ4_XS GGUF files with DFlash2, images and tool calls.",
+      "benchmarks": "docs/models/muse-glimmer-1.5-30b/benchmarks.json"
     }
   ]
 }

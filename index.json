@@ -58,6 +58,17 @@
       "releases": [
         {
           "api_version": ">= 0.3.110",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:8b1312855e4f53a5578654f50d242ed5b80cd7277f89084c306dbb58c680d81e",
+          "notes": "The code of 0.1.4 with benchmark numbers measured on Gufo v0.45.0 and the flake moved to that release. Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. The benchmarks leave out stage times and device memory: the provider reports no Server-Timing and HIP's memory query does not see Vulkan allocations. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "0da292717b1069584c23f46f19dcbfe74821d780",
+          "version": "0.1.5"
+        },
+        {
+          "api_version": ">= 0.3.110",
           "digest": "sha256:aa45c89bd492f84bc408fdcc105f32aa3ece5114fa5e0d6df73791af2c0f33f5",
           "notes": "Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds.",
           "platforms": [
@@ -715,56 +726,6 @@
       ],
       "source": "https://github.com/mecattaf/granite-gufo-extension"
     },
-    "gufo3d": {
-      "base_model": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D, Direct3D-V3",
-      "classes": {
-        "direct3d-v3": "studio",
-        "hi3d": "studio",
-        "hunyuan3d-2.1": "studio",
-        "trellis2": "studio",
-        "triposg": "studio"
-      },
-      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB)",
-      "drafting": [],
-      "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
-      "image_input": true,
-      "labs": [
-        "VAST",
-        "Microsoft",
-        "Tencent"
-      ],
-      "license": "MIT",
-      "maintainers": [
-        "@D3rPapst"
-      ],
-      "quantization": [
-        "BF16",
-        "FP32"
-      ],
-      "releases": [
-        {
-          "api_version": ">= 0.3.82",
-          "digest": "sha256:7bc1540198a73fc141868c470e4d6fc75a36a3989d1af4e5124bc7de29b0add8",
-          "notes": "Adds the Direct3D-V3-1.1 mesh refiner as provider direct3d (model direct3d-v3): coarse GLB as gufo.mesh plus the same image, cascade 512 / 1024 / 1536, options steps, guidance, gufo.max_tokens, gufo.max_faces; reads the official safetensors, image encoder DINOv3 ViT-H+/16 (gated, DINOv3 License; server option --direct3d-image-encoder). Parity with the original code on the GPU (whole 512 stage F-score@0.005 1.0). Through the provider route on gfx1151 / Windows a 1024 job took 223 s; 1536 took 590 s in the GPU test program. The other four providers are unchanged from 0.2.0. Weights are not bundled.",
-          "platforms": [
-            "windows"
-          ],
-          "revision": "ff0b192d447e499a7d173af12b8be94c282f257f",
-          "version": "0.3.0"
-        },
-        {
-          "api_version": ">= 0.3.82",
-          "digest": "sha256:b1fb37a2f7f82afa819506e343883d982f1426b0bf3b34d6354097c90ed02780",
-          "notes": "Providers of the experimental object_generation capability (gufo serve object-generation, POST /v1/3d/generations, gufo-org/gufo#1832): triposg, trellis2 (1-4 views, optional texture flow via --trellis2-texture), hunyuan3d (model ID hunyuan3d-2.1) and hi3d (refines a coarse GLB passed as gufo.mesh); gufo.print_ready or response_format stl returns the print step's watertight body in millimetres. Converted weights store matrices as BF16 and the rest as FP32; Hi3D reads the official files. The CPU part (25 model tests, provider request checks, probes, print step) builds and passes against upstream Gufo main without weights. GPU through the new route (gfx1151, Windows): TripoSG, TRELLIS.2 (model and print GLB) and Hunyuan3D-2.1 bit-identical to 0.1.0, Hi3D the same form (F-score@0.005 0.9998). Weights are not bundled; the Hunyuan3D-2.1 licence does not apply in the EU, UK and South Korea. Replaces the unreleased 0.1.0 library-kind entry.",
-          "platforms": [
-            "windows"
-          ],
-          "revision": "f1f2b220284b4aeb669a4900f626fccb1006590a",
-          "version": "0.2.0"
-        }
-      ],
-      "source": "https://github.com/D3rPapst/3d-gufo-extension"
-    },
     "gufo3d_hunyuan": {
       "base_model": "Hunyuan3D-2.1, Hunyuan3D-2mv",
       "classes": {
@@ -797,25 +758,27 @@
             "docs/benchmarks/hunyuan3d-2mv-turbo/benchmarks.json",
             "docs/benchmarks/hunyuan3d-2.1-paint/benchmarks.json"
           ],
-          "digest": "sha256:89a74c0c0ccac5027d38f20cb64530797cc2022fd029502641c189c6ba1663b0",
-          "notes": "First release as its own package: providers hunyuan3d (model hunyuan3d-2.1), hunyuan3d_mv (hunyuan3d-2mv, hunyuan3d-2mv-turbo; one to four named views) and hy3dpaint (hunyuan3d-2.1-paint; textures an existing GLB). The Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements do not apply in the European Union, the United Kingdom and South Korea; their rules of use bind everyone who uses the code or converted weights. Depends on gufo3d 0.4.0 (extension.json depends) and links its gufo::gufo3d_* exports, so both are compiled into gufo with GUFO_EXTENSION_DIRS; gufo extension install refuses it because modules cannot depend on an extension outside Gufo's tree. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time hunyuan3d-2.1 171 s, hunyuan3d-2mv 261 s (four views), hunyuan3d-2mv-turbo 69 s (four views; measured for time and memory only, quality not assessed), hunyuan3d-2.1-paint 156 s; loading time not measured. Weights are not bundled and not published.",
+          "digest": "sha256:9750f1e2144f16d0974c68e6efa2786f6e055d3cf2615837ffafb4866a3bb269",
+          "notes": "First release as its own package: providers hunyuan3d (model hunyuan3d-2.1), hunyuan3d_mv (hunyuan3d-2mv, hunyuan3d-2mv-turbo; one to four named views) and hy3dpaint (hunyuan3d-2.1-paint; textures an existing GLB). The Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements do not apply in the European Union, the United Kingdom and South Korea; their rules of use bind everyone who uses the code or converted weights. Depends on gufo3d 0.4.0 at revision 780c5295 (extension.json depends; the paint port reads meshes with gufo3d's GLB scene reader, so older gufo3d revisions do not build with it) and links its gufo::gufo3d_* exports, so both are compiled into gufo with GUFO_EXTENSION_DIRS; gufo extension install refuses it because modules cannot depend on an extension outside Gufo's tree. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time hunyuan3d-2.1 169 s, hunyuan3d-2mv 260 s (four views), hunyuan3d-2mv-turbo 69 s (four views; measured for time and memory only, quality not assessed), hunyuan3d-2.1-paint 155 s; loading time not measured. Weights are not bundled and not published.",
           "platforms": [
             "windows"
           ],
-          "revision": "9b3cde096435299f04d1ba982b0487b7f0c81e97",
+          "revision": "664665ac247a80fa76b9d6a52bfd6a7ee6d9c96e",
           "version": "0.4.0"
         }
       ],
       "source": "https://github.com/D3rPapst/3d-hunyuan-gufo-extension"
     },
     "hy4flash": {
-      "base_model": "Hy4 Flash",
+      "base_model": "Hy4.1 Flash and Hy4 Flash",
       "classes": {
-        "Hy4 Flash": "large-moe"
+        "Hy4 Flash": "large-moe",
+        "Hy4.1 Flash": "large-moe"
       },
-      "description": "Tencent Hy4 Flash on Strix Halo: DFly2 drafting, vision, tool calls and reasoning",
+      "description": "Tencent Hy4.1 Flash and Hy4 Flash on Strix Halo: GGUF and EXL3, DFly2 and DFly2.1 drafting, vision, tool calls and reasoning",
       "drafting": [
-        "dfly"
+        "dfly",
+        "prompt-lookup"
       ],
       "homepage": "https://github.com/franzmoca/hy4-gufo-extension",
       "image_input": true,
@@ -827,9 +790,25 @@
         "@franzmoca"
       ],
       "quantization": [
-        "Q4_K_M"
+        "Q4_K_M",
+        "Q4_K_L",
+        "EXL3 4.0 bpw"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.93",
+          "benchmarks": [
+            "docs/hy4.1-flash/benchmarks.json",
+            "docs/hy4-flash/benchmarks.json"
+          ],
+          "digest": "sha256:eb81a5148b91dbe7f26c1e3362f330aa578459b60cf9a28a5882ef6af3b40c8f",
+          "notes": "Adds Hy4.1 Flash with its DFly2.1 drafter, EXL3 checkpoints and the DFly2-B6 drafter. Prefill, decoding and drafting are faster, and the prompt cache survives an image after a reply. On EXL3 with DFly2-B6, 3 or more simultaneous users can be slower than without a drafter. Built and tested on Gufo 0.45.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "6584d33bc79985781def9c30e2c671db47f26b7e",
+          "version": "0.6.0"
+        },
         {
           "api_version": ">= 0.3.43",
           "digest": "sha256:3912244f6c780eb049c3b3104ce95719e72412e3979a5fe864c4bb68b3bc51b8",
@@ -895,6 +874,40 @@
         }
       ],
       "source": "https://github.com/mecattaf/hy-memory-gufo-extension"
+    },
+    "ideogram46": {
+      "base_model": "Ideogram 4.6",
+      "classes": {
+        "ideogram-4.6-dev": "studio"
+      },
+      "description": "Ideogram 4.6 dev text-to-image and edits on Strix Halo (gfx1151): 9.3B DiT with a fused head_dim-256 flash attention kernel, Qwen3-VL text encoder and VAE in HIP, official BF16 weights (not bundled; Ideogram 4.6 Non-Commercial licence)",
+      "drafting": [],
+      "homepage": "https://github.com/mecattaf/ideogram46-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Ideogram"
+      ],
+      "license": "MIT AND Apache-2.0 AND Zlib",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.123",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:2ede3ffd1bbb24cb64985cb4dff70de612339291f07d7986d74a0c360e3b188c",
+          "notes": "First listed release (0.1.0 was never listed; 0.1.1 adds the Zlib notice for the two avx_mathfun functions that the noise generator translates, and shape checks before the VAE kernels, with no change in arithmetic): text-to-image and edits through `gufo serve image` (provider ideogram46, model id ideogram-4.6-dev), 12 steps by default, sizes 256 to 2048 per side in multiples of 32, one to ten reference images for edits. Checked stage by stage against the official BF16 pipeline on the official weights with the same noise (measured on 0.1.0; 0.1.1 repeated the unit tests and the VAE, edit and serving checks with the same values and byte-identical images): tokenizer ids exact on 240 prompts, one DiT block within 0.21 %, first denoising step 1.1 %, VAE decode 58.9 dB, final images 33.9 to 40.3 dB PSNR at 1024x1024, one edit at 53.4 dB; three gates are restated against the reference's own BF16-versus-FP32 spread (docs/QUALITY.md). Measured with Gufo's model-bench on Gufo 0.44.0 (6162ae2b, Nix build, module installed with gufo extension install): 1024x1024 36.0 s, 1664x928 58.7 s, an edit with one 1024x1024 reference 48.1 s, peak 34.9 / 36.1 GiB; other jobs used the host's CPU during the run and the 928x1664 point (66.2 s) is about 8 s slower for it (docs/BENCHMARKS.md). Uses two experimental extension headers (staged weight upload, free-memory query), hence the upper API bound. Weights are not bundled; they are under the Ideogram 4.6 Non-Commercial licence (non-commercial use, or commercial use below US$1M annual revenue; offering the model as a service is not covered). No network access and no built-in moderation: run it behind your own prompt and output moderation.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "180f311ae046b85a177c6e9df603e70afb53c5eb",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/mecattaf/ideogram46-gufo-extension"
     },
     "kolibri1": {
       "base_model": "Kolibri 1.1",
@@ -1247,6 +1260,51 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.92, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:19beaf8e582da882a7609567c50b2aeec44163bd5c961f182c3bd1263696d73f",
+          "notes": "The code of 0.1.5, released as 1.0.0. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.45.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 426.96 to 303.04 tok/s prefill, and 23.88 to 21.21 tok/s decode, or 30.87 to 27.73 tok/s with one-token MTP drafts, within 2.2 % of 0.1.5's. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "90a1eb304d795623a350ead4c1821f5e27775b2d",
+          "version": "1.0.0"
+        },
+        {
+          "api_version": ">= 0.3.92, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:831b62e52051432ffb4836a318f51e1bcc76d1532b3fa14190c5625406581bca",
+          "notes": "Fixes garbage output from the first token on prompts of tens of thousands of tokens: on RDNA3 the vendored ggml's flash-attention kernel added up the weighted values in F16 for MiMo's head size, and now adds them in F32. A new GPU check compares that kernel with a double-precision reference at up to 131,072 keys. The prompt-cache identity changes, so 0.1.5 doesn't restore a --cache-disk folder that 0.1.4 wrote (its K and V came from the old sums): the first request of each conversation prefills from the start, and the old entries stay on disk until Gufo evicts them for space. With thinking on, the prompt now ends with <think>, a guard so that a thought the model closes with a bare </think> comes back as reasoning (with the fix, MiMo opened the thought itself at 84,056 and 121,760 tokens). On Gufo 0.45.0 at 131,072 tokens with --mmproj, --mtp-gguf and --prefill-ubatch 2048, in fresh loads alternating with 0.1.4: prefill is 2.6 % slower at 20,837 tokens, 4.5 % at 33,475 and 9.5 % at 121,760, decode is unchanged, the compute buffer and peak GTT are the same within 43 MiB, greedy answers differ only at near-ties except on the 121,760-token prompt (0.1.4 wrote its thought into the answer and ran out of tokens, 0.1.5 reasons and then answers), and tool calls and images pass.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "76642622e7ffe5cba12d43487318b883f9b45dd9",
+          "version": "0.1.5"
+        },
+        {
+          "api_version": ">= 0.3.92, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:e7cff844fee9ec54bbdfc8bca992310d95072719b9a87e6170dd3a64be88201b",
+          "notes": "Builds the full-attention causal mask in F16 only, with the same values, so the compute buffer needs 1 GiB less at a 131,072-token context. On Gufo 0.45.0 at 131,072 tokens with --mmproj, --mtp-gguf and --prefill-ubatch 2048, in fresh loads alternating with 0.1.3: the compute buffer went from 1.83 to 0.83 GiB and peak GTT is 1,024 MiB lower in every pair, greedy output and its top-20 logprobs are identical on prompts of 28, 20,837 and 121,760 tokens, prefill and decode speed are within noise, and tool calls and images pass.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "acaea7c6b86817b9e0688776753182cf90911980",
+          "version": "0.1.4"
+        },
+        {
+          "api_version": ">= 0.3.92, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "benchmarks_carried_over": "Only api_version and version change in extension.json, to allow Gufo 0.45.0; no kernel, decoding, drafting or tokenizer change. The runs measured 0.1.2 on Gufo 0.44.0.",
+          "digest": "sha256:e5ad60893dbbf4402f4be50481984816e3ffe0ec9c10897a7256372c2fda73e3",
+          "notes": "Allows Gufo 0.45.0 (extension API 0.3.138), with no code change: only the api_version upper bound and the version move. This commit builds on Gufo 0.45.0 and is listed there as ready. The same tree, built with the version still at 0.1.2, serves a production llm entry on 0.45.0. Against 0.44.0 in the same session: greedy output identical in 16 pairs of a 0.44.0 run and a 0.45.0 run, prefill and decode speed within 2.4 %, and tool calls and images pass.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "00b5a2182fb1bea483a4d72bcf0220228b6d8cea",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.92, < 0.3.123",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:6101541a5e2652d3bb52eb1c7197a17ad7082e8579b696adb15cfb471a9ebb95",
@@ -1337,6 +1395,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:d9e20d306ccd4c1ca593adea43f38ae33c82e08a36e8377dadd52be8dcb0ffe5",
+          "notes": "The code of 0.2.1, with the extension API now bounded below 0.3.139: it builds on Gufo 0.43.0, 0.44.0 and 0.45.0 (API 0.3.138), and a later Gufo needs a new release. On 0.44.0 it passed the CPU checks, the dialect checks and 14 of 14 tool-call checks, and from that Gufo on, tool arguments come back with the types in the tool's schema (gufo-org/gufo#2185), so a number no longer comes back as a string. An array of objects can still come back empty (README). docs/benchmarks.json has model-bench's numbers on Gufo 0.45.0 at depth 0: 160.76 tok/s prefill and 6.77 tok/s decode. The deeper depths are TODO: model-bench takes the template's 192 tokens of system and developer turns off each new turn, though they are already cached, so every turn missed its tolerance.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "22b03249511b7d8be125a9fca400330c83c4abe6",
+          "version": "1.0.0"
+        },
+        {
           "api_version": ">= 0.3.111",
           "digest": "sha256:59ad7677f927dca9a06e025b3b4abc0fde11d9ad070b1be4d7a3f6a7f94b3830",
           "notes": "Tool calls now work on Gufo 0.43.0, the first release with the keyed tag closers (gufo-org/gufo#2016) that the native dialect needs: several calls in one turn come back as separate calls, the grammar lets the model write a second call, and a streamed call no longer leaks its closing tag into the arguments or ends with an unsafe-stream error. Requires Gufo 0.43.0 or later (extension API 0.3.111). Two limits come from Gufo and are in the README: an array of objects can come back empty, and a number comes back as a string.",
@@ -1370,7 +1439,47 @@
       "source": "https://github.com/felladrin/minimax-m31-gufo-extension"
     },
     "muse_glimmer": {
-      "base_model": "Muse Glimmer 1.5 and 1.0 30B",
+      "base_model": "Muse Glimmer 1.5 30B",
+      "classes": {
+        "Muse-Glimmer-1.5-30B-INT4": "medium-dense"
+      },
+      "description": "Meta Muse Glimmer 1.5 30B on Strix Halo: Meta's INT4 safetensors or Unsloth GGUF, DFlash2 drafting, images, reasoning and tool calls",
+      "drafting": [
+        "dflash2",
+        "prompt-lookup"
+      ],
+      "homepage": "https://github.com/franzmoca/muse-glimmer-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Meta"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@franzmoca"
+      ],
+      "quantization": [
+        "INT4",
+        "UD-Q4_K_XL",
+        "UD-IQ4_XS"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.116",
+          "benchmarks": "docs/models/muse-glimmer-1.5-30b/benchmarks.json",
+          "digest": "sha256:c25476d19085e0fc35576b7bf28b5e94d0f4c7486bb5d62bafb1ef34c2379a9a",
+          "notes": "Now franzmoca's extension, for Muse Glimmer 1.5 30B only. For Muse Glimmer 1.0, the Jacobian lens or BF16, use muse_legacy; the two can't be installed together. Built and tested on Gufo 0.44.0 on Linux; Windows was tested only on a later Gufo main. Runs Meta's INT4 safetensors and Unsloth's UD-Q4_K_XL and UD-IQ4_XS GGUF files with DFlash2, images and tool calls.",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "d13081140a96c32a291b989871da3e7aee9a6361",
+          "version": "0.6.1"
+        }
+      ],
+      "source": "https://github.com/franzmoca/muse-glimmer-gufo-extension"
+    },
+    "muse_legacy": {
+      "base_model": "Muse Glimmer 1.0 and 1.5 30B",
       "classes": {
         "muse-glimmer-1.5-30b": "medium-dense",
         "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
@@ -1381,11 +1490,11 @@
         "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
         "muse-glimmer-30b-ud-q6-k-xl": "medium-dense"
       },
-      "description": "Meta Muse Glimmer 1.5 and 1.0 on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models, W4A8 for 1.5 INT4, and the 1.0 Jacobian lens.",
+      "description": "Meta Muse Glimmer 1.0 with its Jacobian lens, the 1.0 and 1.5 BF16 models and the GGUF profiles kept from muse_glimmer 0.1.0-0.5.0, on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models. New Muse Glimmer 1.5 installs use muse_glimmer.",
       "drafting": [
         "dflash2"
       ],
-      "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
+      "homepage": "https://github.com/mecattaf/muse-legacy-gufo-extension",
       "image_input": true,
       "labs": [
         "Meta"
@@ -1403,77 +1512,22 @@
       ],
       "releases": [
         {
-          "api_version": ">= 0.3.111, < 0.3.118",
-          "digest": "sha256:5530908506b1a2a1f043abe07c33198e08cec898d0043baf11e6e58e1b5cd02a",
-          "notes": "Adds Muse Glimmer 1.5 30B text and still images, Meta INT4 Q4_K, Unsloth UD-Q4_K_XL and Q8_0, BF16, and DFlash-2 for the GGUF profiles. Retains the 1.0 models and lens. On Linux gfx1151 use a matching HIP SDK and fetch the locked tokenizer crates first. Gufo e9410e0c includes both CLI fixes. On v0.43.0 use HTTP for reasoning effort and --muse-draft-max 0 for undrafted GGUF runs.",
+          "api_version": ">= 0.3.122",
+          "benchmarks": [
+            "docs/benchmarks.json",
+            "docs/glimmer-1.0/benchmarks.json"
+          ],
+          "digest": "sha256:d79ff2ae7577080525669899163b22dae31adbe39129f073787410da4f74cb79",
+          "notes": "muse_glimmer 0.1.0-0.5.0 renamed: manifest muse_legacy, providers muse_legacy, muse_legacy_jlens and muse_legacy_gguf; model ids, keys and --muse-* options unchanged. Engine unchanged from 0.5.0. Built and measured on Gufo v0.44.0 (API 0.3.122); the module installs from the Git source once the tokenizer crates are fetched (cargo fetch --locked, see README). benchmarks: the seven text models (Muse Glimmer 1.5 and 1.0, BF16 and GGUF), AR at depth 0, one user, loading and memory; no unit tests rerun for 0.6.2 (the code is 0.6.1's, CPU-tested there), no GPU unit tests, no drafter, image or lens runs. Cannot be installed beside muse_glimmer 0.2.0+: both declare gguf:muse-glimmer.",
           "platforms": [
             "linux"
           ],
-          "revision": "0d2c869a340f5b42c1cb808a8da3defaa659b69a",
-          "version": "0.5.0"
-        },
-        {
-          "api_version": ">= 0.3.111, < 0.3.112",
-          "digest": "sha256:63f02cf1219dda32e237c17ba0e8d97e442856deb556e40fd0c4427a1afe4637",
-          "notes": "Keep the failed fast prefill experiment out of serving, make the local GGUF identifier path-only and update build and licensing details. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.4.0.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "9f41c79d15168fabde67a6b1d28a1e636478e40d",
-          "version": "0.4.1"
-        },
-        {
-          "api_version": ">= 0.3.76",
-          "digest": "sha256:4f66a56f230a926601f0332768ea8c2f8a764ac5ad0b47e6072bc3c00e010182",
-          "notes": "Verify passes of 2 to 8 drafted rows now launch the exact K-quant kernel at width 4 or 8 instead of a padded sixteen (on by default); every row keeps the sixteen-row kernel's bits, so drafted and undrafted greedy ids stay identical (8 of 8 prompts at draft maxima 4 and 15, on UD-Q4_K_XL and UD-Q6_K_XL). Measured on gfx1151 with Gufo 0.41.0: served through gufo serve llm on UD-Q4_K_XL, prose reaches 24.5 tokens/s at draft maximum 3 (0.3.0: 15.6) and a tool-calling turn 25.0 at 15; on UD-Q6_K_XL, prose 17.0 at 4 and tool-calling 20.4 at 15 in the bench. Prefix reuse checked on the device: a second agent turn reuses 5,898 cached positions and reaches its first token in 6.7 s against 164 s on a fresh server, with ids equal to the fresh server's. The device half of the layer bisection: the engine stays within 3.3e-6 of an exact FP64-accumulating CPU run of the GGUF graph at every layer, so the distance to llama.cpp is llama.cpp's CPU arithmetic. Gates that fail as written, reported: UD-Q4_K_XL teacher-forced top-1 94.8% overall against llama.cpp (floor 97%; 100% where llama.cpp's margin is at least 1.0), and image features against llama.cpp's 0.084 (gate 5e-2). Adaptive draft length (--muse-draft-adaptive) is offered, off by default; the fast prompt route failed its gate and is not offered. Prompt reading is unchanged (about 105 tokens/s at 512 tokens). Undrafted decode, memory, the BF16 provider and the lens are as in 0.3.1. docs/QUALITY.md says what was and was not run.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "007733d975b7f0603f466fbc57b988f214645786",
-          "version": "0.4.0"
-        },
-        {
-          "api_version": ">= 0.3.76",
-          "digest": "sha256:28d4d606d39d7eb22cd6c785a82eb66a07acee7145253e5b0fd4dbe9bd1fc5f9",
-          "notes": "Adds the model id muse-glimmer-30b-ud-q6-k-xl to the provider muse_glimmer_gguf: unsloth/Muse-Glimmer-30B-GGUF UD-Q6_K_XL at revision faa5b025, pinned in models.lock.json with the same DFlash drafter, K-quant projector and tokenizer as the Q4 model; the served id follows from the file's tensor types. The one-row Q8_0 product now uses the sixteen-row kernel's accumulation order, so drafted and undrafted greedy ids stay identical on this file (the Q4 file has no Q8_0 tensor). Measured on gfx1151 with Gufo 0.41.0 against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 1.51e-7 with equal bits from the one-row, sixteen-row and grouped launches; teacher-forced top-1 98.17%, and 401 of 401 where llama.cpp's margin is at least 1.0; greedy ids identical on 8 of 8 prompts; drafted and undrafted ids identical on 8 of 8 prompts at draft maxima 4 and 15. Decode 8.1 tokens/s undrafted (llama.cpp's published figure for this file: 7.3); with the drafter at 15, 20.4 tokens/s on a tool-calling turn and 17.0 on prose; served through gufo serve llm, 13.2 tokens/s end to end with the drafter at 4. 27.2 GB of device memory, 1.9 GB more for the drafter. Prefill is slow (about 100 tokens/s at 512 tokens). The Q4 model, the BF16 provider and the lens are as in 0.3.0. docs/QUALITY.md says what was and was not run.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "a1dde25b4f817352a91f5ebe60c68441cf265f48",
-          "version": "0.3.1"
-        },
-        {
-          "api_version": ">= 0.3.76",
-          "digest": "sha256:89eacfca8011e6558654e086ad599efb19e3586a5c410686e0a2c3214bf12e87",
-          "notes": "Adds a third HIP provider, muse_glimmer_gguf (capability text_generation, model id muse-glimmer-30b-ud-q4-k-xl): unsloth/Muse-Glimmer-30B-GGUF UD-Q4_K_XL at revision faa5b025, pinned in models.lock.json with the DFlash drafter (dflash-kquant.gguf, host speculative id dflash2, option --muse-dflash, --muse-draft-max 0 to 15), the K-quant projector (mmproj-kquant.gguf) and the tokenizer of meta-models/Muse-Glimmer-30B. Packed K-quant blocks run as stored with FP32 activations and a binary16 K/V cache, one arithmetic at every row count, so drafted and undrafted greedy ids are identical. Measured on gfx1151 with Gufo 0.41.0: decode 12.3 tokens/s undrafted (llama.cpp reports 11.4 to 13.8 for this file); served with the drafter at 15, 24.6 tokens/s on a tool-calling turn and 20.9 on prose, 6.97 accepted draft tokens per round on the tool prompt; 17.0 GB of device memory, 1.9 GB more for the drafter. Against llama.cpp b11719 on the CPU with the same file: exact-dequantization kernel check worst 2.95e-7, teacher-forced top-1 415 of 415; greedy ids identical on 5 of 8 prompts (gate 6, each difference where llama.cpp's margin is under 0.5) and the residual gate (worst 0.247 against 5e-2) fail as written, and the device is no farther than llama.cpp from the BF16 transformers run (ratio 0.95 to 0.99). The image answer on the test image matches llama.cpp's 16 tokens, compared as text. Prefill is slow (about 108 tokens/s at 512 tokens). The BF16 provider and the lens are as in 0.2.0. docs/QUALITY.md says what was and was not run.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "89eb32e1764ac8906c1d98e6e3d30712a769f748",
-          "version": "0.3.0"
-        },
-        {
-          "api_version": ">= 0.3.76",
-          "digest": "sha256:fd86e8bf9f0bffb78c32a44597b67c5d3b93bfc11385b2fe48bf57414d547824",
-          "notes": "Adds a second HIP provider, muse_glimmer_jlens (capability decision, model id muse-glimmer-30b-jlens, option --muse-lens): the Jacobian lens eyes-ml/Muse-Glimmer-30B_jacobian-lens (Apache-2.0, revision 71d8434f pinned in models.lock.json with the model files), read on the same engine (J binary16 on the GPU, FP32 GEMM, FP32 soft-cap) and served by gufo serve decision at POST /v1/systemone. The text provider is as in 0.1.0. Measured on gfx1151 with Gufo 0.41.0: gate L1 passes after one fix round, top-1 agreement 0.973 (gate 0.95) and mean top-1 probability difference 0.0012 (gate 0.02) over 1,122 (layer, position) cells against transformers; a 51-layer request answers in 0.65 s; peak GTT 61.5 GB. The parity prompts are 11 tokens, outside the lens's fitted positions; fitted-regime prompts, image positions and gufo decide were not run. docs/LENS.md section 9 says what was and was not run.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "5999e28eaceff186ff3379536d534beca2e94581",
-          "version": "0.2.0"
-        },
-        {
-          "api_version": ">= 0.3.76",
-          "digest": "sha256:50f08ae32bf0169ef8e1927309f0f334ea3cc631a81d6303ed1bdf61b3da7885",
-          "notes": "New extension for Muse-Glimmer-30B. One HIP provider (muse_glimmer, capability text_generation, key safetensors:MuseGlimmerForConditionalGeneration, model id muse-glimmer-30b) reading the official meta-models/Muse-Glimmer-30B BF16 safetensors pinned in models.lock.json; a native engine follows the transformers BF16 graph, and the vision tower is uploaded on the first image request. Measured on gfx1151 with Gufo 0.41.0 (API 0.3.76) against transformers 5.17.0 on the same weights: token ids 8 of 8, teacher-forced top-1 413 of 413, 32 greedy ids identical on 8 of 8 prompts, 16 greedy ids identical on the image prompt. Residual and image-feature closeness gates fail as written (0.107 and 0.0557 against 5e-2) and pass restated against an FP32 run (the device is at most 1.76 and 1.25 times as far from FP32 as transformers BF16). gufo serve llm answers text, stream and image requests; 3.4 to 3.5 tokens/s decode, 57.3 GB of GPU-visible memory for text and 61.9 GB with images. One session, context up to 32768, no tool calls. docs/QUALITY.md says what was and was not run.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "373d39aa9880d3e5bb78fd0e7a63fe7f30be5ecb",
-          "version": "0.1.0"
+          "revision": "d1d1094aa4ca7239fe9198b2aef89d4463ab428c",
+          "version": "0.6.2"
         }
       ],
-      "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension"
+      "source": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+      "variant_of": "muse_glimmer"
     },
     "nemochonk_exl3": {
       "base_model": "NemoChonk Nano 95B-A7B",
@@ -1726,7 +1780,9 @@
       "base_model": "pplx-decider v1.3",
       "classes": {
         "pplx-decider-flash-v1.3": "companion",
-        "pplx-decider-v1.3": "companion"
+        "pplx-decider-flash-v1.3-int4": "companion",
+        "pplx-decider-v1.3": "companion",
+        "pplx-decider-v1.3-int4": "companion"
       },
       "description": "Perplexity's pplx-decider-v1.3 (27B) and pplx-decider-flash-v1.3 decision models (yes/no, choice, score, locate; text and pictures) on Strix Halo",
       "drafting": [],
@@ -1740,9 +1796,26 @@
         "@TMcManus"
       ],
       "quantization": [
-        "Q8_0"
+        "Q8_0",
+        "INT4"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.67",
+          "benchmarks": [
+            "docs/pplx-decider-v1.3/benchmarks.json",
+            "docs/pplx-decider-v1.3-int4/benchmarks.json",
+            "docs/pplx-decider-flash-v1.3/benchmarks.json",
+            "docs/pplx-decider-flash-v1.3-int4/benchmarks.json"
+          ],
+          "digest": "sha256:59bf7d925f81b169ae639d921901c4e587e5945ff99b7af2214b9fb9ec9339e5",
+          "notes": "Adds int4 files for both models (pplx-decider-v1.3-int4, pplx-decider-flash-v1.3-int4): faster and smaller, with more changed answers. Faster on long texts with the Q8_0 files; refuses model files with wrong-shaped weights; Q4_K, Q5_K and Q6_K files no longer load. Tested on Linux gfx1151 only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "37b72213a12df01446a5e4c1421167407e5fa4d9",
+          "version": "0.2.0"
+        },
         {
           "api_version": ">= 0.3.67",
           "digest": "sha256:49e5690b4bb7f9761a822685c442eee3f81e953654f83f990b6f8f29e1ed1972",
@@ -2687,18 +2760,21 @@
       "source": "https://github.com/D3rPapst/upscale-gufo-extension"
     },
     "vibevoice_asr": {
-      "base_model": "VibeVoice-ASR",
+      "base_model": "VibeVoice-ASR, dots.scribe-mini and dots.scribe",
       "classes": {
+        "dots-scribe": "companion",
+        "dots-scribe-mini": "companion",
         "vibevoice-asr": "companion"
       },
-      "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
+      "description": "Speaker-attributed, timestamped speech recognition on Strix Halo with native HIP: Microsoft VibeVoice-ASR (recordings up to an hour, original BF16 weights, AOTriton attention, exact DFlash2 draft) and dots.scribe-mini and dots.scribe 30B (diarized transcription of recordings up to 20 minutes, BF16)",
       "drafting": [
         "dflash2"
       ],
       "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
       "image_input": false,
       "labs": [
-        "Microsoft"
+        "Microsoft",
+        "dots-studio"
       ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
@@ -2708,6 +2784,21 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.110",
+          "benchmarks": [
+            "docs/vibevoice-asr/benchmarks.json",
+            "docs/dots-scribe-mini/benchmarks.json",
+            "docs/dots-scribe/benchmarks.json"
+          ],
+          "digest": "sha256:d7320ee14c64e551dccfb097d853a7a5df77d804189341a6176dab2567333253",
+          "notes": "Adds dots.scribe-mini (1.7B) and dots.scribe (30B, audio and text path of a Qwen3-Omni-MoE thinker), both BF16 with native HIP, to VibeVoice-ASR. The sources use only public Gufo headers and declare only the API floor; built and installed on Gufo v0.45.0 (API 0.3.138), and on main 80fa31892f3c (API 0.3.147), where both dots models transcribed a 30 s clip. Output of the dots models is close to upstream's Transformers run but not identical: audio attention is windowed as in upstream's vLLM path, not over the whole recording as in the Transformers reference. The dots models accept and ignore language and prompt hints, take at most 20 minutes and 22,000 output tokens per request, and dots.scribe runs slower than real time on recordings of 10 minutes and more. English meetings only. VibeVoice-ASR is unchanged: the optional community DFlash2 model downloads by default and requires --vibevoice-draft to run, utterance times only, some events have no speaker. Needs a Gufo with HIP; docs/QUALITY.md lists the measurements and what was not verified.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9c5b3e296efa90d17ae62c91b8ae27511163d766",
+          "version": "0.2.0"
+        },
         {
           "api_version": ">= 0.3.110, < 0.3.118",
           "digest": "sha256:1c5be388ba93060eda19c410d72e1e4099b1400c693d51788e7873bea57bde7f",
@@ -2775,6 +2866,40 @@
         }
       ],
       "source": "https://github.com/gufo-extensions/voxcpm"
+    },
+    "whisper_turbo": {
+      "base_model": "Whisper large-v3-turbo",
+      "classes": {
+        "whisper-large-v3-turbo": "companion"
+      },
+      "description": "OpenAI Whisper large-v3-turbo speech recognition on AMD Strix Halo, with NPU + CPU and HIP backends",
+      "drafting": [],
+      "homepage": "https://github.com/kuo77122/whisper-gufo-extension",
+      "image_input": false,
+      "labs": [
+        "OpenAI"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@kuo77122"
+      ],
+      "quantization": [
+        "F16 safetensors"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.138, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:c6eac690dcf51732af8b054c230655c751f78a3a8def6babe92263dcce810bbf",
+          "notes": "Gufo v0.45.0 on Linux Strix Halo. HIP or independent full-window XDNA2 cascade with CPU decoding. The cascade is built locally from pinned sources.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "0045fe7f07cd616d0f182c3c30838afa5d3de391",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/kuo77122/whisper-gufo-extension"
     }
   },
   "schema": 1

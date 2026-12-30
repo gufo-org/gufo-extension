@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "name": "ideogram46",
+  "description": "Ideogram 4.6 dev text-to-image and edits on Strix Halo (gfx1151): 9.3B DiT with a fused head_dim-256 flash attention kernel, Qwen3-VL text encoder and VAE in HIP, official BF16 weights (not bundled; Ideogram 4.6 Non-Commercial licence)",
+  "homepage": "https://github.com/mecattaf/ideogram46-gufo-extension",
+  "license": "MIT AND Apache-2.0 AND Zlib",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/ideogram46-gufo-extension",
+  "base_model": "Ideogram 4.6",
+  "labs": [
+    "Ideogram"
+  ],
+  "quantization": [
+    "BF16"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "classes": {
+    "ideogram-4.6-dev": "studio"
+  },
+  "releases": [
+    {
+      "version": "0.1.1",
+      "revision": "180f311ae046b85a177c6e9df603e70afb53c5eb",
+      "digest": "sha256:2ede3ffd1bbb24cb64985cb4dff70de612339291f07d7986d74a0c360e3b188c",
+      "api_version": ">= 0.3.122, < 0.3.123",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": "docs/benchmarks.json",
+      "notes": "First listed release (0.1.0 was never listed; 0.1.1 adds the Zlib notice for the two avx_mathfun functions that the noise generator translates, and shape checks before the VAE kernels, with no change in arithmetic): text-to-image and edits through `gufo serve image` (provider ideogram46, model id ideogram-4.6-dev), 12 steps by default, sizes 256 to 2048 per side in multiples of 32, one to ten reference images for edits. Checked stage by stage against the official BF16 pipeline on the official weights with the same noise (measured on 0.1.0; 0.1.1 repeated the unit tests and the VAE, edit and serving checks with the same values and byte-identical images): tokenizer ids exact on 240 prompts, one DiT block within 0.21 %, first denoising step 1.1 %, VAE decode 58.9 dB, final images 33.9 to 40.3 dB PSNR at 1024x1024, one edit at 53.4 dB; three gates are restated against the reference's own BF16-versus-FP32 spread (docs/QUALITY.md). Measured with Gufo's model-bench on Gufo 0.44.0 (6162ae2b, Nix build, module installed with gufo extension install): 1024x1024 36.0 s, 1664x928 58.7 s, an edit with one 1024x1024 reference 48.1 s, peak 34.9 / 36.1 GiB; other jobs used the host's CPU during the run and the 928x1664 point (66.2 s) is about 8 s slower for it (docs/BENCHMARKS.md). Uses two experimental extension headers (staged weight upload, free-memory query), hence the upper API bound. Weights are not bundled; they are under the Ideogram 4.6 Non-Commercial licence (non-commercial use, or commercial use below US$1M annual revenue; offering the model as a service is not covered). No network access and no built-in moderation: run it behind your own prompt and output moderation."
+    }
+  ]
+}

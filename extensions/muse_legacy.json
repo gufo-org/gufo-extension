@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "name": "muse_legacy",
+  "description": "Meta Muse Glimmer 1.0 with its Jacobian lens, the 1.0 and 1.5 BF16 models and the GGUF profiles kept from muse_glimmer 0.1.0-0.5.0, on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models. New Muse Glimmer 1.5 installs use muse_glimmer.",
+  "homepage": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+  "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+  "base_model": "Muse Glimmer 1.0 and 1.5 30B",
+  "variant_of": "muse_glimmer",
+  "labs": [
+    "Meta"
+  ],
+  "quantization": [
+    "BF16",
+    "INT4 Q4_K",
+    "UD-Q4_K_XL",
+    "UD-Q6_K_XL",
+    "Q8_0"
+  ],
+  "drafting": [
+    "dflash2"
+  ],
+  "image_input": true,
+  "classes": {
+    "muse-glimmer-1.5-30b": "medium-dense",
+    "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
+    "muse-glimmer-1.5-30b-q8-0": "medium-dense",
+    "muse-glimmer-1.5-30b-ud-q4-k-xl": "medium-dense",
+    "muse-glimmer-30b": "medium-dense",
+    "muse-glimmer-30b-jlens": "companion",
+    "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
+    "muse-glimmer-30b-ud-q6-k-xl": "medium-dense"
+  },
+  "releases": [
+    {
+      "version": "0.6.2",
+      "revision": "d1d1094aa4ca7239fe9198b2aef89d4463ab428c",
+      "digest": "sha256:d79ff2ae7577080525669899163b22dae31adbe39129f073787410da4f74cb79",
+      "api_version": ">= 0.3.122",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": [
+        "docs/benchmarks.json",
+        "docs/glimmer-1.0/benchmarks.json"
+      ],
+      "notes": "muse_glimmer 0.1.0-0.5.0 renamed: manifest muse_legacy, providers muse_legacy, muse_legacy_jlens and muse_legacy_gguf; model ids, keys and --muse-* options unchanged. Engine unchanged from 0.5.0. Built and measured on Gufo v0.44.0 (API 0.3.122); the module installs from the Git source once the tokenizer crates are fetched (cargo fetch --locked, see README). benchmarks: the seven text models (Muse Glimmer 1.5 and 1.0, BF16 and GGUF), AR at depth 0, one user, loading and memory; no unit tests rerun for 0.6.2 (the code is 0.6.1's, CPU-tested there), no GPU unit tests, no drafter, image or lens runs. Cannot be installed beside muse_glimmer 0.2.0+: both declare gguf:muse-glimmer."
+    }
+  ]
+}
