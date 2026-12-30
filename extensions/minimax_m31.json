@@ -22,6 +22,17 @@
   },
   "releases": [
     {
+      "version": "1.0.0",
+      "revision": "22b03249511b7d8be125a9fca400330c83c4abe6",
+      "digest": "sha256:d9e20d306ccd4c1ca593adea43f38ae33c82e08a36e8377dadd52be8dcb0ffe5",
+      "api_version": ">= 0.3.111, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.2.1, with the extension API now bounded below 0.3.139: it builds on Gufo 0.43.0, 0.44.0 and 0.45.0 (API 0.3.138), and a later Gufo needs a new release. On 0.44.0 it passed the CPU checks, the dialect checks and 14 of 14 tool-call checks, and from that Gufo on, tool arguments come back with the types in the tool's schema (gufo-org/gufo#2185), so a number no longer comes back as a string. An array of objects can still come back empty (README). docs/benchmarks.json has model-bench's numbers on Gufo 0.45.0 at depth 0: 160.76 tok/s prefill and 6.77 tok/s decode. The deeper depths are TODO: model-bench takes the template's 192 tokens of system and developer turns off each new turn, though they are already cached, so every turn missed its tolerance.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
       "version": "0.2.1",
       "revision": "5df47fb3ca8c750654bc93c6e7a2bc252b217ca3",
       "digest": "sha256:59ad7677f927dca9a06e025b3b4abc0fde11d9ad070b1be4d7a3f6a7f94b3830",

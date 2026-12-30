@@ -9,15 +9,38 @@
   ],
   "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
   "base_model": "pplx-decider v1.3",
-  "labs": ["Perplexity"],
-  "quantization": ["Q8_0"],
+  "labs": [
+    "Perplexity"
+  ],
+  "quantization": [
+    "Q8_0",
+    "INT4"
+  ],
   "drafting": [],
   "image_input": true,
   "classes": {
     "pplx-decider-v1.3": "companion",
-    "pplx-decider-flash-v1.3": "companion"
+    "pplx-decider-v1.3-int4": "companion",
+    "pplx-decider-flash-v1.3": "companion",
+    "pplx-decider-flash-v1.3-int4": "companion"
   },
   "releases": [
+    {
+      "version": "0.2.0",
+      "api_version": ">= 0.3.67",
+      "platforms": [
+        "linux"
+      ],
+      "benchmarks": [
+        "docs/pplx-decider-v1.3/benchmarks.json",
+        "docs/pplx-decider-v1.3-int4/benchmarks.json",
+        "docs/pplx-decider-flash-v1.3/benchmarks.json",
+        "docs/pplx-decider-flash-v1.3-int4/benchmarks.json"
+      ],
+      "revision": "37b72213a12df01446a5e4c1421167407e5fa4d9",
+      "digest": "sha256:59bf7d925f81b169ae639d921901c4e587e5945ff99b7af2214b9fb9ec9339e5",
+      "notes": "Adds int4 files for both models (pplx-decider-v1.3-int4, pplx-decider-flash-v1.3-int4): faster and smaller, with more changed answers. Faster on long texts with the Q8_0 files; refuses model files with wrong-shaped weights; Q4_K, Q5_K and Q6_K files no longer load. Tested on Linux gfx1151 only."
+    },
     {
       "version": "0.1.2",
       "api_version": ">= 0.3.67",

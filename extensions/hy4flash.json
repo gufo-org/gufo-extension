@@ -1,22 +1,37 @@
 {
   "schema": 1,
   "name": "hy4flash",
-  "description": "Tencent Hy4 Flash on Strix Halo: DFly2 drafting, vision, tool calls and reasoning",
+  "description": "Tencent Hy4.1 Flash and Hy4 Flash on Strix Halo: GGUF and EXL3, DFly2 and DFly2.1 drafting, vision, tool calls and reasoning",
   "homepage": "https://github.com/franzmoca/hy4-gufo-extension",
   "license": "MIT",
   "maintainers": [
     "@franzmoca"
   ],
   "source": "https://github.com/franzmoca/hy4-gufo-extension",
-  "base_model": "Hy4 Flash",
+  "base_model": "Hy4.1 Flash and Hy4 Flash",
   "labs": ["Tencent"],
-  "quantization": ["Q4_K_M"],
-  "drafting": ["dfly"],
+  "quantization": ["Q4_K_M", "Q4_K_L", "EXL3 4.0 bpw"],
+  "drafting": ["dfly", "prompt-lookup"],
   "image_input": true,
   "classes": {
+    "Hy4.1 Flash": "large-moe",
     "Hy4 Flash": "large-moe"
   },
   "releases": [
+    {
+      "version": "0.6.0",
+      "revision": "6584d33bc79985781def9c30e2c671db47f26b7e",
+      "digest": "sha256:eb81a5148b91dbe7f26c1e3362f330aa578459b60cf9a28a5882ef6af3b40c8f",
+      "api_version": ">= 0.3.93",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Adds Hy4.1 Flash with its DFly2.1 drafter, EXL3 checkpoints and the DFly2-B6 drafter. Prefill, decoding and drafting are faster, and the prompt cache survives an image after a reply. On EXL3 with DFly2-B6, 3 or more simultaneous users can be slower than without a drafter. Built and tested on Gufo 0.45.0.",
+      "benchmarks": [
+        "docs/hy4.1-flash/benchmarks.json",
+        "docs/hy4-flash/benchmarks.json"
+      ]
+    },
     {
       "version": "0.3.1",
       "revision": "fb7fa445ba24fc9bc1948d7cab26f0607ba7964d",
