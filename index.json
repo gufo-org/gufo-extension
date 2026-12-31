@@ -800,6 +800,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:b8d53ce0fd5829c88eea362e2040b92b4bd6b026e6fdc7a37f4d6ed830f96b22",
+          "notes": "The code of 0.1.3 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Depths 4,096 to 32,768 are marked unsupported: `model-bench` could not establish a cached prefix, and the context for the deepest one does not fit beside the weights. Two and four users are marked unsupported by hand: the runner serializes sessions, so `model-bench`'s summed decode rate (29.0 and 58.0 tok/s) is not throughput. The reasons are in the file.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "702af9c5aeb276d09057cdde409fd9b332711849",
+          "version": "0.1.5"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:70fffa147c5fe5e2c23b9af975972df633a3dcb3c55dcb8044585c84bfd7710f",
           "notes": "Declare the ROCm and Rust build requirements and refresh the Gufo flake pin. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2.",
