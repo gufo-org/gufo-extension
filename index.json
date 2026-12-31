@@ -2317,6 +2317,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:4dfdc69bebfdcc960ad4208e6d62e5a704924a59b3eb84d8c96538ddce4ca1f1",
+          "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The optional Q8_0 form was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9b9fd0594030a895c8d235d87555ca2cd8cef9bf",
+          "version": "0.2.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:e5ac4f89510ea253718113fbab39d908de9b992b6b5548a29656aecfe0b990cc",
           "notes": "Declare the HIP runtime dependency and document how to select Q8_0. The -q8 suffix identifies a served model, not a separate download. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
