@@ -684,6 +684,20 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": [
+            "docs/docling/benchmarks.json",
+            "docs/vision/benchmarks.json"
+          ],
+          "digest": "sha256:f866fd2458951c1b614db858b785859f47e1e1b6bd2dda1b16aaae216bcf00d7",
+          "notes": "The code of 0.1.3 without the upper API bound, with benchmarks measured on Gufo 0.46.0. No image was sent, although both are image models, so these numbers describe text decoding only. Depths 4,096 to 32,768 are marked unsupported: the extension does not reuse a cached prefix that a new turn extends. Docling's MTP drafting was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c8c1a71f2aa2b6326a3d5bf1da41dd743ec55f09",
+          "version": "0.1.5"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:47cacda01be1b6708fae0c35c92da881af937e573c351f02904f0bedb1ce1d36",
           "notes": "Update SDK and flake integration, declare ROCm dependencies and document academic OCR tests and a process-local HIPRTC workaround for the separate Python layout pipeline. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2.",
