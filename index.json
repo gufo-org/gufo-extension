@@ -638,6 +638,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:d7be7a492abbe14bb1d38f57d6f0df91cbe06bc9d6b131c545373a38411c93e6",
+          "notes": "The code of 0.1.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. Only the 270M model was measured, not the 27B.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "38cc09c652abcd49bb7e72cdae076b97dbd0e084",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:9ccfcb800993aa57a8a5de111743abb95be0db7df9124109245f6fb51a30cdbf",
           "notes": "Correct the engine description and distinguish BF16 checkpoint storage from the F16 GPU representation. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
