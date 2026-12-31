@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/privacy-filter-gufo-extension",
   "base_model": "OpenAI Privacy Filter",
-  "labs": ["OpenAI"],
+  "labs": [
+    "OpenAI"
+  ],
   "quantization": [
     "BF16",
     "BFP16 (NPU)"
@@ -20,6 +22,17 @@
     "privacy-filter": "companion"
   },
   "releases": [
+    {
+      "version": "0.2.3",
+      "revision": "ecfb0a6cd09d33c9d885266af68b34f46d40bcc2",
+      "digest": "sha256:76dcd6f4bfcc015b292e731c79bcfb7132f5a073091b551ffc12747b3d132094",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. The server reports no token count, so there is no token rate.",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "0.2.1",
       "revision": "5ce5911fcaa1c8daad48ea108ef1ebfa225be0d3",

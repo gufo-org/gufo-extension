@@ -1829,6 +1829,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:76dcd6f4bfcc015b292e731c79bcfb7132f5a073091b551ffc12747b3d132094",
+          "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. The server reports no token count, so there is no token rate.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ecfb0a6cd09d33c9d885266af68b34f46d40bcc2",
+          "version": "0.2.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:54f8c325803bd245e299d15c22272bd63f52b64a26bbb8b680cbb86c04d68dc2",
           "notes": "Declare the Rust toolchain and cover the Q8 header and arena size contract. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
