@@ -2235,7 +2235,7 @@
       "classes": {
         "qwen3-reranker-4b": "companion"
       },
-      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 7,574-8,467 tokens/s at 1-8 streams, 6.87x-7.70x over llama.cpp b13171",
+      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 8,367-9,647 tokens/s at 1-8 streams, 3.06x-3.71x over llama.cpp b13368",
       "drafting": [],
       "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "image_input": false,
@@ -2250,6 +2250,17 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:3ab557ea2acfa0e42be32114098a75ebf942d1d2d75e871fb69f59af4fa2fe27",
+          "notes": "Certified 2026-12-31 on stock Gufo v0.46.0 (gfx1151): 8,367-9,647 tok/s at 1-8 streams, 3.06x-3.71x llama.cpp b13368 over identical corpus bytes, +32.0% to +72.4% at every input-length rung to 8,192 tok/document. FP32 golden parity PASS: Spearman 1.0, zero rank flips, mean margin 0.0077. Cold ready 2.02 s, peak device memory 12.80 GiB. Source MIT; weights Apache-2.0 via gufo model install, not bundled.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "4da4051cafee38d46cef88da961f732e3f4cd06b",
+          "version": "0.6.0"
+        },
         {
           "api_version": ">= 0.3.111",
           "benchmarks": "docs/benchmarks.json",
