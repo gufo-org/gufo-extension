@@ -853,6 +853,18 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.122",
+          "benchmarks": "docs/benchmarks.json",
+          "benchmarks_carried_over": "Only api_version, version and Markdown change since 0.1.1; no code changes",
+          "digest": "sha256:06f74813e1227b7ae79b21158d44bd91c422bd0f341ba64170e3d04e014a3e4f",
+          "notes": "Removes the upper API bound, so Gufo releases after 0.44.0 can install it. No code changes since 0.1.1. Compiled and loaded on Gufo 0.46.0 (API 0.3.154); quality gates and benchmarks are 0.1.1's, measured on Gufo 0.44.0. Still uses two experimental extension headers (staged weight upload, free-memory query).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5f08936a6b2764e4dd14fc817996f9e45aa5d7c4",
+          "version": "0.1.2"
+        },
+        {
           "api_version": ">= 0.3.122, < 0.3.123",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:2ede3ffd1bbb24cb64985cb4dff70de612339291f07d7986d74a0c360e3b188c",
