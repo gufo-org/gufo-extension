@@ -2408,6 +2408,20 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": [
+            "docs/embedding/benchmarks.json",
+            "docs/reranker/benchmarks.json"
+          ],
+          "digest": "sha256:d0fd43dd192e2c4348d3301c225d8ba879745cb2e835d0eb3d356f292ff1e6d7",
+          "notes": "The code of 0.2.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Text inputs only. Image inputs, the Q8_0 embedding and the BF16 reranker were not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ed8f00271a3a4615bc92a202e843f86d2c289290",
+          "version": "0.2.4"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:e3587d8bf1b23e8c82219171b79556ed95c27b60d339a7e4187abce5241a4178",
           "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
