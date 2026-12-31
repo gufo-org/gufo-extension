@@ -2188,6 +2188,20 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": [
+            "docs/qwen3guard-gen-0.6b/benchmarks.json",
+            "docs/qwen3guard-stream-0.6b/benchmarks.json"
+          ],
+          "digest": "sha256:8ed8329fdaa32431307e47ae18dde26600ae550a82361c9b6bef8d246623e6f6",
+          "notes": "The code of 0.3.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because these models answer no noul, choice or score questions. The 4B, 8B and SafeRL models and Stream's reply streaming were not measured. Stream refuses the 4,096-word text at its default limit.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "658bc6d8780c7d90ff298bd82f92786ae6238607",
+          "version": "0.3.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:81cbfeea7603b01ae59cd890b3bc0eeba9df916dedc980a046d8b12997fcac48",
           "notes": "Use explicit weight locations and document SafeRL as a bounded greedy decision provider. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.3.0.",
