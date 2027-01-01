@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "heartmula",
+  "description": "HeartMuLa 3B song generation: style tags and lyrics to a 48 kHz stereo song on Strix Halo",
+  "homepage": "https://github.com/yelliver/heartmula-gufo-extension",
+  "license": "Apache-2.0",
+  "maintainers": ["@yelliver"],
+  "source": "https://github.com/yelliver/heartmula-gufo-extension",
+  "base_model": "HeartMuLa 3B",
+  "labs": ["HeartMuLa"],
+  "quantization": ["BF16"],
+  "drafting": [],
+  "image_input": false,
+  "classes": {
+    "heartmula-3b": "studio"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "7b5331ddd7021c3113345ee0f35002b11f0db9ec",
+      "digest": "sha256:4c8705f565587264a4b3e37608f3415d7fd8d738592fdca704d63402b3aec364",
+      "api_version": ">= 0.3.141",
+      "platforms": ["windows"],
+      "notes": "Provider heartmula of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model ID heartmula-3b, options --model, --heartcodec-model and --heartmula-tokenizer. Declares prompt, lyrics, duration (at most 240 s), guidance (1 to 20), steps (1 to 100), seed, gufo.top_k and gufo.temperature; everything else returns 400. The BF16 weights are not bundled: gufo model install heartmula-3b fetches HeartMuLa/HeartMuLa-oss-3B-happy-new-year, HeartMuLa/HeartCodec-oss-20260123 and HeartMuLa/HeartMuLaGen from Hugging Face under Apache 2.0. GPU-validated on Strix Halo (gfx1151, Windows): a 34 s song in 43.9 s, load 9.5 s, 13444 MiB; the same request and seed give the same audio.",
+      "benchmarks": "docs/benchmarks.json"
+    }
+  ]
+}
