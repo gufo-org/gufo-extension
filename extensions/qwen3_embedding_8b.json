@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/qwen3-embedding-8b-gufo-extension",
   "base_model": "Qwen3-Embedding 8B",
-  "labs": ["Qwen"],
+  "labs": [
+    "Qwen"
+  ],
   "quantization": [
     "Q8_0"
   ],
@@ -19,6 +21,17 @@
     "qwen3-embedding-8b": "companion"
   },
   "releases": [
+    {
+      "version": "0.2.3",
+      "revision": "aa12c65486f1644442bd275cb6eac4c9b5e86185",
+      "digest": "sha256:043acedb953163341c3ee86eb63aa2b9589dbfb3f48853ebf39e69407285accd",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Batched requests run at about 750 to 770 tok/s against 1,096 tok/s for a single 128-word input; the cause was not investigated. Concurrency adds waiting time and no throughput. No llama.cpp reference was measured.",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "0.2.1",
       "revision": "d2fdd27da79696b30298cd7abaec1a5c557a8744",
