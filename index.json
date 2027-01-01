@@ -2494,6 +2494,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:a95af0966c328d56343cd0bdf3dde7368705e7c23944ededf80bb11a82c84615",
+          "notes": "The code of 0.1.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. REAX returns no `usage.input_tokens`, and `model-bench` stops without it. The runs used its own decision runner with that one check removed; no token rate is recorded. Image and audio points are unsupported because the model takes text only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3b8deeb1f92b936f923a6bf7a76292102003d3be",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:c4c09c5280087715f6f56dc4511dec18039260f33e3b56c387be6197abe22614",
           "notes": "Check mapped extents before NVFP4 uploads and remove unused files from the weight lock. Update attribution and build inputs. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
