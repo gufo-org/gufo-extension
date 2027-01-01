@@ -22,6 +22,28 @@
   },
   "releases": [
     {
+      "version": "1.1.1",
+      "revision": "c6bcd8001a4d5f649aaf7dbbeb481471717ed7d2",
+      "digest": "sha256:7a8a11a9eb883f5c7699dafcdaa59fa8cc856af37c978724c7f3dc57b20aa618",
+      "api_version": ">= 0.3.92, < 0.3.155",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 1.1.0, with the extension API range raised to allow Gufo 0.46.0. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.46.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 673.79 to 414.96 tok/s prefill and 24.46 to 21.82 tok/s decode, or 29.98 to 27.44 tok/s with one-token MTP drafts, within -1.1 % to +0.8 % of 1.1.0's on Gufo 0.45.0. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
+      "version": "1.1.0",
+      "revision": "b13b864a8a323081f931b3ac4dff80429520e71f",
+      "digest": "sha256:b0715af9336deeb927993c0ff62ea073783bc6fb9e73fe183247b28a877458c2",
+      "api_version": ">= 0.3.92, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The vendored ggml moves to llama.cpp 627e27c65c, the router runs as ggml's fused top-k kernel with every expert resident, and prefill passes of 512 tokens or more run their big matmuls through hipBLASLt and, for the routed experts, an F16 WMMA kernel. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.45.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 674.36 to 415.31 tok/s prefill (+37.0 % to +57.9 % over 1.0.0), and 24.73 to 21.94 tok/s decode (+3.0 % to +3.8 %), or 30.15 to 27.56 tok/s with one-token MTP drafts (-2.3 % to +1.8 %). --prefill-ubatch above 2048 now loads. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
       "version": "1.0.0",
       "revision": "90a1eb304d795623a350ead4c1821f5e27775b2d",
       "digest": "sha256:19beaf8e582da882a7609567c50b2aeec44163bd5c961f182c3bd1263696d73f",
