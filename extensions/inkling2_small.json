@@ -9,6 +9,9 @@
   ],
   "source": "https://github.com/spragnode/inkling2-small-gufo",
   "base_model": "Inkling 2 Small",
+  "labs": [
+    "Thinking Machines"
+  ],
   "quantization": [
     "UD-IQ3_XXS"
   ],
@@ -17,6 +20,9 @@
     "prompt-lookup"
   ],
   "image_input": true,
+  "classes": {
+    "inkling-2-small": "large-moe"
+  },
   "releases": [
     {
       "version": "0.2.0",

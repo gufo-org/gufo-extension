@@ -868,6 +868,9 @@
     },
     "inkling2_small": {
       "base_model": "Inkling 2 Small",
+      "classes": {
+        "inkling-2-small": "large-moe"
+      },
       "description": "Inkling 2 Small, text and pictures, split over two Strix Halo machines",
       "drafting": [
         "dspark",
@@ -875,6 +878,9 @@
       ],
       "homepage": "https://github.com/spragnode/inkling2-small-gufo",
       "image_input": true,
+      "labs": [
+        "Thinking Machines"
+      ],
       "license": "MIT",
       "maintainers": [
         "@spragnode"
