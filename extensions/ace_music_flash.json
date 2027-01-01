@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "ace_music_flash",
+  "description": "ACE Music V1 Flash song generation: a description and lyrics to a 48 kHz stereo song on Strix Halo",
+  "homepage": "https://github.com/yelliver/ace-music-flash-gufo-extension",
+  "license": "Apache-2.0",
+  "maintainers": ["@yelliver"],
+  "source": "https://github.com/yelliver/ace-music-flash-gufo-extension",
+  "base_model": "ACE Music V1 Flash",
+  "labs": ["ACE Studio"],
+  "quantization": ["BF16"],
+  "drafting": [],
+  "image_input": false,
+  "classes": {
+    "ace-music-v1-flash": "studio"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "revision": "c4f3f4fdefa40c3372ec305062c941137b7c9797",
+      "digest": "sha256:78ff6dd6eba866b1023a584d469c9dc836c22bfdf9c578ace67d1e66cd59462c",
+      "api_version": ">= 0.3.141",
+      "platforms": ["windows"],
+      "notes": "Provider ace-music-flash of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model ID ace-music-v1-flash. Declares prompt, lyrics, language, duration (1 to 600 s), score, plan_only, steps (1 to 100), seed and gufo.write_score; everything else returns 400. The BF16 weights are not bundled: gufo model install ace-music-v1-flash fetches ACE-Music/ACE-Music-V1-Flash from Hugging Face under the ACE Music agreement (attribution required; a separate license above USD 500,000 yearly revenue). The language model's weights are packed to 12 bits without loss. GPU-validated on Strix Halo (gfx1151, Windows): a 30 s song in 49.5 s, load 9.4 s, 12501 MiB; the same request and seed give the same audio.",
+      "benchmarks": "docs/benchmarks.json"
+    }
+  ]
+}
