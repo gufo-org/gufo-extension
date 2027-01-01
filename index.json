@@ -851,6 +851,43 @@
       ],
       "source": "https://github.com/mecattaf/ideogram46-gufo-extension"
     },
+    "inkling2_small": {
+      "base_model": "Inkling 2 Small",
+      "classes": {
+        "inkling-2-small": "large-moe"
+      },
+      "description": "Inkling 2 Small, text and pictures, split over two Strix Halo machines",
+      "drafting": [
+        "dspark",
+        "prompt-lookup"
+      ],
+      "homepage": "https://github.com/spragnode/inkling2-small-gufo",
+      "image_input": true,
+      "labs": [
+        "Thinking Machines"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@spragnode"
+      ],
+      "quantization": [
+        "UD-IQ3_XXS"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:4e5fb1982a92dcc36c54de627b0653545ccb771e7c8c1917695ec0c6ef96b3ff",
+          "notes": "Two machines joined by USB4, 128 GB each, one conversation. With the DSpark drafter, at 4,096 and 262,144 tokens of context: reading 919 and 538 tokens a second, writing 37 and 26. Measured on December 30, 2026, see docs/benchmarks.json.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9aa017df1b8619033b11149e11aaed661de759d0",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/spragnode/inkling2-small-gufo"
+    },
     "kolibri1": {
       "base_model": "Kolibri 1.1",
       "classes": {

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "inkling2_small",
+  "description": "Inkling 2 Small, text and pictures, split over two Strix Halo machines",
+  "homepage": "https://github.com/spragnode/inkling2-small-gufo",
+  "license": "MIT",
+  "maintainers": [
+    "@spragnode"
+  ],
+  "source": "https://github.com/spragnode/inkling2-small-gufo",
+  "base_model": "Inkling 2 Small",
+  "labs": [
+    "Thinking Machines"
+  ],
+  "quantization": [
+    "UD-IQ3_XXS"
+  ],
+  "drafting": [
+    "dspark",
+    "prompt-lookup"
+  ],
+  "image_input": true,
+  "classes": {
+    "inkling-2-small": "large-moe"
+  },
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "9aa017df1b8619033b11149e11aaed661de759d0",
+      "digest": "sha256:4e5fb1982a92dcc36c54de627b0653545ccb771e7c8c1917695ec0c6ef96b3ff",
+      "api_version": ">= 0.3.122, < 0.3.155",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Two machines joined by USB4, 128 GB each, one conversation. With the DSpark drafter, at 4,096 and 262,144 tokens of context: reading 919 and 538 tokens a second, writing 37 and 26. Measured on December 30, 2026, see docs/benchmarks.json.",
+      "benchmarks": "docs/benchmarks.json"
+    }
+  ]
+}
