@@ -1370,6 +1370,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.138, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:a6965f91b45ca65722d39eb0daa2813d1c5f305bd45375dc5f123846b3c40f77",
+          "notes": "The code of 2.0.0, with the extension API range raised to allow Gufo 0.46.0. In model-bench on Gufo 0.46.0, prefill is within -1.8 % to +4.2 % of 2.0.0's on Gufo 0.45.0, and decode within -3.7 % to -0.7 %; with DSpark, decode moves with the drafts accepted per step. In Portuguese and Chinese, the pruned model does worse than the full one (it mixes English words into the answers).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c6bad62a4fd095f4e703f2832cad32a0ec273d76",
+          "version": "2.0.1"
+        },
+        {
           "api_version": ">= 0.3.138, < 0.3.139",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:331926217ff7da98efe5588b06ca165fa4f076e0d84ec2332d0bdef53c3c4d43",
