@@ -1101,6 +1101,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:9aa633a82f4260eb015f5a9bffee784c7de7c265da615974a01d3db572b1b692",
+          "notes": "The code of 0.2.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The BF16 model, image requests and a llama.cpp reference were not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "323bdd9b7bd185aff9610609af0f795899392494",
+          "version": "0.2.4"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:ed2ebe83c0026d84e16f49dd5cdf4f96ed8d8ffa9fbf189b887dbba653fdfecd",
           "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
