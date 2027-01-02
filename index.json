@@ -809,6 +809,40 @@
       ],
       "source": "https://github.com/D3rPapst/3d-hunyuan-gufo-extension"
     },
+    "heartmula": {
+      "base_model": "HeartMuLa 3B",
+      "classes": {
+        "heartmula-3b": "studio"
+      },
+      "description": "HeartMuLa 3B song generation: style tags and lyrics to a 48 kHz stereo song on Strix Halo",
+      "drafting": [],
+      "homepage": "https://github.com/yelliver/heartmula-gufo-extension",
+      "image_input": false,
+      "labs": [
+        "HeartMuLa"
+      ],
+      "license": "Apache-2.0",
+      "maintainers": [
+        "@yelliver"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.144",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:cbeae2b07d18397c738d9800fb75da239dd4828d73f87463d2aacec81d0f8ff7",
+          "notes": "Provider heartmula of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model ID heartmula-3b, options --model, --heartcodec-model and --heartmula-tokenizer. Declares prompt, lyrics, duration (at most 240 s), guidance (1 to 20), steps (1 to 100), seed, gufo.top_k and gufo.temperature; everything else returns 400. The weights are not bundled: gufo model install heartmula-3b fetches HeartMuLa/HeartMuLa-oss-3B-happy-new-year, HeartMuLa/HeartCodec-oss-20260123 and HeartMuLa/HeartMuLaGen from Hugging Face under Apache 2.0. The files store FP32; the language model runs with BF16 weights, packed to 12 bits without loss, and the codec in FP32, the precision of the official program. GPU-validated on Strix Halo (gfx1151, Windows): a 34 s song in 41.8 s, load 12.6 s, 13444 MiB; the same request and seed give the same audio.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "61e88be65132dff382b8cd0749c15da78c4cda6c",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/yelliver/heartmula-gufo-extension"
+    },
     "hy4flash": {
       "base_model": "Hy4.1 Flash and Hy4 Flash",
       "classes": {
