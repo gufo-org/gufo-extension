@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "name": "gufo3d",
+  "description": "Image to 3D on Strix Halo with HIP: TripoSG and TRELLIS.2 plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB). The Hi3D port (provider hi3d only) is licensed under the Hi3D Open License Agreement 1.0, not MIT",
+  "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
+  "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Hi3D-Open-License-1.0",
+  "maintainers": [
+    "@D3rPapst"
+  ],
+  "source": "https://github.com/D3rPapst/3d-gufo-extension",
+  "base_model": "TripoSG, TRELLIS.2, Hi3D, Direct3D-V3",
+  "labs": [
+    "VAST",
+    "Microsoft"
+  ],
+  "quantization": [
+    "BF16",
+    "FP32"
+  ],
+  "drafting": [],
+  "image_input": true,
+  "classes": {
+    "triposg": "studio",
+    "trellis2": "studio",
+    "hi3d": "studio",
+    "direct3d-v3": "studio"
+  },
+  "releases": [
+    {
+      "version": "0.4.0",
+      "revision": "780c5295d967cf634598a213784b3bbeb20f3421",
+      "digest": "sha256:c1e1eb409e4bae52fae977c4e59775b5939d47b6ef3ba65719a1f1698d4f7539",
+      "api_version": ">= 0.3.82",
+      "platforms": [
+        "windows"
+      ],
+      "notes": "First listed release of the core package: providers triposg, trellis2, hi3d and direct3d. The ports of Tencent's Hunyuan3D sources are not part of this package, nor is TripoSG's optional FlashVDM-derived flash decoder path. Only the hi3d provider uses src/models/hi3d, which is under the Hi3D Open License Agreement 1.0 (distribution conditions of section 4, \"Powered by Hi3D 1.0\" for commercial products, separate licence above 200,000 monthly active users or USD 1,000,000 monthly revenue); the DINOv3 encoder ports follow DINOv3ViTModel of Hugging Face Transformers (Apache-2.0), the DINOv3 License applies to the weights, which are not bundled. TripoSG: resolution 1024 by default, 1536 and 2048 new, local surface level, blob guard and removal of loose parts. TRELLIS.2: narrow-band remesh before decimation, texture sampled on the raw decoder surface, metallic_scale. Request input is checked: GLB readers check every index, size and offset; images with a side above 8192 px are refused; Hi3D's voxeliser needs one bit per voxel whatever the face count. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows, hi3d and direct3d-v3 refining the triposg result; mean wall time triposg 336 s, trellis2 59 s, hi3d 298 s and direct3d-v3 302 s (two objects each; the cup did not finish within the time limit); loading time not measured. Weights are not bundled.",
+      "benchmarks": [
+        "docs/benchmarks/triposg/benchmarks.json",
+        "docs/benchmarks/trellis2/benchmarks.json",
+        "docs/benchmarks/hi3d/benchmarks.json",
+        "docs/benchmarks/direct3d-v3/benchmarks.json"
+      ]
+    }
+  ]
+}
