@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/medgemma-gufo-extension",
   "base_model": "MedGemma 2",
-  "labs": ["Google"],
+  "labs": [
+    "Google"
+  ],
   "quantization": [
     "BF16",
     "Q8_0"
@@ -21,6 +23,17 @@
     "medgemma-2-26b-a4b-it-q8_0": "medium-moe"
   },
   "releases": [
+    {
+      "version": "0.2.4",
+      "revision": "323bdd9b7bd185aff9610609af0f795899392494",
+      "digest": "sha256:9aa633a82f4260eb015f5a9bffee784c7de7c265da615974a01d3db572b1b692",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.2.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The BF16 model, image requests and a llama.cpp reference were not measured.",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "0.2.2",
       "revision": "180c33dab31f91557dfac33eedfca39f715df58d",

@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
   "base_model": "Qwen3Guard 0.6B, 4B, 8B, Qwen3-4B-SafeRL",
-  "labs": ["Qwen"],
+  "labs": [
+    "Qwen"
+  ],
   "quantization": [
     "BF16",
     "Q8_0 x2 (NPU)"
@@ -26,6 +28,20 @@
     "qwen3-4b-saferl": "companion"
   },
   "releases": [
+    {
+      "version": "0.3.3",
+      "revision": "658bc6d8780c7d90ff298bd82f92786ae6238607",
+      "digest": "sha256:8ed8329fdaa32431307e47ae18dde26600ae550a82361c9b6bef8d246623e6f6",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.3.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because these models answer no noul, choice or score questions. The 4B, 8B and SafeRL models and Stream's reply streaming were not measured. Stream refuses the 4,096-word text at its default limit.",
+      "benchmarks": [
+        "docs/qwen3guard-gen-0.6b/benchmarks.json",
+        "docs/qwen3guard-stream-0.6b/benchmarks.json"
+      ]
+    },
     {
       "version": "0.3.1",
       "revision": "de9c3178b7b1e4783f290c8c50e7c1e76a964246",

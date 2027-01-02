@@ -80,69 +80,6 @@
       ],
       "source": "https://github.com/mecattaf/call-diarization-gufo-extension"
     },
-    "clef2": {
-      "base_model": "Clef-2",
-      "classes": {
-        "clef-2": "companion"
-      },
-      "description": "Cloudflare's Clef-2 decision model (choice, yes/no and score questions over a JSON state, text) as a decision provider on the GPU (HIP, gfx1151), from the official release files",
-      "drafting": [],
-      "homepage": "https://github.com/mecattaf/clef2-gufo-extension",
-      "image_input": false,
-      "labs": [
-        "Cloudflare"
-      ],
-      "license": "MIT AND Apache-2.0",
-      "maintainers": [
-        "@mecattaf"
-      ],
-      "quantization": [
-        "Q8_0"
-      ],
-      "releases": [
-        {
-          "api_version": ">= 0.3.113, < 0.3.114",
-          "digest": "sha256:ee0eb9829a624c61d99228601cc5043a3dab6a6f2b84b04260b0daa5659aeeb0",
-          "notes": "Uses the experimental Qwen4 family header from Gufo #2122 for both Traits() and rocm::Ops(). Fixes configuration of the CPU tests with HIP disabled. Targets API 0.3.113 only. The original weights and optional Q8_0 path retain their previous probability limitations. See docs/Q8.md.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "edef270dc344a5645141ff8850c6d1a81ffba624",
-          "version": "0.2.1"
-        },
-        {
-          "api_version": ">= 0.3.111, < 0.3.112",
-          "digest": "sha256:29b202bd3b017512f8c8ed7f1c68ed3201858fd39426a98dc165ec4ee8c18272",
-          "notes": "Adds an optional prepared ggml-org Clef-2 Q8_0 GGUF alongside the original Cloudflare files. See docs/Q8.md. Linux HIP with hipBLAS on Gufo API 0.3.111. On gfx1151 all 23 top answers matched the BF16 reference. Q8 mean and maximum absolute probability differences were 0.0215 and 0.3219, exceeding both G3 limits. See the 0.2.0 release asset for the comparison.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "4740af2dff8735633b91e5dfc258810d31c9d6aa",
-          "version": "0.2.0"
-        },
-        {
-          "api_version": ">= 0.3.111, < 0.3.112",
-          "digest": "sha256:bab664a7fea89131564ecf768e591dd1ccf324d611ef28acef890c90a7b439db",
-          "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.111 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo 1669d55c. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.2 release asset for per-question measurements.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "3522176322c35738b14cb8eb8c11a5460188f067",
-          "version": "0.1.2"
-        },
-        {
-          "api_version": ">= 0.3.110, < 0.3.111",
-          "digest": "sha256:e9ce9749eacc1ae84afb50c01948117f0db19483a9998446a3584cb973dbf31c",
-          "notes": "Text-only decision provider on HIP with hipBLAS. Loads Cloudflare/clef-2 with Q8_0 experts, F16 dense projections and a float32 joint head. Requires Gufo API 0.3.110 because the Qwen4 engine bindings depend on private declarations. Built and installed offline on Linux with Gufo e7b6c36e. On gfx1151 the installed module answered all eight requests with the same 23 answers as the parity test. All 22 high-margin answers matched the official BF16 reference. Mean probability difference 0.0140, maximum 0.1251. G3 misses the 0.05 maximum gate. See the 0.1.1 release asset for per-question measurements.",
-          "platforms": [
-            "linux"
-          ],
-          "revision": "91994ee65d7e0c7bde59322800636db2b70b4e16",
-          "version": "0.1.1"
-        }
-      ],
-      "source": "https://github.com/mecattaf/clef2-gufo-extension"
-    },
     "cohere_transcribe": {
       "base_model": "Cohere Transcribe 2",
       "classes": {
@@ -638,6 +575,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:d7be7a492abbe14bb1d38f57d6f0df91cbe06bc9d6b131c545373a38411c93e6",
+          "notes": "The code of 0.1.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. Only the 270M model was measured, not the 27B.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "38cc09c652abcd49bb7e72cdae076b97dbd0e084",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:9ccfcb800993aa57a8a5de111743abb95be0db7df9124109245f6fb51a30cdbf",
           "notes": "Correct the engine description and distinguish BF16 checkpoint storage from the F16 GPU representation. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
@@ -683,6 +631,20 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111",
+          "benchmarks": [
+            "docs/docling/benchmarks.json",
+            "docs/vision/benchmarks.json"
+          ],
+          "digest": "sha256:f866fd2458951c1b614db858b785859f47e1e1b6bd2dda1b16aaae216bcf00d7",
+          "notes": "The code of 0.1.3 without the upper API bound, with benchmarks measured on Gufo 0.46.0. No image was sent, although both are image models, so these numbers describe text decoding only. Depths 4,096 to 32,768 are marked unsupported: the extension does not reuse a cached prefix that a new turn extends. Docling's MTP drafting was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c8c1a71f2aa2b6326a3d5bf1da41dd743ec55f09",
+          "version": "0.1.5"
+        },
         {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:47cacda01be1b6708fae0c35c92da881af937e573c351f02904f0bedb1ce1d36",
@@ -834,6 +796,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:b8d53ce0fd5829c88eea362e2040b92b4bd6b026e6fdc7a37f4d6ed830f96b22",
+          "notes": "The code of 0.1.3 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Depths 4,096 to 32,768 are marked unsupported: `model-bench` could not establish a cached prefix, and the context for the deepest one does not fit beside the weights. Two and four users are marked unsupported by hand: the runner serializes sessions, so `model-bench`'s summed decode rate (29.0 and 58.0 tok/s) is not throughput. The reasons are in the file.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "702af9c5aeb276d09057cdde409fd9b332711849",
+          "version": "0.1.5"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:70fffa147c5fe5e2c23b9af975972df633a3dcb3c55dcb8044585c84bfd7710f",
           "notes": "Declare the ROCm and Rust build requirements and refresh the Gufo flake pin. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2.",
@@ -887,6 +860,18 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.122",
+          "benchmarks": "docs/benchmarks.json",
+          "benchmarks_carried_over": "Only api_version, version and Markdown change since 0.1.1; no code changes",
+          "digest": "sha256:06f74813e1227b7ae79b21158d44bd91c422bd0f341ba64170e3d04e014a3e4f",
+          "notes": "Removes the upper API bound, so Gufo releases after 0.44.0 can install it. No code changes since 0.1.1. Compiled and loaded on Gufo 0.46.0 (API 0.3.154); quality gates and benchmarks are 0.1.1's, measured on Gufo 0.44.0. Still uses two experimental extension headers (staged weight upload, free-memory query).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5f08936a6b2764e4dd14fc817996f9e45aa5d7c4",
+          "version": "0.1.2"
+        },
+        {
           "api_version": ">= 0.3.122, < 0.3.123",
           "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:2ede3ffd1bbb24cb64985cb4dff70de612339291f07d7986d74a0c360e3b188c",
@@ -899,6 +884,43 @@
         }
       ],
       "source": "https://github.com/mecattaf/ideogram46-gufo-extension"
+    },
+    "inkling2_small": {
+      "base_model": "Inkling 2 Small",
+      "classes": {
+        "inkling-2-small": "large-moe"
+      },
+      "description": "Inkling 2 Small, text and pictures, split over two Strix Halo machines",
+      "drafting": [
+        "dspark",
+        "prompt-lookup"
+      ],
+      "homepage": "https://github.com/spragnode/inkling2-small-gufo",
+      "image_input": true,
+      "labs": [
+        "Thinking Machines"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@spragnode"
+      ],
+      "quantization": [
+        "UD-IQ3_XXS"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:4e5fb1982a92dcc36c54de627b0653545ccb771e7c8c1917695ec0c6ef96b3ff",
+          "notes": "Two machines joined by USB4, 128 GB each, one conversation. With the DSpark drafter, at 4,096 and 262,144 tokens of context: reading 919 and 538 tokens a second, writing 37 and 26. Measured on December 30, 2026, see docs/benchmarks.json.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9aa017df1b8619033b11149e11aaed661de759d0",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/spragnode/inkling2-small-gufo"
     },
     "kolibri1": {
       "base_model": "Kolibri 1.1",
@@ -1186,6 +1208,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:9aa633a82f4260eb015f5a9bffee784c7de7c265da615974a01d3db572b1b692",
+          "notes": "The code of 0.2.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The BF16 model, image requests and a llama.cpp reference were not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "323bdd9b7bd185aff9610609af0f795899392494",
+          "version": "0.2.4"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:ed2ebe83c0026d84e16f49dd5cdf4f96ed8d8ffa9fbf189b887dbba653fdfecd",
           "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
@@ -1250,6 +1283,28 @@
         "BPW2.5"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.92, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:7a8a11a9eb883f5c7699dafcdaa59fa8cc856af37c978724c7f3dc57b20aa618",
+          "notes": "The code of 1.1.0, with the extension API range raised to allow Gufo 0.46.0. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.46.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 673.79 to 414.96 tok/s prefill and 24.46 to 21.82 tok/s decode, or 29.98 to 27.44 tok/s with one-token MTP drafts, within -1.1 % to +0.8 % of 1.1.0's on Gufo 0.45.0. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c6bcd8001a4d5f649aaf7dbbeb481471717ed7d2",
+          "version": "1.1.1"
+        },
+        {
+          "api_version": ">= 0.3.92, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:b0715af9336deeb927993c0ff62ea073783bc6fb9e73fe183247b28a877458c2",
+          "notes": "The vendored ggml moves to llama.cpp 627e27c65c, the router runs as ggml's fused top-k kernel with every expert resident, and prefill passes of 512 tokens or more run their big matmuls through hipBLASLt and, for the routed experts, an F16 WMMA kernel. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.45.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 674.36 to 415.31 tok/s prefill (+37.0 % to +57.9 % over 1.0.0), and 24.73 to 21.94 tok/s decode (+3.0 % to +3.8 %), or 30.15 to 27.56 tok/s with one-token MTP drafts (-2.3 % to +1.8 %). --prefill-ubatch above 2048 now loads. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "b13b864a8a323081f931b3ac4dff80429520e71f",
+          "version": "1.1.0"
+        },
         {
           "api_version": ">= 0.3.92, < 0.3.139",
           "benchmarks": "docs/benchmarks.json",
@@ -1385,6 +1440,17 @@
         "UD-IQ2_XXS"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.138, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:a6965f91b45ca65722d39eb0daa2813d1c5f305bd45375dc5f123846b3c40f77",
+          "notes": "The code of 2.0.0, with the extension API range raised to allow Gufo 0.46.0. In model-bench on Gufo 0.46.0, prefill is within -1.8 % to +4.2 % of 2.0.0's on Gufo 0.45.0, and decode within -3.7 % to -0.7 %; with DSpark, decode moves with the drafts accepted per step. In Portuguese and Chinese, the pruned model does worse than the full one (it mixes English words into the answers).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c6bad62a4fd095f4e703f2832cad32a0ec273d76",
+          "version": "2.0.1"
+        },
         {
           "api_version": ">= 0.3.138, < 0.3.139",
           "benchmarks": "docs/benchmarks.json",
@@ -1863,6 +1929,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:76dcd6f4bfcc015b292e731c79bcfb7132f5a073091b551ffc12747b3d132094",
+          "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. The server reports no token count, so there is no token rate.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ecfb0a6cd09d33c9d885266af68b34f46d40bcc2",
+          "version": "0.2.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:54f8c325803bd245e299d15c22272bd63f52b64a26bbb8b680cbb86c04d68dc2",
           "notes": "Declare the Rust toolchain and cover the Q8 header and arena size contract. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0.",
@@ -2029,6 +2106,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:50e367631c773f039dcc76595cd060720ede16d9d8ce1bbeb4dba67b7caba52b",
+          "notes": "The code of 0.1.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. Only the Q4 model was measured, not the Q8.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "14f69ed3595dd9b8973726da2f4f6b67df95ad07",
+          "version": "0.1.4"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:4bd147204a5ca32ac5c819cbae9dd30689e646a88f83c75a7b89bc76a6ad59b5",
           "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions.",
@@ -2129,6 +2217,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:526d72beeb5f0850696c5d1bce012bcc10657d571eaa712ac32c1a291a2de0b9",
+          "notes": "The code of 0.1.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Concurrent requests take turns, so concurrency adds waiting time and no throughput. No llama.cpp reference was measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "b38ca86581a65fcd82a393b35f7061d3486e08a0",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:a5ea24ac564f2f09bc024b5b6ed675d341b844c5a5bd30ebe65e539b9f64ac42",
           "notes": "Bound prompt configuration reads to 1 MiB before parsing and declare the HIP runtime dependency. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
@@ -2171,6 +2270,17 @@
         "Q8_0"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:043acedb953163341c3ee86eb63aa2b9589dbfb3f48853ebf39e69407285accd",
+          "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Batched requests run at about 750 to 770 tok/s against 1,096 tok/s for a single 128-word input; the cause was not investigated. Concurrency adds waiting time and no throughput. No llama.cpp reference was measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "aa12c65486f1644442bd275cb6eac4c9b5e86185",
+          "version": "0.2.3"
+        },
         {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:3ade816827826d258feaa4cd1995db3519846edb8436206580e4272d4e03c0ed",
@@ -2222,6 +2332,20 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": [
+            "docs/qwen3guard-gen-0.6b/benchmarks.json",
+            "docs/qwen3guard-stream-0.6b/benchmarks.json"
+          ],
+          "digest": "sha256:8ed8329fdaa32431307e47ae18dde26600ae550a82361c9b6bef8d246623e6f6",
+          "notes": "The code of 0.3.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because these models answer no noul, choice or score questions. The 4B, 8B and SafeRL models and Stream's reply streaming were not measured. Stream refuses the 4,096-word text at its default limit.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "658bc6d8780c7d90ff298bd82f92786ae6238607",
+          "version": "0.3.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:81cbfeea7603b01ae59cd890b3bc0eeba9df916dedc980a046d8b12997fcac48",
           "notes": "Use explicit weight locations and document SafeRL as a bounded greedy decision provider. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.3.0.",
@@ -2269,7 +2393,7 @@
       "classes": {
         "qwen3-reranker-4b": "companion"
       },
-      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 7,574-8,467 tokens/s at 1-8 streams, 6.87x-7.70x over llama.cpp b13171",
+      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 8,367-9,647 tokens/s at 1-8 streams, 3.06x-3.71x over llama.cpp b13368",
       "drafting": [],
       "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "image_input": false,
@@ -2284,6 +2408,17 @@
         "BF16"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:3ab557ea2acfa0e42be32114098a75ebf942d1d2d75e871fb69f59af4fa2fe27",
+          "notes": "Certified 2026-12-31 on stock Gufo v0.46.0 (gfx1151): 8,367-9,647 tok/s at 1-8 streams, 3.06x-3.71x llama.cpp b13368 over identical corpus bytes, +32.0% to +72.4% at every input-length rung to 8,192 tok/document. FP32 golden parity PASS: Spearman 1.0, zero rank flips, mean margin 0.0077. Cold ready 2.02 s, peak device memory 12.80 GiB. Source MIT; weights Apache-2.0 via gufo model install, not bundled.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "4da4051cafee38d46cef88da961f732e3f4cd06b",
+          "version": "0.6.0"
+        },
         {
           "api_version": ">= 0.3.111",
           "benchmarks": "docs/benchmarks.json",
@@ -2350,6 +2485,17 @@
         "Q8_0"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:4dfdc69bebfdcc960ad4208e6d62e5a704924a59b3eb84d8c96538ddce4ca1f1",
+          "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The optional Q8_0 form was not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9b9fd0594030a895c8d235d87555ca2cd8cef9bf",
+          "version": "0.2.3"
+        },
         {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:e5ac4f89510ea253718113fbab39d908de9b992b6b5548a29656aecfe0b990cc",
@@ -2441,6 +2587,20 @@
         "Q8_0"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.111",
+          "benchmarks": [
+            "docs/embedding/benchmarks.json",
+            "docs/reranker/benchmarks.json"
+          ],
+          "digest": "sha256:d0fd43dd192e2c4348d3301c225d8ba879745cb2e835d0eb3d356f292ff1e6d7",
+          "notes": "The code of 0.2.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. Text inputs only. Image inputs, the Q8_0 embedding and the BF16 reranker were not measured.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "ed8f00271a3a4615bc92a202e843f86d2c289290",
+          "version": "0.2.4"
+        },
         {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:e3587d8bf1b23e8c82219171b79556ed95c27b60d339a7e4187abce5241a4178",
@@ -2579,6 +2739,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.111",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:a95af0966c328d56343cd0bdf3dde7368705e7c23944ededf80bb11a82c84615",
+          "notes": "The code of 0.1.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. REAX returns no `usage.input_tokens`, and `model-bench` stops without it. The runs used its own decision runner with that one check removed; no token rate is recorded. Image and audio points are unsupported because the model takes text only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3b8deeb1f92b936f923a6bf7a76292102003d3be",
+          "version": "0.1.3"
+        },
+        {
           "api_version": ">= 0.3.111, < 0.3.112",
           "digest": "sha256:c4c09c5280087715f6f56dc4511dec18039260f33e3b56c387be6197abe22614",
           "notes": "Check mapped extents before NVFP4 uploads and remove unused files from the weight lock. Update attribution and build inputs. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0.",
@@ -2624,12 +2795,12 @@
         {
           "api_version": ">= 0.3.141",
           "benchmarks": "docs/benchmarks.json",
-          "digest": "sha256:5da31692c636cebcca211580fbf7e8f56d9bd5dfaf98a8613680d182a462a138",
+          "digest": "sha256:ebd06641b2699be3645a0e0377486551910d102ea2f3e4519f227cf9402a5850",
           "notes": "First release. Source and weights are CC BY-NC 4.0: the ported tokenizer tables and chord spelling follow the upstream SheetSage2 code, whose repository is tagged cc-by-nc-4.0 (see THIRD_PARTY_NOTICES.md). The SheetSage2 and MERT-v2-FullSong snapshots are pinned in models.lock.json; gufo model install sheetsage2 fetches them.",
           "platforms": [
             "windows"
           ],
-          "revision": "1aeaffc5320cb00f255ac0362a168633bca6f0fc",
+          "revision": "e93df5fe053ae959e20d20d1f57c93f573ef8ed7",
           "version": "0.1.0"
         }
       ],
