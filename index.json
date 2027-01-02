@@ -1,5 +1,39 @@
 {
   "extensions": {
+    "ace_music_flash": {
+      "base_model": "ACE Music V1 Flash",
+      "classes": {
+        "ace-music-v1-flash": "studio"
+      },
+      "description": "ACE Music V1 Flash song generation: a description and lyrics to a 48 kHz stereo song on Strix Halo",
+      "drafting": [],
+      "homepage": "https://github.com/yelliver/ace-music-flash-gufo-extension",
+      "image_input": false,
+      "labs": [
+        "ACE Studio"
+      ],
+      "license": "Apache-2.0",
+      "maintainers": [
+        "@yelliver"
+      ],
+      "quantization": [
+        "BF16"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.144",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:bc3781dc52e1465610e1269d898807c7349b74eabe2e52fc2121d4427f1fd12e",
+          "notes": "Provider ace-music-flash of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model ID ace-music-v1-flash. Declares prompt, lyrics, language, duration (1 to 600 s), score, plan_only, steps (1 to 100), seed and gufo.write_score; everything else returns 400. The BF16 weights are not bundled: gufo model install ace-music-v1-flash fetches ACE-Music/ACE-Music-V1-Flash from Hugging Face under the ACE Music agreement (attribution required; a separate license above USD 500,000 yearly revenue or for a music generation service for others). The language model's weights are packed to 12 bits without loss. GPU-validated on Strix Halo (gfx1151, Windows): a 30 s song in 49.6 s, load 11.6 s, 12501 MiB; the same request and seed give the same audio.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "f8641a7cc8deee3e2ff0c3e8a59d3188bbc5aeab",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/yelliver/ace-music-flash-gufo-extension"
+    },
     "ace_step": {
       "base_model": "ACE-Step 1.5 XL",
       "classes": {
@@ -688,6 +722,93 @@
       ],
       "source": "https://github.com/mecattaf/granite-gufo-extension"
     },
+    "gufo3d": {
+      "base_model": "TripoSG, TRELLIS.2, Hi3D, Direct3D-V3",
+      "classes": {
+        "direct3d-v3": "studio",
+        "hi3d": "studio",
+        "trellis2": "studio",
+        "triposg": "studio"
+      },
+      "description": "Image to 3D on Strix Halo with HIP: TripoSG and TRELLIS.2 plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB). The Hi3D port (provider hi3d only) is licensed under the Hi3D Open License Agreement 1.0, not MIT",
+      "drafting": [],
+      "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "VAST",
+        "Microsoft"
+      ],
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Hi3D-Open-License-1.0",
+      "maintainers": [
+        "@D3rPapst"
+      ],
+      "quantization": [
+        "BF16",
+        "FP32"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.82",
+          "benchmarks": [
+            "docs/benchmarks/triposg/benchmarks.json",
+            "docs/benchmarks/trellis2/benchmarks.json",
+            "docs/benchmarks/hi3d/benchmarks.json",
+            "docs/benchmarks/direct3d-v3/benchmarks.json"
+          ],
+          "digest": "sha256:c1e1eb409e4bae52fae977c4e59775b5939d47b6ef3ba65719a1f1698d4f7539",
+          "notes": "First listed release of the core package: providers triposg, trellis2, hi3d and direct3d. The ports of Tencent's Hunyuan3D sources are not part of this package, nor is TripoSG's optional FlashVDM-derived flash decoder path. Only the hi3d provider uses src/models/hi3d, which is under the Hi3D Open License Agreement 1.0 (distribution conditions of section 4, \"Powered by Hi3D 1.0\" for commercial products, separate licence above 200,000 monthly active users or USD 1,000,000 monthly revenue); the DINOv3 encoder ports follow DINOv3ViTModel of Hugging Face Transformers (Apache-2.0), the DINOv3 License applies to the weights, which are not bundled. TripoSG: resolution 1024 by default, 1536 and 2048 new, local surface level, blob guard and removal of loose parts. TRELLIS.2: narrow-band remesh before decimation, texture sampled on the raw decoder surface, metallic_scale. Request input is checked: GLB readers check every index, size and offset; images with a side above 8192 px are refused; Hi3D's voxeliser needs one bit per voxel whatever the face count. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows, hi3d and direct3d-v3 refining the triposg result; mean wall time triposg 336 s, trellis2 59 s, hi3d 298 s and direct3d-v3 302 s (two objects each; the cup did not finish within the time limit); loading time not measured. Weights are not bundled.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "780c5295d967cf634598a213784b3bbeb20f3421",
+          "version": "0.4.0"
+        }
+      ],
+      "source": "https://github.com/D3rPapst/3d-gufo-extension"
+    },
+    "gufo3d_hunyuan": {
+      "base_model": "Hunyuan3D-2.1, Hunyuan3D-2mv",
+      "classes": {
+        "hunyuan3d-2.1": "studio",
+        "hunyuan3d-2.1-paint": "studio",
+        "hunyuan3d-2mv": "studio",
+        "hunyuan3d-2mv-turbo": "studio"
+      },
+      "description": "Hunyuan3D-2.1 shape, Hunyuan3D-2mv and Hunyuan3D-2.1 Paint on Strix Halo with HIP as object_generation providers, built on the gufo3d extension. NOT FOR THE EUROPEAN UNION, THE UNITED KINGDOM AND SOUTH KOREA: the code is licensed under the Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements, which do not apply in these regions. Needs gufo3d compiled into the same gufo; cannot be installed as a module",
+      "drafting": [],
+      "homepage": "https://github.com/D3rPapst/3d-hunyuan-gufo-extension",
+      "image_input": true,
+      "labs": [
+        "Tencent"
+      ],
+      "license": "LicenseRef-Tencent-Hunyuan-3D-2.1-Community AND LicenseRef-Tencent-Hunyuan-3D-2.0-Community AND MIT AND Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@D3rPapst"
+      ],
+      "quantization": [
+        "BF16",
+        "FP32"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.82",
+          "benchmarks": [
+            "docs/benchmarks/hunyuan3d-2.1/benchmarks.json",
+            "docs/benchmarks/hunyuan3d-2mv/benchmarks.json",
+            "docs/benchmarks/hunyuan3d-2mv-turbo/benchmarks.json",
+            "docs/benchmarks/hunyuan3d-2.1-paint/benchmarks.json"
+          ],
+          "digest": "sha256:9750f1e2144f16d0974c68e6efa2786f6e055d3cf2615837ffafb4866a3bb269",
+          "notes": "First release as its own package: providers hunyuan3d (model hunyuan3d-2.1), hunyuan3d_mv (hunyuan3d-2mv, hunyuan3d-2mv-turbo; one to four named views) and hy3dpaint (hunyuan3d-2.1-paint; textures an existing GLB). The Tencent Hunyuan 3D 2.1 and 2.0 Community License Agreements do not apply in the European Union, the United Kingdom and South Korea; their rules of use bind everyone who uses the code or converted weights. Depends on gufo3d 0.4.0 at revision 780c5295 (extension.json depends; the paint port reads meshes with gufo3d's GLB scene reader, so older gufo3d revisions do not build with it) and links its gufo::gufo3d_* exports, so both are compiled into gufo with GUFO_EXTENSION_DIRS; gufo extension install refuses it because modules cannot depend on an extension outside Gufo's tree. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows; mean wall time hunyuan3d-2.1 169 s, hunyuan3d-2mv 260 s (four views), hunyuan3d-2mv-turbo 69 s (four views; measured for time and memory only, quality not assessed), hunyuan3d-2.1-paint 155 s; loading time not measured. Weights are not bundled and not published.",
+          "platforms": [
+            "windows"
+          ],
+          "revision": "664665ac247a80fa76b9d6a52bfd6a7ee6d9c96e",
+          "version": "0.4.0"
+        }
+      ],
+      "source": "https://github.com/D3rPapst/3d-hunyuan-gufo-extension"
+    },
     "heartmula": {
       "base_model": "HeartMuLa 3B",
       "classes": {
@@ -908,6 +1029,17 @@
         "UD-IQ3_XXS"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.122, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:ba2fd241822bc224ac65edecce51f71d746d9d17dd9ebe9b7826413286020c9a",
+          "notes": "Checks what one machine gets from the other before using it, which 0.2.0 did not. Speeds are those of 0.2.0 to within 2%, measured on January 1, 2027, see docs/benchmarks.json.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d079d6174438152d6677bc50b1195e297fc3c6b6",
+          "version": "0.2.1"
+        },
         {
           "api_version": ">= 0.3.122, < 0.3.155",
           "benchmarks": "docs/benchmarks.json",
@@ -1623,6 +1755,18 @@
         "EXL3 2.18 bpw"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.120, < 0.3.139",
+          "benchmarks": "docs/benchmarks.json",
+          "benchmarks_carried_over": "The three models were measured with extension 0.1.3 on Gufo 0.44.0. Only documentation, artwork, the Gufo Nix pin and manifest version, API range and help text changed. The kernels, model locks, cache threshold and decoding paths are unchanged.",
+          "digest": "sha256:a2eec0a03e4fbb2f36a3df5ff9a60ad0f75325fdc6fa5db8c20ce299beb5ffc8",
+          "notes": "Adds Gufo 0.45.0 (API 0.3.138) support and retains Gufo 0.44.0 support. Verified an MTP prompt on the 2.18 bpw model with Gufo 0.45.0 on gfx1151.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "46cc45f92dd9a0ba57639a25a7709f03109b6a2d",
+          "version": "0.1.4"
+        },
         {
           "api_version": ">= 0.3.120, < 0.3.123",
           "benchmarks": "docs/benchmarks.json",
