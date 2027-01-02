@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "minimax_m31",
-  "description": "MiniMax-M3.1-Flash on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images and tool calls",
+  "description": "MiniMax-M3.1-Flash, primitive-ai's pruned build (84 of 128 routed experts per layer), on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images, tool calls and optional DSpark drafting",
   "homepage": "https://github.com/felladrin/minimax-m31-gufo-extension",
   "license": "MIT AND LicenseRef-MiniMax-Community-License",
   "maintainers": [
@@ -9,18 +9,42 @@
   ],
   "source": "https://github.com/felladrin/minimax-m31-gufo-extension",
   "base_model": "MiniMax-M3.1-Flash",
-  "labs": ["MiniMax"],
-  "quantization": [
-    "UD-IQ2_XXS",
-    "UD-IQ3_S"
+  "labs": [
+    "MiniMax"
   ],
-  "drafting": [],
+  "quantization": [
+    "UD-IQ2_XXS"
+  ],
+  "drafting": [
+    "dspark"
+  ],
   "image_input": true,
   "classes": {
-    "minimax-m31-iq2xxs": "frontier",
-    "minimax-m31-iq3s": "frontier"
+    "minimax-m31-pruned-285b-iq2xxs": "frontier"
   },
   "releases": [
+    {
+      "version": "2.0.1",
+      "revision": "c6bad62a4fd095f4e703f2832cad32a0ec273d76",
+      "digest": "sha256:a6965f91b45ca65722d39eb0daa2813d1c5f305bd45375dc5f123846b3c40f77",
+      "api_version": ">= 0.3.138, < 0.3.155",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 2.0.0, with the extension API range raised to allow Gufo 0.46.0. In model-bench on Gufo 0.46.0, prefill is within -1.8 % to +4.2 % of 2.0.0's on Gufo 0.45.0, and decode within -3.7 % to -0.7 %; with DSpark, decode moves with the drafts accepted per step. In Portuguese and Chinese, the pruned model does worse than the full one (it mixes English words into the answers).",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
+      "version": "2.0.0",
+      "revision": "921a5ab44c3aa685ce40ff263a0153a8b126ac00",
+      "digest": "sha256:331926217ff7da98efe5588b06ca165fa4f076e0d84ec2332d0bdef53c3c4d43",
+      "api_version": ">= 0.3.138, < 0.3.139",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Prefill about 2.5x and decode about 1.7x faster than 1.0.0 on the same file; serves only the pruned GGUF (Felladrin/gguf-MiniMax-M3.1-Flash-pruned-285B); optional DSpark drafter; requires Gufo 0.45.0. In Portuguese and Chinese, the pruned model does worse than the full one (it mixes English words into the answers).",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "1.0.0",
       "revision": "22b03249511b7d8be125a9fca400330c83c4abe6",

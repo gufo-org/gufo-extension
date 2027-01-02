@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/qwen3-reranker-8b-gufo-extension",
   "base_model": "Qwen3-Reranker 8B",
-  "labs": ["Qwen"],
+  "labs": [
+    "Qwen"
+  ],
   "quantization": [
     "BF16",
     "Q8_0"
@@ -20,6 +22,17 @@
     "qwen3-reranker-8b": "companion"
   },
   "releases": [
+    {
+      "version": "0.2.3",
+      "revision": "9b9fd0594030a895c8d235d87555ca2cd8cef9bf",
+      "digest": "sha256:4dfdc69bebfdcc960ad4208e6d62e5a704924a59b3eb84d8c96538ddce4ca1f1",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.2.1 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The optional Q8_0 form was not measured.",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "0.2.1",
       "revision": "9ccacf9659ad6e5070a47f2a5db89f8c95c8d6ee",

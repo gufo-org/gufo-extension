@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/granite-gufo-extension",
   "base_model": "IBM Granite",
-  "labs": ["IBM"],
+  "labs": [
+    "IBM"
+  ],
   "quantization": [
     "BF16"
   ],
@@ -22,6 +24,20 @@
     "granite-vision-5.0-4b": "small"
   },
   "releases": [
+    {
+      "version": "0.1.5",
+      "revision": "c8c1a71f2aa2b6326a3d5bf1da41dd743ec55f09",
+      "digest": "sha256:f866fd2458951c1b614db858b785859f47e1e1b6bd2dda1b16aaae216bcf00d7",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.1.3 without the upper API bound, with benchmarks measured on Gufo 0.46.0. No image was sent, although both are image models, so these numbers describe text decoding only. Depths 4,096 to 32,768 are marked unsupported: the extension does not reuse a cached prefix that a new turn extends. Docling's MTP drafting was not measured.",
+      "benchmarks": [
+        "docs/docling/benchmarks.json",
+        "docs/vision/benchmarks.json"
+      ]
+    },
     {
       "version": "0.1.3",
       "revision": "7301228201857e95d6fbd4ddcd5b353c8bf3912b",
