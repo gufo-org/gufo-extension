@@ -981,6 +981,17 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.154",
+          "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:7cbae1d673b31bc961cf6f147f50dd67fe2158e1f7b4dc4fb1b86f7c6294e6e5",
+          "notes": "Adds --ideogram46-magic-prompt (off by default), written by @starnix74: rewrites plain prompts of generations and edits into JSON captions with the model's own magic prompt LoRA, an optional model component of 2.9 GB. Needs Gufo 0.46.0. With the option off, images are byte-identical to 0.1.2's. Benchmarks are measured with the option off.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "a35f1171429264d67e741ec602009d5b5e0817b1",
+          "version": "0.2.0"
+        },
+        {
           "api_version": ">= 0.3.122",
           "benchmarks": "docs/benchmarks.json",
           "benchmarks_carried_over": "Only api_version, version and Markdown change since 0.1.1; no code changes",
