@@ -18,6 +18,17 @@
   },
   "releases": [
     {
+      "version": "0.2.1",
+      "revision": "cfb428c6243437959a7f7b6442c4423ed2bd6443",
+      "digest": "sha256:8c0acf091b6d16fda38cc599b9c09c28f004bd2cd71a8b2223f48f05728f6cac",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.2.0, with benchmarks measured on Gufo 0.46.0 (API 0.3.154). The standard text suites are unsupported: the model takes one image and a fixed prompt, so image requests have their own suite. Known limit: a load from a cold page cache under heavy IO can hang; the README has the workaround.",
+      "benchmarks": "docs/benchmarks.json"
+    },
+    {
       "version": "0.2.0",
       "revision": "8770ca921f5744f0486aec249f1b583ea9cb4efd",
       "digest": "sha256:717c6885aef3bab18e9d20d1bd029cbd8feaab6b1ffa7783f241faa03c251210",
