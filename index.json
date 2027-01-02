@@ -964,6 +964,17 @@
         {
           "api_version": ">= 0.3.122, < 0.3.155",
           "benchmarks": "docs/benchmarks.json",
+          "digest": "sha256:ba2fd241822bc224ac65edecce51f71d746d9d17dd9ebe9b7826413286020c9a",
+          "notes": "Checks what one machine gets from the other before using it, which 0.2.0 did not. Speeds are those of 0.2.0 to within 2%, measured on January 1, 2027, see docs/benchmarks.json.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d079d6174438152d6677bc50b1195e297fc3c6b6",
+          "version": "0.2.1"
+        },
+        {
+          "api_version": ">= 0.3.122, < 0.3.155",
+          "benchmarks": "docs/benchmarks.json",
           "digest": "sha256:4e5fb1982a92dcc36c54de627b0653545ccb771e7c8c1917695ec0c6ef96b3ff",
           "notes": "Two machines joined by USB4, 128 GB each, one conversation. With the DSpark drafter, at 4,096 and 262,144 tokens of context: reading 919 and 538 tokens a second, writing 37 and 26. Measured on December 30, 2026, see docs/benchmarks.json.",
           "platforms": [
