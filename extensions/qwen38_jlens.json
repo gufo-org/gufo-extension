@@ -9,7 +9,9 @@
   ],
   "source": "https://github.com/mecattaf/qwen38-jlens-gufo-extension",
   "base_model": "Qwen3.8 27B",
-  "labs": ["Qwen"],
+  "labs": [
+    "Qwen"
+  ],
   "quantization": [
     "UD-Q8_K_XL",
     "UD-Q4_K_XL"
@@ -21,6 +23,17 @@
     "qwen38-27b-jlens-q4": "companion"
   },
   "releases": [
+    {
+      "version": "0.1.4",
+      "revision": "14f69ed3595dd9b8973726da2f4f6b67df95ad07",
+      "digest": "sha256:50e367631c773f039dcc76595cd060720ede16d9d8ce1bbeb4dba67b7caba52b",
+      "api_version": ">= 0.3.111",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "The code of 0.1.2 without the upper API bound, with benchmarks measured on Gufo 0.46.0. The standard decision requests and examples are declined under gufo-org/gufo#2746: the server refuses each one with HTTP 400, because this model answers no noul, choice or score questions. Only the Q4 model was measured, not the Q8.",
+      "benchmarks": "docs/benchmarks.json"
+    },
     {
       "version": "0.1.2",
       "revision": "9c2e457561d34ff88f844531a0946db1b4cd3f7f",
